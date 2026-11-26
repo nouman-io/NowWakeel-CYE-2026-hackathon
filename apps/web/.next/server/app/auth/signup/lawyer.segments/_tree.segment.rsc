@@ -1,4 +1,4 @@
-:HL["/_next/static/chunks/3bztdli8x-_q_.css","style"]
+:HL["/_next/static/chunks/0u_kbccmuudz-.css","style"]
 :HL["/_next/static/chunks/3ddujusynedoj.css","style"]
 :HL["/_next/static/chunks/1kog2s5b3_uv4.css","style"]
 5:[["children",{"s":"__PAGE__","h":160}]]
@@ -6,4 +6,4 @@
 3:[["children",{"s":"signup","h":96,"c":"$Q4"}]]
 2:[["children",{"s":"auth","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"(auth)","h":96,"c":"$Q2"}]]
-0:{"b":"LfJRWGVxeUOvwGzdvKohz","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"RFIJ0NIFSTPhmfHMnrMdK","t":{"t":{"s":"","h":84,"c":"$Q1"}}}

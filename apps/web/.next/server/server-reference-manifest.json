@@ -30,6 +30,26 @@
           "moduleId": 27955,
           "async": false
         },
+        "app/(public)/about/page": {
+          "moduleId": 90755,
+          "async": false
+        },
+        "app/(public)/contact/page": {
+          "moduleId": 62692,
+          "async": false
+        },
+        "app/(public)/fees/page": {
+          "moduleId": 22239,
+          "async": false
+        },
+        "app/(public)/help/page": {
+          "moduleId": 82718,
+          "async": false
+        },
+        "app/(public)/how-it-works/page": {
+          "moduleId": 66329,
+          "async": false
+        },
         "app/(public)/lawyers/[id]/page": {
           "moduleId": 46763,
           "async": false
@@ -38,8 +58,28 @@
           "moduleId": 7328,
           "async": false
         },
+        "app/(public)/legal/[slug]/page": {
+          "moduleId": 20734,
+          "async": false
+        },
+        "app/(public)/page": {
+          "moduleId": 11304,
+          "async": false
+        },
         "app/(public)/practice-areas/page": {
           "moduleId": 95930,
+          "async": false
+        },
+        "app/(public)/urgent-help/page": {
+          "moduleId": 51438,
+          "async": false
+        },
+        "app/(public)/verification/page": {
+          "moduleId": 61031,
+          "async": false
+        },
+        "app/_not-found/page": {
+          "moduleId": 11667,
           "async": false
         },
         "app/admin/audit/page": {
@@ -320,6 +360,26 @@
           "moduleId": 27955,
           "async": false
         },
+        "app/(public)/about/page": {
+          "moduleId": 90755,
+          "async": false
+        },
+        "app/(public)/contact/page": {
+          "moduleId": 62692,
+          "async": false
+        },
+        "app/(public)/fees/page": {
+          "moduleId": 22239,
+          "async": false
+        },
+        "app/(public)/help/page": {
+          "moduleId": 82718,
+          "async": false
+        },
+        "app/(public)/how-it-works/page": {
+          "moduleId": 66329,
+          "async": false
+        },
         "app/(public)/lawyers/[id]/page": {
           "moduleId": 46763,
           "async": false
@@ -328,8 +388,28 @@
           "moduleId": 7328,
           "async": false
         },
+        "app/(public)/legal/[slug]/page": {
+          "moduleId": 20734,
+          "async": false
+        },
+        "app/(public)/page": {
+          "moduleId": 11304,
+          "async": false
+        },
         "app/(public)/practice-areas/page": {
           "moduleId": 95930,
+          "async": false
+        },
+        "app/(public)/urgent-help/page": {
+          "moduleId": 51438,
+          "async": false
+        },
+        "app/(public)/verification/page": {
+          "moduleId": 61031,
+          "async": false
+        },
+        "app/_not-found/page": {
+          "moduleId": 11667,
           "async": false
         },
         "app/admin/audit/page": {
@@ -610,6 +690,26 @@
           "moduleId": 27955,
           "async": false
         },
+        "app/(public)/about/page": {
+          "moduleId": 90755,
+          "async": false
+        },
+        "app/(public)/contact/page": {
+          "moduleId": 62692,
+          "async": false
+        },
+        "app/(public)/fees/page": {
+          "moduleId": 22239,
+          "async": false
+        },
+        "app/(public)/help/page": {
+          "moduleId": 82718,
+          "async": false
+        },
+        "app/(public)/how-it-works/page": {
+          "moduleId": 66329,
+          "async": false
+        },
         "app/(public)/lawyers/[id]/page": {
           "moduleId": 46763,
           "async": false
@@ -618,8 +718,28 @@
           "moduleId": 7328,
           "async": false
         },
+        "app/(public)/legal/[slug]/page": {
+          "moduleId": 20734,
+          "async": false
+        },
+        "app/(public)/page": {
+          "moduleId": 11304,
+          "async": false
+        },
         "app/(public)/practice-areas/page": {
           "moduleId": 95930,
+          "async": false
+        },
+        "app/(public)/urgent-help/page": {
+          "moduleId": 51438,
+          "async": false
+        },
+        "app/(public)/verification/page": {
+          "moduleId": 61031,
+          "async": false
+        },
+        "app/_not-found/page": {
+          "moduleId": 11667,
           "async": false
         },
         "app/admin/audit/page": {
@@ -900,6 +1020,26 @@
           "moduleId": 27955,
           "async": false
         },
+        "app/(public)/about/page": {
+          "moduleId": 90755,
+          "async": false
+        },
+        "app/(public)/contact/page": {
+          "moduleId": 62692,
+          "async": false
+        },
+        "app/(public)/fees/page": {
+          "moduleId": 22239,
+          "async": false
+        },
+        "app/(public)/help/page": {
+          "moduleId": 82718,
+          "async": false
+        },
+        "app/(public)/how-it-works/page": {
+          "moduleId": 66329,
+          "async": false
+        },
         "app/(public)/lawyers/[id]/page": {
           "moduleId": 46763,
           "async": false
@@ -908,8 +1048,28 @@
           "moduleId": 7328,
           "async": false
         },
+        "app/(public)/legal/[slug]/page": {
+          "moduleId": 20734,
+          "async": false
+        },
+        "app/(public)/page": {
+          "moduleId": 11304,
+          "async": false
+        },
         "app/(public)/practice-areas/page": {
           "moduleId": 95930,
+          "async": false
+        },
+        "app/(public)/urgent-help/page": {
+          "moduleId": 51438,
+          "async": false
+        },
+        "app/(public)/verification/page": {
+          "moduleId": 61031,
+          "async": false
+        },
+        "app/_not-found/page": {
+          "moduleId": 11667,
           "async": false
         },
         "app/admin/audit/page": {
@@ -1190,6 +1350,26 @@
           "moduleId": 27955,
           "async": false
         },
+        "app/(public)/about/page": {
+          "moduleId": 90755,
+          "async": false
+        },
+        "app/(public)/contact/page": {
+          "moduleId": 62692,
+          "async": false
+        },
+        "app/(public)/fees/page": {
+          "moduleId": 22239,
+          "async": false
+        },
+        "app/(public)/help/page": {
+          "moduleId": 82718,
+          "async": false
+        },
+        "app/(public)/how-it-works/page": {
+          "moduleId": 66329,
+          "async": false
+        },
         "app/(public)/lawyers/[id]/page": {
           "moduleId": 46763,
           "async": false
@@ -1198,8 +1378,28 @@
           "moduleId": 7328,
           "async": false
         },
+        "app/(public)/legal/[slug]/page": {
+          "moduleId": 20734,
+          "async": false
+        },
+        "app/(public)/page": {
+          "moduleId": 11304,
+          "async": false
+        },
         "app/(public)/practice-areas/page": {
           "moduleId": 95930,
+          "async": false
+        },
+        "app/(public)/urgent-help/page": {
+          "moduleId": 51438,
+          "async": false
+        },
+        "app/(public)/verification/page": {
+          "moduleId": 61031,
+          "async": false
+        },
+        "app/_not-found/page": {
+          "moduleId": 11667,
           "async": false
         },
         "app/admin/audit/page": {
@@ -1480,6 +1680,26 @@
           "moduleId": 27955,
           "async": false
         },
+        "app/(public)/about/page": {
+          "moduleId": 90755,
+          "async": false
+        },
+        "app/(public)/contact/page": {
+          "moduleId": 62692,
+          "async": false
+        },
+        "app/(public)/fees/page": {
+          "moduleId": 22239,
+          "async": false
+        },
+        "app/(public)/help/page": {
+          "moduleId": 82718,
+          "async": false
+        },
+        "app/(public)/how-it-works/page": {
+          "moduleId": 66329,
+          "async": false
+        },
         "app/(public)/lawyers/[id]/page": {
           "moduleId": 46763,
           "async": false
@@ -1488,8 +1708,28 @@
           "moduleId": 7328,
           "async": false
         },
+        "app/(public)/legal/[slug]/page": {
+          "moduleId": 20734,
+          "async": false
+        },
+        "app/(public)/page": {
+          "moduleId": 11304,
+          "async": false
+        },
         "app/(public)/practice-areas/page": {
           "moduleId": 95930,
+          "async": false
+        },
+        "app/(public)/urgent-help/page": {
+          "moduleId": 51438,
+          "async": false
+        },
+        "app/(public)/verification/page": {
+          "moduleId": 61031,
+          "async": false
+        },
+        "app/_not-found/page": {
+          "moduleId": 11667,
           "async": false
         },
         "app/admin/audit/page": {
@@ -1770,6 +2010,26 @@
           "moduleId": 27955,
           "async": false
         },
+        "app/(public)/about/page": {
+          "moduleId": 90755,
+          "async": false
+        },
+        "app/(public)/contact/page": {
+          "moduleId": 62692,
+          "async": false
+        },
+        "app/(public)/fees/page": {
+          "moduleId": 22239,
+          "async": false
+        },
+        "app/(public)/help/page": {
+          "moduleId": 82718,
+          "async": false
+        },
+        "app/(public)/how-it-works/page": {
+          "moduleId": 66329,
+          "async": false
+        },
         "app/(public)/lawyers/[id]/page": {
           "moduleId": 46763,
           "async": false
@@ -1778,8 +2038,28 @@
           "moduleId": 7328,
           "async": false
         },
+        "app/(public)/legal/[slug]/page": {
+          "moduleId": 20734,
+          "async": false
+        },
+        "app/(public)/page": {
+          "moduleId": 11304,
+          "async": false
+        },
         "app/(public)/practice-areas/page": {
           "moduleId": 95930,
+          "async": false
+        },
+        "app/(public)/urgent-help/page": {
+          "moduleId": 51438,
+          "async": false
+        },
+        "app/(public)/verification/page": {
+          "moduleId": 61031,
+          "async": false
+        },
+        "app/_not-found/page": {
+          "moduleId": 11667,
           "async": false
         },
         "app/admin/audit/page": {
@@ -2060,6 +2340,26 @@
           "moduleId": 27955,
           "async": false
         },
+        "app/(public)/about/page": {
+          "moduleId": 90755,
+          "async": false
+        },
+        "app/(public)/contact/page": {
+          "moduleId": 62692,
+          "async": false
+        },
+        "app/(public)/fees/page": {
+          "moduleId": 22239,
+          "async": false
+        },
+        "app/(public)/help/page": {
+          "moduleId": 82718,
+          "async": false
+        },
+        "app/(public)/how-it-works/page": {
+          "moduleId": 66329,
+          "async": false
+        },
         "app/(public)/lawyers/[id]/page": {
           "moduleId": 46763,
           "async": false
@@ -2068,8 +2368,28 @@
           "moduleId": 7328,
           "async": false
         },
+        "app/(public)/legal/[slug]/page": {
+          "moduleId": 20734,
+          "async": false
+        },
+        "app/(public)/page": {
+          "moduleId": 11304,
+          "async": false
+        },
         "app/(public)/practice-areas/page": {
           "moduleId": 95930,
+          "async": false
+        },
+        "app/(public)/urgent-help/page": {
+          "moduleId": 51438,
+          "async": false
+        },
+        "app/(public)/verification/page": {
+          "moduleId": 61031,
+          "async": false
+        },
+        "app/_not-found/page": {
+          "moduleId": 11667,
           "async": false
         },
         "app/admin/audit/page": {
@@ -2350,6 +2670,26 @@
           "moduleId": 27955,
           "async": false
         },
+        "app/(public)/about/page": {
+          "moduleId": 90755,
+          "async": false
+        },
+        "app/(public)/contact/page": {
+          "moduleId": 62692,
+          "async": false
+        },
+        "app/(public)/fees/page": {
+          "moduleId": 22239,
+          "async": false
+        },
+        "app/(public)/help/page": {
+          "moduleId": 82718,
+          "async": false
+        },
+        "app/(public)/how-it-works/page": {
+          "moduleId": 66329,
+          "async": false
+        },
         "app/(public)/lawyers/[id]/page": {
           "moduleId": 46763,
           "async": false
@@ -2358,8 +2698,28 @@
           "moduleId": 7328,
           "async": false
         },
+        "app/(public)/legal/[slug]/page": {
+          "moduleId": 20734,
+          "async": false
+        },
+        "app/(public)/page": {
+          "moduleId": 11304,
+          "async": false
+        },
         "app/(public)/practice-areas/page": {
           "moduleId": 95930,
+          "async": false
+        },
+        "app/(public)/urgent-help/page": {
+          "moduleId": 51438,
+          "async": false
+        },
+        "app/(public)/verification/page": {
+          "moduleId": 61031,
+          "async": false
+        },
+        "app/_not-found/page": {
+          "moduleId": 11667,
           "async": false
         },
         "app/admin/audit/page": {

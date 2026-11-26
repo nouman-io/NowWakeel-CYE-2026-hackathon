@@ -29,7 +29,12 @@ export function Card({ children }: { children: ReactNode }) {
 }
 
 export function LoadingState({ children }: { children: ReactNode }) {
-  return <span role="status">{children}</span>;
+  return (
+    <span className="loading-state" role="status" aria-live="polite">
+      <span className="loading-spinner" aria-hidden="true" />
+      <span>{children}</span>
+    </span>
+  );
 }
 
 export function ErrorState({ children }: { children: ReactNode }) {

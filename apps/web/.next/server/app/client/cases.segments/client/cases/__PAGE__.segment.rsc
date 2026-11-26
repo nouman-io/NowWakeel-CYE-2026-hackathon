@@ -1,36 +1,41 @@
-1:"$Sreact.fragment"
-2:"/_next/static/chunks/0vapret5wuum-.js"
-3:I[22016,["$2"],""]
-4:"/_next/static/chunks/1n1knkrcg0er6.js"
-5:I[22896,["$2","$4"],"Navigation"]
-6:I[39756,["$2"],"default"]
-7:"/_next/static/chunks/0wvrp-ppdgcj2.js"
-8:I[71653,["$2","$7"],"default"]
-9:I[37457,["$2"],"default"]
-13:I[479,["$2","$4"],"CaseWorkspace"]
-14:I[97367,["$2"],"OutletBoundary"]
-15:"$Sreact.suspense"
-18:"ViewportBoundary"
-19:I[97367,["$2"],"$18"]
-1a:"MetadataBoundary"
-1b:I[97367,["$2"],"$1a"]
-:HL["/_next/static/chunks/3bztdli8x-_q_.css","style"]
+1:"/_next/static/chunks/1ts-jxy18cq-6.js"
+2:"LoadingBoundaryProvider"
+3:I[39756,["$1"],"$2"]
+4:"$Sreact.fragment"
+5:"GlobalLoadingIndicator"
+6:I[88030,["$1"],"$5"]
+7:I[22016,["$1"],""]
+8:"/_next/static/chunks/1n1knkrcg0er6.js"
+9:I[22896,["$1","$8"],"Navigation"]
+a:I[39756,["$1"],"default"]
+b:"/_next/static/chunks/2t1rq--4j86mi.js"
+c:I[71653,["$1","$b"],"default"]
+d:I[37457,["$1"],"default"]
+17:I[479,["$1","$8"],"CaseWorkspace"]
+1a:"ViewportBoundary"
+1b:I[97367,["$1"],"$1a"]
+1c:"MetadataBoundary"
+1d:I[97367,["$1"],"$1c"]
+1e:"$Sreact.suspense"
+:HL["/_next/static/chunks/0u_kbccmuudz-.css","style"]
 :HL["/_next/static/chunks/030g3jtacvbn2.css","style"]
-b:X
-d:{"id":"005bb3f1618ebd6257fe3f5b90d8f8e503ec86e7b3","bound":null}
-11:X
-11:C
-12:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","section",null,{"className":"route-page","children":[["$","h1",null,{"children":"My cases"}],["$","p",null,{"className":"description","children":"Private case workspace"}],["$","div",null,{"className":"panel","children":["$","$L13",null,{"role":"client","view":"list"}]}],"$undefined"]}],[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/030g3jtacvbn2.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/1n1knkrcg0er6.js","async":true}]],["$","$L14",null,{"children":["$","$15",null,{"name":"Next.MetadataOutlet","children":"$@16"}]}]]}],"p":"$@17","v":null,"s":"$b"}}]]
-f:[["children",{"s":"cases","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L9",null,{}]}]]}],"p":"$@10","v":"$11","s":"$b"},"c":"$Q12"}]]
-c:[["children",{"s":"client","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","div",null,{"className":"portal-layout portal-workspace","children":[["$","aside",null,{"className":"panel sidebar","children":[["$","div",null,{"className":"portal-sidebar-heading","children":[["$","span",null,{"aria-hidden":"true","children":"C"}],["$","strong",null,{"children":["Client"," portal"]}]]}],["$","$L5",null,{"label":"Client navigation","links":[{"href":"/client/dashboard","label":"Dashboard"},{"href":"/client/profile","label":"Profile"},{"href":"/client/non-emergency/start","label":"Non-Emergency"},{"href":"/client/emergency/start","label":"Emergency"},{"href":"/client/bookings","label":"Bookings"},{"href":"/client/cases","label":"Cases"},{"href":"/client/payments","label":"Payments"},{"href":"/client/notifications","label":"Notifications"},{"href":"/client/support","label":"Support"},{"href":"/client/settings","label":"Settings"}],"matchSection":true}],["$","div",null,{"className":"portal-sidebar-footer","children":["$","form",null,{"action":"$hd","children":["$","button",null,{"type":"submit","children":"Sign out"}]}]}]]}],["$","div",null,{"className":"portal-content","children":["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L9",null,{}]}]}]]}]]}],"p":"$@e","v":null,"s":"$b"},"c":"$Qf"}]]
-0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/3bztdli8x-_q_.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/0vapret5wuum-.js","async":true}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":[["$","a",null,{"className":"skip-link","href":"#main","children":"Skip to content"}],["$","header",null,{"className":"site-header","children":[["$","$L3",null,{"className":"wordmark","href":"/","children":"WakeelNow"}],["$","$L5",null,{"label":"Main navigation","matchSection":true,"links":[{"href":"/","label":"Home"},{"href":"/how-it-works","label":"How it works"},{"href":"/fees","label":"Legal services"},{"href":"/lawyers","label":"Find a lawyer"}]}],["$","div",null,{"className":"site-account","children":[["$","$L3",null,{"href":"/auth/login","children":"Sign in"}],["$","$L3",null,{"href":"/auth/signup","children":"Get started"}]]}]]}],["$","main",null,{"id":"main","tabIndex":-1,"children":["$","$L6",null,{"parallelRouterKey":"children","error":"$8","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/_next/static/chunks/0wvrp-ppdgcj2.js","async":true}]],"template":["$","$L9",null,{}],"notFound":[["$","section",null,{"children":[["$","h1",null,{"children":"Page not found"}],["$","p",null,{"children":"Check the address or return to the home page."}],["$","$L3",null,{"href":"/","children":"Return home"}]]}],[]]}]}],["$","footer",null,{"className":"site-footer","children":[["$","div",null,{"className":"site-footer-grid","children":[["$","div",null,{"children":[["$","$L3",null,{"className":"wordmark","href":"/","children":"WakeelNow"}],["$","p",null,{"children":"Find independent legal professionals and choose who to contact."}]]}],["$","$L5",null,{"label":"Explore","links":[{"href":"/lawyers","label":"Find a lawyer"},{"href":"/practice-areas","label":"Practice areas"},{"href":"/urgent-help","label":"Urgent help"},{"href":"/how-it-works","label":"How it works"}]}],["$","$L5",null,{"label":"For professionals","links":[{"href":"/auth/signup/lawyer","label":"Join as an advocate"},{"href":"/verification","label":"Verification standards"},{"href":"/about","label":"About WakeelNow"}]}],["$","$L5",null,{"label":"Support and legal","links":[{"href":"/help","label":"Help center"},{"href":"/contact","label":"Contact"},{"href":"/legal/privacy","label":"Privacy"},{"href":"/legal/terms","label":"Terms"},{"href":"/legal/notices","label":"Legal notices"}]}]]}],["$","small",null,{"children":"© WakeelNow · Legal services are provided by independent practitioners."}]]}]]}]}]]}],"p":"$@a","v":null,"s":"$b"},"c":"$Qc"},"h":{"r":["$","$1","h",{"children":[null,["$","$L19",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$15",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"WakeelNow"}],["$","meta","1",{"name":"description","content":"WakeelNow legal assistance platform"}]]}]}],null]}],null]}],"p":"$@1c","v":null,"s":"$b"}},"a":"$@1d","u":"$@1e","b":"LfJRWGVxeUOvwGzdvKohz"}
-16:null
-b:300
-1e:true
-b:C
-1d:0
-10:"$undefined"
+f:X
+11:{"id":"005bb3f1618ebd6257fe3f5b90d8f8e503ec86e7b3","bound":null}
+15:X
+15:C
+16:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$4","c",{"children":[["$","section",null,{"className":"route-page","children":[["$","h1",null,{"children":"My cases"}],["$","p",null,{"className":"description","children":"Private case workspace"}],["$","div",null,{"className":"panel","children":["$","$L17",null,{"role":"client","view":"list"}]}],"$undefined"]}],[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/030g3jtacvbn2.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/1n1knkrcg0er6.js","async":true}]],"$L18"]}],"p":"$@19","v":null,"s":"$f"}}]]
+13:[["children",{"s":"cases","h":96,"d":{"r":["$","$4","c",{"children":[null,["$","$La",null,{"parallelRouterKey":"children","template":["$","$Ld",null,{}]}]]}],"p":"$@14","v":"$15","s":"$f"},"c":"$Q16"}]]
+10:[["children",{"s":"client","h":96,"d":{"r":["$","$4","c",{"children":[null,["$","div",null,{"className":"portal-layout portal-workspace","children":[["$","aside",null,{"className":"panel sidebar","children":[["$","div",null,{"className":"portal-sidebar-heading","children":[["$","span",null,{"aria-hidden":"true","children":"C"}],["$","strong",null,{"children":["Client"," portal"]}]]}],["$","$L9",null,{"label":"Client navigation","links":[{"href":"/client/dashboard","label":"Dashboard"},{"href":"/client/profile","label":"Profile"},{"href":"/client/non-emergency/start","label":"Non-Emergency"},{"href":"/client/emergency/start","label":"Emergency"},{"href":"/client/bookings","label":"Bookings"},{"href":"/client/cases","label":"Cases"},{"href":"/client/payments","label":"Payments"},{"href":"/client/notifications","label":"Notifications"},{"href":"/client/support","label":"Support"},{"href":"/client/settings","label":"Settings"}],"matchSection":true}],["$","div",null,{"className":"portal-sidebar-footer","children":["$","form",null,{"action":"$h11","children":["$","button",null,{"type":"submit","children":"Sign out"}]}]}]]}],["$","div",null,{"className":"portal-content","children":["$","$La",null,{"parallelRouterKey":"children","template":["$","$Ld",null,{}]}]}]]}]]}],"p":"$@12","v":null,"s":"$f"},"c":"$Q13"}]]
+0:{"t":{"t":{"s":"","h":84,"d":{"r":["$","$L3",null,{"loading":[["$","div","l",{"className":"route-loading-fallback","children":["$","span",null,{"className":"loading-state","role":"status","aria-live":"polite","children":[["$","span",null,{"className":"loading-spinner","aria-hidden":"true"}],["$","span",null,{"children":"Loading page…"}]]}]}],[],null],"children":["$","$4","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0u_kbccmuudz-.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/1ts-jxy18cq-6.js","async":true}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":[["$","$L6",null,{}],["$","a",null,{"className":"skip-link","href":"#main","children":"Skip to content"}],["$","header",null,{"className":"site-header","children":[["$","$L7",null,{"className":"wordmark","href":"/","children":"WakeelNow"}],["$","$L9",null,{"label":"Main navigation","matchSection":true,"links":[{"href":"/","label":"Home"},{"href":"/how-it-works","label":"How it works"},{"href":"/fees","label":"Legal services"},{"href":"/lawyers","label":"Find a lawyer"}]}],["$","div",null,{"className":"site-account","children":[["$","$L7",null,{"href":"/auth/login","children":"Sign in"}],["$","$L7",null,{"href":"/auth/signup","children":"Get started"}]]}]]}],["$","main",null,{"id":"main","tabIndex":-1,"children":["$","$La",null,{"parallelRouterKey":"children","error":"$c","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/_next/static/chunks/2t1rq--4j86mi.js","async":true}]],"template":["$","$Ld",null,{}],"notFound":[["$","section",null,{"children":[["$","h1",null,{"children":"Page not found"}],["$","p",null,{"children":"Check the address or return to the home page."}],["$","$L7",null,{"href":"/","children":"Return home"}]]}],[]]}]}],["$","footer",null,{"className":"site-footer","children":[["$","div",null,{"className":"site-footer-grid","children":[["$","div",null,{"children":[["$","$L7",null,{"className":"wordmark","href":"/","children":"WakeelNow"}],["$","p",null,{"children":"Find independent legal professionals and choose who to contact."}]]}],["$","$L9",null,{"label":"Explore","links":[{"href":"/lawyers","label":"Find a lawyer"},{"href":"/practice-areas","label":"Practice areas"},{"href":"/urgent-help","label":"Urgent help"},{"href":"/how-it-works","label":"How it works"}]}],["$","$L9",null,{"label":"For professionals","links":[{"href":"/auth/signup/lawyer","label":"Join as an advocate"},{"href":"/verification","label":"Verification standards"},{"href":"/about","label":"About WakeelNow"}]}],["$","$L9",null,{"label":"Support and legal","links":[{"href":"/help","label":"Help center"},{"href":"/contact","label":"Contact"},{"href":"/legal/privacy","label":"Privacy"},{"href":"/legal/terms","label":"Terms"},{"href":"/legal/notices","label":"Legal notices"}]}]]}],["$","small",null,{"children":"© WakeelNow · Legal services are provided by independent practitioners."}]]}]]}]}]]}]}],"p":"$@e","v":null,"s":"$f"},"c":"$Q10"},"h":{"r":["$","$4","h",{"children":[null,["$","$L1b",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L1d",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1e",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"WakeelNow"}],["$","meta","1",{"name":"description","content":"WakeelNow legal assistance platform"}]]}]}],null]}],null]}],"p":"$@1f","v":null,"s":"$f"}},"a":"$@20","u":"$@21","b":"RFIJ0NIFSTPhmfHMnrMdK"}
+22:I[97367,["$1"],"OutletBoundary"]
+18:["$","$L22",null,{"children":["$","$1e",null,{"name":"Next.MetadataOutlet","children":"$@23"}]}]
+f:300
+23:null
+21:true
+f:C
+20:0
+14:"$undefined"
+12:"$undefined"
 e:"$undefined"
-a:"$undefined"
-1c:"$undefined"
-17:"$undefined"
+1f:"$undefined"
+19:"$undefined"

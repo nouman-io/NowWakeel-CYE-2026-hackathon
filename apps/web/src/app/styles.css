@@ -51,14 +51,38 @@ main:has(> [data-editorial-home]), main:has(> [data-public-editorial]) { max-wid
 a { color: #0b543c; }
 button, input, select, textarea { font: inherit; }
 button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
   padding: .5rem 1rem;
   background: #0b543c;
   color: #fff;
   border: 1px solid #0b543c;
   border-radius: .25rem;
   cursor: pointer;
+  transition: transform .12s ease, opacity .15s ease, box-shadow .18s ease, background-color .15s ease;
 }
+button:active:not(:disabled) { transform: scale(.97); }
 button:disabled { opacity: .65; cursor: wait; }
+button:disabled::before,
+button[data-loading="true"]::before {
+  content: "";
+  width: .85em;
+  height: .85em;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: wakeel-spin .65s linear infinite;
+}
+button[data-click-pulse="true"] {
+  box-shadow: 0 0 0 3px rgba(245, 197, 24, .45);
+}
+a[data-loading="true"] {
+  opacity: .72;
+  cursor: wait;
+}
 :focus-visible { outline: 3px solid #0b543c; outline-offset: 3px; }
 .skip-link { position: absolute; transform: translateY(-200%); }
 .skip-link:focus { transform: none; background: #fff; padding: .5rem; }
@@ -269,3 +293,114 @@ main:has(> .portal-workspace) {
 .public-profile-action { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem; padding: .8rem; margin-top: .65rem; background: #fdcc22; color: #141b2b; border-radius: .35rem; text-decoration: none; }
 .public-profile-action:hover span { text-decoration: underline; }
 @media (max-width: 47rem) { .public-profile { grid-template-columns: minmax(0, 1fr); } }
+
+/* Global & interactive loading animations */
+@keyframes wakeel-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes wakeel-progress-sweep {
+  0% { transform: translateX(-100%); }
+  50% { transform: translateX(0%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes wakeel-pill-in {
+  from { opacity: 0; transform: translateY(.5rem) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.global-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  background: rgba(17, 24, 39, .14);
+  transition: opacity .18s ease;
+}
+
+.global-progress-bar[data-active="true"] {
+  opacity: 1;
+}
+
+.global-progress-bar::after {
+  content: "";
+  display: block;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--brand-gold), #fde047, var(--brand-gold), transparent);
+  box-shadow: 0 0 10px rgba(245, 197, 24, .75);
+  animation: wakeel-progress-sweep 1.05s ease-in-out infinite;
+}
+
+.global-loading-pill {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 9998;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .55rem .95rem;
+  border-radius: 999px;
+  background: var(--brand-navy);
+  color: #fff;
+  border: 1px solid rgba(245, 197, 24, .45);
+  box-shadow: 0 8px 24px rgba(17, 24, 39, .24);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: .85rem;
+  font-weight: 600;
+  animation: wakeel-pill-in .16s ease-out;
+}
+
+.global-loading-pill .loading-spinner {
+  color: var(--brand-gold);
+}
+
+.loading-state {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-weight: 500;
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: wakeel-spin .65s linear infinite;
+}
+
+.route-loading-fallback {
+  display: grid;
+  place-items: center;
+  min-height: 40vh;
+  color: var(--brand-navy);
+  font-size: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+  button:active:not(:disabled) { transform: none; }
+  button:disabled::before,
+  button[data-loading="true"]::before,
+  .loading-spinner,
+  .global-progress-bar::after,
+  .global-loading-pill {
+    animation: none;
+  }
+  .global-progress-bar::after {
+    width: 100%;
+    transform: none;
+  }
+}
