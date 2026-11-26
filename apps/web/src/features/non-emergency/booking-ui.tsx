@@ -104,8 +104,16 @@ export function BookingDetail({ row, slots }: { row:Booking; slots?:Slot[] }) {
 
 export function BookingList({ items, lawyer }: { items:Booking[]; lawyer?:boolean }) {
   if (!items.length) return <p>{lawyer ? "No planned requests assigned to you." : "No planned requests yet."}</p>;
-  return <ul>{items.map(row=><li key={row.id}>
-    <Link href={`${lawyer ? "/lawyer/requests" : "/client/non-emergency/requests"}/${row.id}`}>{row.quote.serviceName}</Link>
-    {" · "}{localTime(row.startsAt)}{" · "}{row.state.replaceAll("_"," ").toLowerCase()}
-  </li>)}</ul>;
+  return (
+    <ul className="workspace-records">
+      {items.map(row => (
+        <li key={row.id}>
+          <Link href={`${lawyer ? "/lawyer/requests" : "/client/non-emergency/requests"}/${row.id}`}>
+            <span><strong>{row.quote.serviceName}</strong><small>{localTime(row.startsAt)}</small></span>
+            <span className="workspace-record-status">{row.state.replaceAll("_", " ").toLowerCase()}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 }

@@ -2,10 +2,9 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { workspaceRole } from "./workspace/navigation";
 
 const standalonePages = new Set([
-  "/client/dashboard",
-  "/lawyer/dashboard",
   "/auth/login",
   "/auth/signup",
   "/auth/signup/client",
@@ -22,7 +21,7 @@ export function SiteShell({ children, header, footer }: {
 }) {
   const pathname = usePathname();
   if (pathname === "/") return children;
-  const hasStandaloneLayout = standalonePages.has(pathname);
+  const hasStandaloneLayout = standalonePages.has(pathname) || workspaceRole(pathname) !== null;
 
   return (
     <>

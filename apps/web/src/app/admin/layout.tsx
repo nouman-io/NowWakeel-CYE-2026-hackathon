@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { Sidebar } from "@/components/shell";
-import { adminLinks } from "@/components/portal-navigation";
+import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <Sidebar title="Admin" links={adminLinks} signedIn>{children}</Sidebar>;
+  return <WorkspaceShell role="admin">{children}</WorkspaceShell>;
 }

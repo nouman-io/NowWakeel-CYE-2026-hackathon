@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
-import { clientLinks, lawyerLinks } from "./portal-navigation";
+import { workspaceNav, workspaceRole } from "./workspace/navigation";
 
 type PaletteItem = {
   id: string;
@@ -64,7 +64,8 @@ export function UnicornExperience() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const links = pathname === "/client/dashboard" ? clientLinks : pathname === "/lawyer/dashboard" ? lawyerLinks : null;
+    const role = workspaceRole(pathname);
+    const links = role ? workspaceNav[role].flatMap(group => group.links) : null;
     const items: readonly PaletteItem[] = links ? links.map(({ href, label }) => ({
       id: href, href, label, category: "Navigate", hint: "Workspace",
     })) : PALETTE_ITEMS;

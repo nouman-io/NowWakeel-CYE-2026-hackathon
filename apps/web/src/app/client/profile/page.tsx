@@ -17,7 +17,9 @@ export default async function Page() {
   return (
     <RoutePage title="Your profile" description="Update your name, city, preferred language and optional contact details.">
       <AuthForm action={completeProfile} label="Save profile">
-        <AccountProfileFields identity={result.data} editing />
+        <div className="workspace-profile-fields">
+          <AccountProfileFields identity={result.data} editing />
+        </div>
       </AuthForm>
     </RoutePage>
   );

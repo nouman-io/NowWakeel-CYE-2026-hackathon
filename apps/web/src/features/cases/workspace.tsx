@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Navigation } from "@/components/navigation";
 import { useCallback,useEffect,useRef,useState,type FormEvent } from "react";
 import { UrgentLive } from "@/features/emergency/live";
 import { caseEvent,urgentConnectedEvent } from "@/features/emergency/events";
@@ -154,11 +155,12 @@ export function CaseWorkspace({role,view,id}:{role:"client"|"lawyer";view:View;i
       {list.nextOffset!=null&&<button type="button" onClick={()=>setOffset(list.nextOffset!)}>Next cases</button>}
     </>}
     {data&&id&&<>
-      <nav aria-label="Case pages"><Link href={base}>Case list</Link>{" · "}
-        <Link href={`${base}/${id}`}>Overview</Link>{" · "}
-        <Link href={`${base}/${id}/messages`}>Messages</Link>{" · "}
-        <Link href={`${base}/${id}/documents`}>Documents</Link>
-      </nav>
+      <Navigation label="Case pages" links={[
+        { href: base, label: "Case list" },
+        { href: `${base}/${id}`, label: "Overview" },
+        { href: `${base}/${id}/messages`, label: "Messages" },
+        { href: `${base}/${id}/documents`, label: "Documents" },
+      ]} />
       <p className={data.case.urgent_id ? "emergency-inset" : undefined}>{data.case.urgent_id && <><span className="emergency-tag">Emergency case</span>{" "}</>}Case status: {label(data.case.status)}</p>
       {view==="overview"&&<>
         <h2>Legal issue summary</h2><p className={data.case.urgent_id ? "emergency-inset" : undefined}>{data.case.summary}</p>

@@ -13,7 +13,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   return <RoutePage title="Lawyer verification" description="Claim a submitted application to review its private evidence.">
     {"error" in result ? <ErrorState>Verification queue could not be loaded. Reload to try again.</ErrorState> :
       <>
-        {result.data.items.length ? <div className="table-scroll"><table>
+        {result.data.items.length ? <div className="table-scroll" tabIndex={0} role="region" aria-label="Verification queue"><table>
           <caption>Verification queue</caption>
           <thead><tr><th scope="col">Application</th><th scope="col">Status</th><th scope="col">Submitted</th></tr></thead>
           <tbody>{result.data.items.map((app) => <tr key={app.id}>
