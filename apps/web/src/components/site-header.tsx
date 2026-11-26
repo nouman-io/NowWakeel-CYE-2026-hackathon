@@ -1,20 +1,27 @@
 ﻿import Link from "next/link";
+import { getSignedInPortal } from "@/lib/auth/server";
+import { MobileHeaderControls } from "./mobile-header";
 import { Navigation } from "./navigation";
-import { CommandPaletteTrigger } from "./unicorn-experience";
 
-export function Header() {
-  return <header className="site-header">
-    <Link className="wordmark" href="/">WakeelNow</Link>
-    <Navigation label="Main navigation" matchSection links={[
-      { href: "/", label: "Home" }, { href: "/how-it-works", label: "How it works" },
-      { href: "/fees", label: "Legal services" }, { href: "/lawyers", label: "Find a lawyer" },
-    ]} />
-    <div className="site-account">
-      <CommandPaletteTrigger />
-      <Link href="/auth/login">Sign in</Link>
-      <Link href="/auth/signup">Get started</Link>
-    </div>
-  </header>;
+const HEADER_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/how-it-works", label: "How it works" },
+  { href: "/fees", label: "Legal services" },
+  { href: "/lawyers", label: "Find a lawyer" },
+] as const;
+
+export async function Header() {
+  const portal = await getSignedInPortal();
+
+  return (
+    <header className="site-header">
+      <Link className="wordmark" href="/">WakeelNow</Link>
+      <div className="desktop-nav">
+        <Navigation label="Main navigation" matchSection links={HEADER_LINKS} />
+      </div>
+      <MobileHeaderControls links={HEADER_LINKS} portal={portal} />
+    </header>
+  );
 }
 
 export function Footer() {

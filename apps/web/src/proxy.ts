@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
-import { authConfig, sessionOptions } from "@/lib/auth/config";
+import { authConfig, SESSION_MAX_AGE_SECONDS, sessionOptions } from "@/lib/auth/config";
 import { identityRequest, type Identity } from "@/lib/auth/identity";
 import { returnPath } from "@/lib/auth/return-path";
 
@@ -33,7 +33,13 @@ export async function proxy(request: NextRequest) {
         const previous = response.cookies.getAll();
         response = NextResponse.next({ request });
         for (const cookie of previous) response.cookies.set(cookie);
-        for (const { name, value, options } of cookies) response.cookies.set(name, value, options);
+        for (const { name, value, options } of cookies) {
+          response.cookies.set(name, value, {
+            ...sessionOptions(),
+            ...options,
+            maxAge: options?.maxAge === 0 ? 0 : SESSION_MAX_AGE_SECONDS,
+          });
+        }
       },
     },
   });

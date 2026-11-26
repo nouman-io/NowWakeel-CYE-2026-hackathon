@@ -1,12 +1,16 @@
 ﻿import Link from "next/link";
+import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth-form";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { InputField } from "@/components/form-fields";
 import { PasswordField } from "@/components/interactive-auth";
 import { signUpLawyer } from "@/lib/auth/actions";
+import { getSignedInPortal } from "@/lib/auth/server";
 import "../../../../lawyer/onboarding/dossier.css";
 
-export default function Page() {
+export default async function Page() {
+  const portal = await getSignedInPortal();
+  if (portal) redirect(portal.href);
   return <div className="advocate-dossier">
     <header className="dossier-header"><span>Wakeel<strong>Now</strong> · Advocate portal</span><Link href="/auth/signup/client">Continue as a client</Link></header>
     <div className="dossier-columns dossier-signup">

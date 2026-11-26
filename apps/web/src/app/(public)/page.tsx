@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ApiConnection } from "@/components/api-connection";
+import { getSignedInPortal } from "@/lib/auth/server";
 import {
   HeroQuickSearch,
   InteractiveWorkflowStepper,
@@ -17,7 +18,8 @@ const areas = [
   { name: "Civil Litigation", query: "Civil Litigation", tag: "Suits · Injunctions · Recovery", description: "Legal guidance for civil disputes." },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const portal = await getSignedInPortal();
   return (
     <div className={styles.home} data-editorial-home>
       <section className={`${styles.section} ${styles.heroSection}`} aria-labelledby="hero-title">
@@ -106,7 +108,11 @@ export default function HomePage() {
         <p className={styles.eyebrow}>Get started today</p>
         <h2 id="start-title">The Lawyer You Choose Matters.</h2>
         <div className={styles.actions}>
-          <Link className={styles.primary} href="/auth/signup">Create an account</Link>
+          {portal ? (
+            <Link className={styles.primary} href={portal.href}>Open {portal.label} →</Link>
+          ) : (
+            <Link className={styles.primary} href="/auth/signup">Create an account</Link>
+          )}
           <Link className={styles.quiet} href="/how-it-works">Explore your options</Link>
         </div>
       </section>

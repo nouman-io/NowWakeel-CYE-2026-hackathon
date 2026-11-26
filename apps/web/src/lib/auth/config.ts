@@ -1,5 +1,7 @@
 import { parseApiOrigin } from "@/lib/config";
 
+export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 10; // 10 days
+
 export function authConfig() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -19,5 +21,11 @@ export function siteOrigin() {
 }
 
 export function sessionOptions() {
-  return { httpOnly: true, sameSite: "lax" as const, secure: siteOrigin().startsWith("https://"), path: "/" };
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: siteOrigin().startsWith("https://"),
+    path: "/",
+    maxAge: SESSION_MAX_AGE_SECONDS,
+  };
 }

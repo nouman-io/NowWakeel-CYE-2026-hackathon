@@ -694,3 +694,211 @@ html[data-scrolled="true"] .site-header {
   }
   [data-spotlight]::after { display: none; }
 }
+
+
+/* ==========================================================================
+   Mobile-First Header, Portal Navigation, Forms & Touch Ergonomics
+   ========================================================================== */
+
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+.desktop-nav {
+  display: flex;
+  align-items: center;
+}
+
+.mobile-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: .45rem;
+  background: #f1f3fc;
+  color: var(--brand-navy);
+  border: 1px solid #dce3f3;
+}
+.mobile-menu-toggle:hover {
+  background: #e6edfd;
+  border-color: var(--brand-navy);
+}
+
+.site-portal-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: .55rem .95rem;
+  background: #fdcc22;
+  color: var(--brand-navy);
+  border-radius: .4rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.site-portal-cta:hover {
+  background: #ffd539;
+  text-decoration: none !important;
+}
+
+.mobile-nav-drawer {
+  flex-basis: 100%;
+  display: grid;
+  gap: .85rem;
+  padding-top: .85rem;
+  margin-top: .25rem;
+  border-top: 1px solid #e0e4ee;
+}
+.mobile-nav-drawer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .25rem;
+}
+.mobile-nav-drawer li a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .5rem .75rem;
+  border-radius: .45rem;
+  font-weight: 650;
+  color: var(--brand-navy);
+}
+.mobile-nav-drawer li a[aria-current="page"] {
+  background: #f1f3fc;
+  font-weight: 750;
+}
+.mobile-drawer-actions {
+  display: grid;
+  gap: .5rem;
+}
+.mobile-drawer-primary, .mobile-drawer-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: .65rem 1rem;
+  border-radius: .45rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+.mobile-drawer-primary {
+  background: #fdcc22;
+  color: var(--brand-navy);
+}
+.mobile-drawer-secondary {
+  background: #f1f3fc;
+  border: 1px solid #dce3f3;
+  color: var(--brand-navy);
+}
+
+@media (max-width: 51rem) {
+  .desktop-nav,
+  .site-signin-link,
+  .site-signup-cta {
+    display: none;
+  }
+  .mobile-menu-toggle {
+    display: inline-flex;
+  }
+  .site-header {
+    padding-inline: 1rem;
+    gap: .5rem;
+  }
+  .site-account {
+    gap: .45rem;
+  }
+  .site-portal-cta {
+    padding: .45rem .75rem;
+    font-size: .82rem;
+  }
+}
+
+@media (max-width: 50rem) {
+  main:has(> .portal-workspace) {
+    padding: .85rem;
+  }
+  .portal-workspace {
+    gap: .85rem;
+  }
+  .portal-workspace .sidebar {
+    position: static;
+    padding: .75rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: .65rem;
+  }
+  .portal-sidebar-heading {
+    margin-bottom: 0;
+    padding: 0;
+    border-bottom: 0;
+  }
+  .portal-sidebar-footer {
+    margin-top: 0;
+    padding: 0;
+    border-top: 0;
+  }
+  .portal-sidebar-footer button {
+    width: auto;
+    min-height: 2.25rem;
+    padding: .35rem .75rem;
+    font-size: .8rem;
+  }
+  .portal-workspace .sidebar nav {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .portal-workspace .sidebar ul {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: .4rem;
+    padding-bottom: .2rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .portal-workspace .sidebar ul::-webkit-scrollbar {
+    display: none;
+  }
+  .portal-workspace .sidebar a {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: .48rem .82rem;
+    border: 1px solid var(--portal-border);
+    background: #ffffff;
+    font-size: .84rem;
+  }
+  .portal-workspace .sidebar a[aria-current] {
+    border-color: var(--portal-navy);
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 42rem) {
+  .field :is(input, select, textarea) {
+    font-size: 1rem;
+    min-height: 2.75rem;
+  }
+  button {
+    min-height: 2.65rem;
+  }
+  .table-scroll {
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid #e0e4ee;
+    border-radius: .6rem;
+  }
+  .wakeel-back-top {
+    right: .85rem;
+    bottom: 1rem;
+  }
+}
+
+@media (max-width: 32rem) {
+  .site-footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}

@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/auth-shell";
 import { returnPath } from "@/lib/auth/return-path";
+import { getSignedInPortal } from "@/lib/auth/server";
 import styles from "@/components/auth.module.css";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = returnPath((await searchParams).next);
+  const portal = await getSignedInPortal();
+  if (portal) redirect(next ?? portal.href);
   const clientHref = next ? `/auth/signup/client?${new URLSearchParams({ next })}` : "/auth/signup/client";
   const loginHref = next ? `/auth/login?${new URLSearchParams({ next })}` : "/auth/login";
 
