@@ -1,16 +1,28 @@
-import { RoutePage } from "@/components/route-page";
+import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
+import { AuthCard } from "@/components/auth-shell";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { Credentials } from "@/components/account-fields";
+import { AuthDivider } from "@/components/interactive-auth";
 import { signUp } from "@/lib/auth/actions";
 import { returnPath } from "@/lib/auth/return-path";
+import styles from "@/components/auth.module.css";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = returnPath((await searchParams).next);
+  const query = next ? `?${new URLSearchParams({ next })}` : "";
   return (
-    <RoutePage title="Client registration" description="Create your account and confirm your email. Then submit your full legal name, CNIC number and both sides of your CNIC for admin review.">
+    <AuthCard
+      title="Client registration"
+      description="Create your account and confirm your email. Then submit your full legal name, CNIC number and both sides of your CNIC for admin review."
+    >
       <GoogleSignIn next={next} />
+      <AuthDivider />
       <AuthForm action={signUp} label="Create client account" next={next}><Credentials signup /></AuthForm>
-    </RoutePage>
+      <div className={styles.authLinks}>
+        <Link href={`/auth/login${query}`}>Already have an account? Sign in</Link>
+        <Link href="/auth/signup/lawyer">Register as an advocate instead</Link>
+      </div>
+    </AuthCard>
   );
 }

@@ -98,10 +98,6 @@ export function GlobalLoadingIndicator() {
         window.setTimeout(() => {
           button.removeAttribute("data-click-pulse");
         }, CLICK_PULSE_MS);
-
-        if (button.type !== "submit") {
-          startLoading("Working…", null, 700);
-        }
       }
     }
 
@@ -139,9 +135,11 @@ export function GlobalLoadingIndicator() {
         aria-hidden="true"
       />
       {active && (
-        <div className="global-loading-pill" role="status" aria-live="polite">
-          <span className="loading-spinner" aria-hidden="true" />
-          <span>{label}</span>
+        <div className="global-loading-overlay" role="status" aria-live="polite">
+          <div className="global-loading-pill">
+            <span className="loading-spinner" aria-hidden="true" />
+            <span>{label}</span>
+          </div>
         </div>
       )}
     </>

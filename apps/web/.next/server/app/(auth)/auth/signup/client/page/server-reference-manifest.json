@@ -1,5 +1,15 @@
 {
   "node": {
+    "600edd2447a52f9bc233fe6c2349b8f8f3c34fd072": {
+      "workers": {
+        "app/(auth)/auth/signup/client/page": {
+          "moduleId": 89114,
+          "async": false
+        }
+      },
+      "exportedName": "signInWithGoogle",
+      "filename": "apps/web/src/lib/auth/actions.ts"
+    },
     "005bb3f1618ebd6257fe3f5b90d8f8e503ec86e7b3": {
       "workers": {
         "app/(auth)/auth/signup/client/page": {
@@ -18,16 +28,6 @@
         }
       },
       "exportedName": "signUpLawyer",
-      "filename": "apps/web/src/lib/auth/actions.ts"
-    },
-    "600edd2447a52f9bc233fe6c2349b8f8f3c34fd072": {
-      "workers": {
-        "app/(auth)/auth/signup/client/page": {
-          "moduleId": 89114,
-          "async": false
-        }
-      },
-      "exportedName": "signInWithGoogle",
       "filename": "apps/web/src/lib/auth/actions.ts"
     },
     "60607bffaf37c8236083418751d2f8e2a0c9a76a25": {

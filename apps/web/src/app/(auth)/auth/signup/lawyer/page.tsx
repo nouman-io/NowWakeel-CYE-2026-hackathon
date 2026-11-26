@@ -2,6 +2,7 @@
 import { AuthForm } from "@/components/auth-form";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { InputField } from "@/components/form-fields";
+import { PasswordField } from "@/components/interactive-auth";
 import { signUpLawyer } from "@/lib/auth/actions";
 import "../../../../lawyer/onboarding/dossier.css";
 
@@ -25,8 +26,8 @@ export default function Page() {
         <GoogleSignIn next="/lawyer/onboarding" professional />
         <AuthForm action={signUpLawyer} label="Create professional account" next="/lawyer/onboarding">
           <InputField label="Professional email address" name="email" type="email" autoComplete="email" required maxLength={254} />
-          <InputField label="Password" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={72} />
-          <InputField label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={72} />
+          <PasswordField label="Password" name="password" autoComplete="new-password" required minLength={8} maxLength={72} showStrength />
+          <PasswordField label="Confirm password" name="confirmPassword" autoComplete="new-password" required minLength={8} maxLength={72} />
           <label className="dossier-declaration"><input name="professionalTerms" type="checkbox" required />
             <span>I accept the WakeelNow <Link href="/legal/terms">terms</Link> and understand that professional access requires manual approval.</span>
           </label>

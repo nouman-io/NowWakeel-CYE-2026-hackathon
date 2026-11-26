@@ -4,6 +4,7 @@ import { useActionState, type ReactNode } from "react";
 import { Button } from "./form-fields";
 import { ErrorState, LoadingState } from "./shell";
 import type { AuthState } from "@/lib/auth/actions";
+import styles from "./auth.module.css";
 
 export function AuthForm({ action, label, next, children }: {
   action: (state: AuthState, data: FormData) => Promise<AuthState>;
@@ -13,10 +14,10 @@ export function AuthForm({ action, label, next, children }: {
 }) {
   const [state, submit, pending] = useActionState(action, {});
   return (
-    <form aria-label={label} action={submit}>
+    <form className={styles.authForm} aria-label={label} action={submit}>
       {next !== undefined && <input type="hidden" name="next" value={next ?? ""} />}
       {children}
-      <Button type="submit" disabled={pending}>{label}</Button>
+      <Button type="submit" className={styles.submitBtn} disabled={pending}>{label}</Button>
       {pending && <LoadingState>Working…</LoadingState>}
       {state.error && <ErrorState>{state.error}</ErrorState>}
       {state.message && <LoadingState>{state.message}</LoadingState>}

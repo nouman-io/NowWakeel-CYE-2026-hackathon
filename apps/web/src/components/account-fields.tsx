@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { InputField, SelectField, TextField } from "./form-fields";
+import { PasswordField } from "./interactive-auth";
 import type { Identity } from "@/lib/auth/identity";
 import { PakistanLocationFields } from "./pakistan-location-fields";
 
@@ -7,8 +8,15 @@ export function Credentials({ signup = false }: { signup?: boolean }) {
   return (
     <>
       <InputField label="Email" name="email" type="email" autoComplete="email" required maxLength={254} />
-      <InputField label="Password" name="password" type="password" autoComplete={signup ? "new-password" : "current-password"}
-        required minLength={signup ? 8 : undefined} maxLength={72} />
+      <PasswordField
+        label="Password"
+        name="password"
+        autoComplete={signup ? "new-password" : "current-password"}
+        required
+        minLength={signup ? 8 : undefined}
+        maxLength={72}
+        showStrength={signup}
+      />
     </>
   );
 }

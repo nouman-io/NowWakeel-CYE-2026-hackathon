@@ -1,9 +1,10 @@
-import { LoadingState } from "@/components/shell";
-
 export default function Loading() {
   return (
-    <div className="route-loading-fallback">
-      <LoadingState>Loading page…</LoadingState>
+    <div className="route-loading-fallback" role="status" aria-live="polite">
+      <div className="global-loading-pill">
+        <span className="loading-spinner" aria-hidden="true" />
+        <span>Loading page…</span>
+      </div>
     </div>
   );
 }
