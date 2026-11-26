@@ -46,7 +46,7 @@ main {
   margin: auto;
   padding: 2rem 1rem;
 }
-main:has(> [data-public-editorial]), main:has(> [data-auth-viewport]) { max-width: none; padding: 0; }
+main:has(> [data-public-editorial]), main:has(> [data-auth-viewport]), main:has(> [data-workspace-dashboard]) { max-width: none; padding: 0; }
 
 a { color: #0b543c; }
 button, input, select, textarea { font: inherit; }

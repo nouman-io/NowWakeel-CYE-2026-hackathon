@@ -16,7 +16,8 @@ export type Identity = {
   permissions: { roles: string[]; capabilities: string[]; restricted: boolean; bookingsRestricted: boolean };
 };
 
-export type Dashboard = { planned: unknown[]; urgent: unknown[]; cases: unknown[]; unread: number };
+export type DashboardRecord = { id: string; state: string };
+export type Dashboard = { planned: DashboardRecord[]; urgent: DashboardRecord[]; cases: DashboardRecord[]; unread: number };
 
 type IdentityPath = "/me" | "/me/profile" | "/me/permissions" | "/me/consents" | "/client/dashboard" | "/admin/operations";
 

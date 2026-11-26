@@ -1,0 +1,5 @@
+{
+  "/(auth)/auth/login/page": "app/(auth)/auth/login/page.js",
+  "/(workspace)/client/dashboard/page": "app/(workspace)/client/dashboard/page.js",
+  "/(workspace)/lawyer/dashboard/page": "app/(workspace)/lawyer/dashboard/page.js"
+}

@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
+import { clientLinks, lawyerLinks } from "./portal-navigation";
+
 type PaletteItem = {
   id: string;
   label: string;
@@ -62,11 +64,15 @@ export function UnicornExperience() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return PALETTE_ITEMS;
-    return PALETTE_ITEMS.filter((item) =>
+    const links = pathname === "/client/dashboard" ? clientLinks : pathname === "/lawyer/dashboard" ? lawyerLinks : null;
+    const items: readonly PaletteItem[] = links ? links.map(({ href, label }) => ({
+      id: href, href, label, category: "Navigate", hint: "Workspace",
+    })) : PALETTE_ITEMS;
+    if (!q) return items;
+    return items.filter((item) =>
       `${item.label} ${item.category} ${item.hint} ${item.keywords ?? ""}`.toLowerCase().includes(q),
     );
-  }, [query]);
+  }, [pathname, query]);
 
   // Global keyboard shortcut (Cmd/Ctrl+K) and custom open event
   useEffect(() => {
@@ -227,7 +233,7 @@ export function UnicornExperience() {
             </div>
             <ul className="cmd-list" role="listbox">
               {filtered.length === 0 ? (
-                <li className="cmd-empty">No matching destinations. Try &ldquo;Family&rdquo;, &ldquo;Urgent&rdquo;, or &ldquo;Fees&rdquo;.</li>
+                <li className="cmd-empty">No matching destinations. Try a different search.</li>
               ) : (
                 filtered.map((item, idx) => {
                   const isActive = idx === Math.min(activeIndex, filtered.length - 1);

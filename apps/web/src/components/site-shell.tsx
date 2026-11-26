@@ -3,7 +3,9 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
-const accountPages = new Set([
+const standalonePages = new Set([
+  "/client/dashboard",
+  "/lawyer/dashboard",
   "/auth/login",
   "/auth/signup",
   "/auth/signup/client",
@@ -20,13 +22,13 @@ export function SiteShell({ children, header, footer }: {
 }) {
   const pathname = usePathname();
   if (pathname === "/") return children;
-  const hasAccountLayout = accountPages.has(pathname);
+  const hasStandaloneLayout = standalonePages.has(pathname);
 
   return (
     <>
-      {!hasAccountLayout && header}
+      {!hasStandaloneLayout && header}
       <main id="main" tabIndex={-1}>{children}</main>
-      {!hasAccountLayout && footer}
+      {!hasStandaloneLayout && footer}
     </>
   );
 }

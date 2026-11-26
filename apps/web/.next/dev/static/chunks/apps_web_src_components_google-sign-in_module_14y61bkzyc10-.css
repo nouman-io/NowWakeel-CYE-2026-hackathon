@@ -1,0 +1,37 @@
+/* [project]/apps/web/src/components/google-sign-in.module.css [app-client] (css) */
+.google-sign-in-module__tFzFCa__form {
+  gap: 12px;
+  display: grid;
+}
+
+.google-sign-in-module__tFzFCa__form .google-sign-in-module__tFzFCa__button {
+  width: 100%;
+  min-height: 52px;
+  color: var(--brand-navy);
+  background: #fff;
+  border: 1px solid #e1e4e9;
+  border-radius: 9px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  font-weight: 650;
+  transition: background-color .15s;
+  display: flex;
+}
+
+.google-sign-in-module__tFzFCa__form .google-sign-in-module__tFzFCa__button:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+
+.google-sign-in-module__tFzFCa__form .google-sign-in-module__tFzFCa__button:disabled {
+  cursor: wait;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .google-sign-in-module__tFzFCa__form .google-sign-in-module__tFzFCa__button {
+    transition: none;
+  }
+}
+
+/*# sourceMappingURL=apps_web_src_components_google-sign-in_module_14y61bkzyc10-.css.map*/
