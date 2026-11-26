@@ -18,8 +18,9 @@ export function PresencePanel({ presence }: { presence: Presence }) {
   const [locationFresh, setLocationFresh] = useState(presence.locationFresh);
   const [locStatus, setLocStatus] = useState("");
   const [showPicker, setShowPicker] = useState(false);
+  const [locationSource, setLocationSource] = useState<"gps" | "pin" | null>(null);
 
-  const sendHeartbeatWithLocation = useCallback(async (point: Coordinates, accuracyM: number | null) => {
+  const sendHeartbeatWithLocation = useCallback(async (point: Coordinates, accuracyM: number | null, source: "gps" | "pin") => {
     try {
       const response = await fetch("/api/urgent-heartbeat", {
         method: "POST",
@@ -28,19 +29,15 @@ export function PresencePanel({ presence }: { presence: Presence }) {
         body: JSON.stringify({
           latitude: point.latitude,
           longitude: point.longitude,
-          accuracyM: accuracyM ?? 25,
+          accuracyM,
         }),
       });
       if (response.ok) {
         const updated = (await response.json()) as Presence;
         setLocationFresh(updated.locationFresh);
-        setCoords(
-          updated.latitude !== null && updated.longitude !== null
-            ? { latitude: updated.latitude, longitude: updated.longitude }
-            : point
-        );
+        if (source === "gps") setCoords(point);
         setLocStatus(
-          `Location ON (${point.latitude.toFixed(4)}, ${point.longitude.toFixed(4)}) — discoverable within 5–10 km.`
+          updated.locationFresh ? (source === "gps" ? "Live GPS is active." : "Your selected service pin is active.") : "Waiting for a fresh location."
         );
       } else {
         setLocStatus("Save your urgent availability above first before turning on live location.");
@@ -56,111 +53,99 @@ export function PresencePanel({ presence }: { presence: Presence }) {
       const fix = await deviceLocation();
       const point = { latitude: fix.latitude, longitude: fix.longitude };
       setCoords(point);
-      await sendHeartbeatWithLocation(point, fix.accuracyM);
+      setLocationSource("gps");
+      if (document.visibilityState === "visible") await sendHeartbeatWithLocation(point, fix.accuracyM, "gps");
     } catch (error) {
       setLocStatus(`${(error as Error).message} You can set your pin manually on the map below.`);
       setShowPicker(true);
     }
   }, [sendHeartbeatWithLocation]);
 
+  const pin = locationSource === "pin" ? coords : null;
   useEffect(() => {
-    if (!presence.accepting) return;
+    if (!presence.accepting || !locationSource) return;
     let active = true;
-    let watchId: number | null = null;
 
-    const pushCurrent = async () => {
-      if (document.visibilityState !== "visible" || !active) return;
-      if (coords) {
-        await sendHeartbeatWithLocation(coords, presence.accuracyM ?? 25);
+    async function publish() {
+      if (!active || document.visibilityState !== "visible") return;
+      if (locationSource === "pin" && pin) {
+        await sendHeartbeatWithLocation(pin, null, "pin");
         return;
       }
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          ({ coords: c }) => {
-            if (!active) return;
-            const point = { latitude: c.latitude, longitude: c.longitude };
-            setCoords(point);
-            const acc = Number.isFinite(c.accuracy) ? Math.min(1000, Math.max(0, Math.round(c.accuracy))) : 25;
-            void sendHeartbeatWithLocation(point, acc);
-          },
-          () => {
-            if (active) setLocStatus("Browser location is off. Click “Set location on map” or enable GPS to appear in 5–10 km client searches.");
-          },
-          { maximumAge: 15000, timeout: 8000 }
-        );
+      try {
+        const fix = await deviceLocation();
+        if (!active || document.visibilityState !== "visible") return;
+        await sendHeartbeatWithLocation({ latitude: fix.latitude, longitude: fix.longitude }, fix.accuracyM, "gps");
+      } catch {
+        if (active) {
+          setLocationFresh(false);
+          setLocStatus("GPS could not be refreshed. Try sharing again or choose a stationary pin.");
+        }
       }
-    };
-
-    void pushCurrent();
-    if (navigator.geolocation && !coords) {
-      watchId = navigator.geolocation.watchPosition(
-        ({ coords: c }) => {
-          if (!active) return;
-          const point = { latitude: c.latitude, longitude: c.longitude };
-          setCoords(point);
-          const acc = Number.isFinite(c.accuracy) ? Math.min(1000, Math.max(0, Math.round(c.accuracy))) : 25;
-          void sendHeartbeatWithLocation(point, acc);
-        },
-        undefined,
-        { maximumAge: 15000, enableHighAccuracy: true }
-      );
     }
-    const interval = window.setInterval(() => { void pushCurrent(); }, 20000);
+
+    if (locationSource === "pin") void publish();
+    const timer = window.setInterval(() => void publish(), 20000);
+    const onVisibility = () => { if (document.visibilityState === "visible") void publish(); };
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       active = false;
-      window.clearInterval(interval);
-      if (watchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [presence.accepting, presence.accuracyM, coords, sendHeartbeatWithLocation]);
+  }, [presence.accepting, locationSource, pin, sendHeartbeatWithLocation]);
 
   return (
     <section className="emergency-card">
       <h2>Urgent availability &amp; live location</h2>
       <p>
-        {presence.fresh && locationFresh
-          ? "Online with live location ON. Clients within 5–10 km can see you and receive your offers."
+        {presence.accepting && locationFresh
+          ? "Location is active. Matching clients can discover your availability."
           : presence.fresh
             ? "Heartbeat is active, but your location is OFF. Turn on GPS or pin your location to receive 5–10 km broadcasts."
             : "This account is currently offline. Save availability and turn on location to receive nearby requests."}
       </p>
 
-      <AuthForm action={setAvailability} label="Save urgent availability">
-        <p>
-          <label>
-            <input name="accepting" type="checkbox" value="yes" defaultChecked={presence.accepting} />{" "}
-            Go online &amp; accept urgent requests while this page is visible
-          </label>
-        </p>
-        <fieldset>
-          <legend>Supported categories</legend>
-          {categories.map(([value, label]) => (
-            <p key={value}>
-              <label>
-                <input type="checkbox" name="categories" value={value} defaultChecked={presence.categories.includes(value)} />{" "}
-                {label}
-              </label>
-            </p>
-          ))}
-        </fieldset>
-        <fieldset>
-          <legend>Supported modes</legend>
-          {urgentModes.map(([value, label]) => (
-            <p key={value}>
-              <label>
-                <input type="checkbox" name="modes" value={value} defaultChecked={presence.modes.includes(value)} />{" "}
-                {label}
-              </label>
-            </p>
-          ))}
-        </fieldset>
-      </AuthForm>
+      <details open={!presence.accepting || undefined}>
+        <summary>Availability settings</summary>
+        <AuthForm action={setAvailability} label="Save urgent availability">
+          <p>
+            <label>
+              <input name="accepting" type="checkbox" value="yes" defaultChecked={presence.accepting} />{" "}
+              Go online &amp; accept urgent requests while this page is visible
+            </label>
+          </p>
+          <fieldset>
+            <legend>Supported categories</legend>
+            {categories.map(([value, label]) => (
+              <p key={value}>
+                <label>
+                  <input type="checkbox" name="categories" value={value} defaultChecked={presence.categories.includes(value)} />{" "}
+                  {label}
+                </label>
+              </p>
+            ))}
+          </fieldset>
+          <fieldset>
+            <legend>Supported modes</legend>
+            {urgentModes.map(([value, label]) => (
+              <p key={value}>
+                <label>
+                  <input type="checkbox" name="modes" value={value} defaultChecked={presence.modes.includes(value)} />{" "}
+                  {label}
+                </label>
+              </p>
+            ))}
+          </fieldset>
+        </AuthForm>
+      </details>
 
       {presence.accepting && (
         <div className="emergency-actions" style={{ marginTop: "1rem" }}>
-          <button type="button" className="emergency-action" onClick={() => void captureDeviceLocation()}>
+          <button type="button" data-no-loading className="emergency-action" onClick={() => void captureDeviceLocation()}>
             Share live GPS location
           </button>
-          <button type="button" className="emergency-exit" onClick={() => setShowPicker((v) => !v)}>
+          <button type="button" data-no-loading className="emergency-exit" onClick={() => setShowPicker((v) => !v)}>
             {showPicker ? "Hide location map" : "Set pin on map"}
           </button>
         </div>
@@ -174,7 +159,7 @@ export function PresencePanel({ presence }: { presence: Presence }) {
             meeting={coords}
             onPick={(point) => {
               setCoords(point);
-              void sendHeartbeatWithLocation(point, 25);
+              setLocationSource("pin");
             }}
           />
         </div>

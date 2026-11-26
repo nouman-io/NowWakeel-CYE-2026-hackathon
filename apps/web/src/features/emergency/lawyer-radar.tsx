@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { fee, localTime } from "@/lib/catalog/format";
 import type { BroadcastFeedItem, RadarView } from "./api";
 import { categoryLabel, modeLabel } from "./constants";
@@ -16,38 +16,57 @@ export function LawyerRadar({ initial }: { initial: RadarView }) {
   const [counterNote, setCounterNote] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
+  const [feedUnavailable, setFeedUnavailable] = useState(false);
+  const current = useRef(initial);
+  const refreshing = useRef(false);
+  const responseRevision = useRef(0);
 
   const refreshRadar = useCallback(async () => {
+    if (refreshing.current) return;
+    refreshing.current = true;
+    const revision = responseRevision.current;
     try {
       const res = await fetch("/api/emergency-dispatch/radar", { cache: "no-store" });
-      if (!res.ok) return;
-      setRadar((await res.json()) as RadarView);
+      if (!res.ok) {
+        setFeedUnavailable(true);
+        return;
+      }
+      const next = (await res.json()) as RadarView;
+      if (revision !== responseRevision.current) return;
+      // A chosen offer leaves the open radar. Refresh the assigned inbox even without realtime.
+      const visible = new Set(next.items.map(item => item.intakeId));
+      const previous = current.current;
+      current.current = next;
+      setRadar(next);
+      setFeedUnavailable(false);
+      if (previous.items.some(item => item.myOffer?.state === "PENDING" && !visible.has(item.intakeId))) router.refresh();
     } catch {
-      // Retry on next poll.
+      setFeedUnavailable(true);
+    } finally {
+      refreshing.current = false;
     }
-  }, []);
+  }, [router]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
+    const refreshVisible = () => {
       if (document.visibilityState === "visible") void refreshRadar();
-    }, 3000);
-    const onSignal = () => {
-      void refreshRadar();
-      router.refresh();
     };
-    window.addEventListener(urgentRefreshEvent, onSignal);
+    const timer = window.setInterval(refreshVisible, 3000);
+    window.addEventListener(urgentRefreshEvent, refreshVisible);
+    document.addEventListener("visibilitychange", refreshVisible);
     return () => {
       window.clearInterval(timer);
-      window.removeEventListener(urgentRefreshEvent, onSignal);
+      window.removeEventListener(urgentRefreshEvent, refreshVisible);
+      document.removeEventListener("visibilitychange", refreshVisible);
     };
-  }, [refreshRadar, router]);
+  }, [refreshRadar]);
 
   async function respond(item: BroadcastFeedItem, kind: "ACCEPT" | "COUNTER" | "DECLINED") {
     setBusyId(item.intakeId);
     setErrorMsg("");
     let amountMinor: number | null = null;
     if (kind === "COUNTER") {
-      const val = Number(counterPkr[item.intakeId] ?? "");
+      const val = Number(counterPkr[item.intakeId] ?? Math.round(item.publishedAmountMinor / 100));
       if (!Number.isFinite(val) || val <= 0) {
         setErrorMsg("Enter a valid counter-offer fee in PKR.");
         setBusyId(null);
@@ -68,12 +87,20 @@ export function LawyerRadar({ initial }: { initial: RadarView }) {
       if (!res.ok) {
         const info = await res.json().catch(() => null);
         setErrorMsg(
-          info?.detail === "URGENT_LAWYER_OR_QUOTE_UNAVAILABLE"
+          (info?.code ?? info?.detail) === "URGENT_LAWYER_OR_QUOTE_UNAVAILABLE"
             ? "Make sure your live location is ON and you are not busy with another active request."
             : "Could not send response. Refreshing radar…"
         );
       } else {
         setCounterOpen(null);
+        const offer = await res.json() as NonNullable<BroadcastFeedItem["myOffer"]>;
+        responseRevision.current += 1;
+        const previous = current.current;
+        const items = kind === "DECLINED" ? previous.items.filter(row => row.intakeId !== item.intakeId)
+          : previous.items.map(row => row.intakeId === item.intakeId ? { ...row, myOffer: offer } : row);
+        const next = { ...previous, items };
+        current.current = next;
+        setRadar(next);
       }
       await refreshRadar();
     } catch {
@@ -85,13 +112,14 @@ export function LawyerRadar({ initial }: { initial: RadarView }) {
 
   return (
     <section className="emergency-card" aria-live="polite">
-      <h2>Nearby client broadcasts (5–10 km radar)</h2>
+      <h2>Live request inbox</h2>
+      {feedUnavailable && <p role="status">Live refresh is temporarily unavailable. The inbox will retry automatically.</p>}
       {errorMsg && <p role="alert">{errorMsg}</p>}
       {!radar.presence.accepting || !radar.presence.fresh ? (
-        <p className="emergency-muted">Go online above and keep your location ON to receive nearby client broadcasts.</p>
+        <p className="emergency-muted">Turn on urgent availability and share your location to receive nearby requests.</p>
       ) : radar.items.length === 0 ? (
         <p className="emergency-muted">
-          No open client broadcasts within 5–10 km right now. Matching requests appear here automatically.
+          No matching requests right now. New requests appear here automatically.
         </p>
       ) : (
         <ul className="emergency-roster">
@@ -106,7 +134,7 @@ export function LawyerRadar({ initial }: { initial: RadarView }) {
                     <p>
                       <strong>{modeLabel(item.mode)}</strong> · {item.city}
                       {item.district ? ` · ${item.district}` : ""} ·{" "}
-                      {typeof item.distanceKm === "number" ? `${item.distanceKm.toFixed(1)} km away` : `Within ${item.radiusKm} km`}
+                      {typeof item.distanceKm === "number" ? `${item.distanceKm.toFixed(1)} km away` : "Service-area match"}
                     </p>
                   </div>
                   <div className="emergency-offer-badge emergency-offer-badge--counter">
@@ -129,14 +157,15 @@ export function LawyerRadar({ initial }: { initial: RadarView }) {
                   <>
                     {sent && (
                       <p className="emergency-live" role="status">
-                        {sent.kind === "ACCEPT" ? "Accepted" : "Counter-offer sent"} at {fee(sent.offeredAmountMinor)} · Waiting for client…
+                        {sent.kind === "ACCEPT" ? "Availability sent" : "Counter-offer sent"} at {fee(sent.offeredAmountMinor)} · Waiting for client…
                       </p>
                     )}
                     <div className="emergency-actions">
                       <button
                         type="button"
                         className="emergency-action"
-                        disabled={busyId === item.intakeId}
+                        data-no-loading
+                        disabled={busyId !== null}
                         onClick={() => void respond(item, "ACCEPT")}
                       >
                         Accept {fee(clientOffer)}
@@ -144,7 +173,8 @@ export function LawyerRadar({ initial }: { initial: RadarView }) {
                       <button
                         type="button"
                         className="emergency-exit"
-                        disabled={busyId === item.intakeId}
+                        data-no-loading
+                        disabled={busyId !== null}
                         onClick={() => setCounterOpen((cur) => (cur === item.intakeId ? null : item.intakeId))}
                       >
                         Counter-offer
@@ -152,7 +182,8 @@ export function LawyerRadar({ initial }: { initial: RadarView }) {
                       <button
                         type="button"
                         className="emergency-exit"
-                        disabled={busyId === item.intakeId}
+                        data-no-loading
+                        disabled={busyId !== null}
                         onClick={() => void respond(item, "DECLINED")}
                       >
                         Skip
@@ -188,7 +219,8 @@ export function LawyerRadar({ initial }: { initial: RadarView }) {
                           <button
                             type="button"
                             className="emergency-action"
-                            disabled={busyId === item.intakeId}
+                            data-no-loading
+                        disabled={busyId !== null}
                             onClick={() => void respond(item, "COUNTER")}
                           >
                             Send counter-offer

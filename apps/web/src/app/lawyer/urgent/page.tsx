@@ -7,6 +7,7 @@ import { UrgentList } from "@/features/emergency/panels";
 import { PresencePanel } from "@/features/emergency/presence-panel";
 import { LawyerRadar } from "@/features/emergency/lawyer-radar";
 import { UrgentLive } from "@/features/emergency/live";
+import styles from "@/features/emergency/intake.module.css";
 import { IncomingCalls } from "@/features/emergency/incoming-calls";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ offset?: string }> }) {
@@ -23,28 +24,37 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       title="Emergency requests"
       description="Go online with your location ON to receive nearby client broadcasts within 5–10 km and manage active requests."
     >
-      {presence.data ? (
-        <PresencePanel presence={presence.data} />
-      ) : (
-        <>
-          <UrgentLive />
-          <ErrorState>Approved, active professional access is required to change availability.</ErrorState>
-        </>
-      )}
-
-      {radar.data && <LawyerRadar initial={radar.data} />}
-
-      <h2>Assigned urgent requests</h2>
-      <IncomingCalls lawyer />
-      {!result.data ? (
-        <ErrorState>Your inbox could not be loaded. Reload to retry.</ErrorState>
-      ) : (
-        <>
-          <UrgentList items={result.data.items} lawyer />
-          {offset > 0 && <p><Link href={`/lawyer/urgent?offset=${Math.max(0, offset - 20)}`}>Previous page</Link></p>}
-          {result.data.nextOffset !== null && <p><Link href={`/lawyer/urgent?offset=${result.data.nextOffset}`}>Next page</Link></p>}
-        </>
-      )}
+      <div className={styles.lawyerLayout}>
+        <div className={styles.lawyerControls}>
+          {presence.data ? <PresencePanel presence={presence.data} /> : (
+            <section className="emergency-card">
+              <UrgentLive />
+              <ErrorState>Approved, active professional access is required to change availability.</ErrorState>
+            </section>
+          )}
+        </div>
+        <div className={styles.lawyerFeed}>
+          {radar.data ? <LawyerRadar initial={radar.data} /> : (
+            <section className="emergency-card">
+              <h2>Live request inbox</h2>
+              <ErrorState>The live inbox could not be loaded. Refresh to try again.</ErrorState>
+            </section>
+          )}
+          <section className="emergency-card">
+            <h2>Assigned urgent requests</h2>
+            <IncomingCalls lawyer />
+            {!result.data ? <ErrorState>Your assigned requests could not be loaded. Reload to retry.</ErrorState> : (
+              <>
+                <UrgentList items={result.data.items} lawyer />
+                <div className="emergency-actions">
+                  {offset > 0 && <Link href={`/lawyer/urgent?offset=${Math.max(0, offset - 20)}`}>Previous page</Link>}
+                  {result.data.nextOffset !== null && <Link href={`/lawyer/urgent?offset=${result.data.nextOffset}`}>Next page</Link>}
+                </div>
+              </>
+            )}
+          </section>
+        </div>
+      </div>
     </RoutePage>
   );
 }

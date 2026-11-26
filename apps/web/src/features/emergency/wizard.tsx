@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { InputField, SelectField, TextField } from "@/components/form-fields";
 import { PakistanLocationFields } from "@/components/pakistan-location-fields";
@@ -8,11 +8,12 @@ import { punjabLocation } from "@/lib/pakistan-cities";
 import { saveIntake } from "./actions";
 import type { Intake } from "./api";
 import { categories, urgentModes } from "./constants";
+import { WorkspaceIcon } from "@/components/workspace/icons";
+import styles from "./intake.module.css";
 import { LocationMap } from "./location-map";
 import { deviceLocation, geocodePlaces, type Coordinates, type Place } from "./locations";
 
-export function UrgentWizard({ initial, startAt = 0 }: { initial?: Intake; startAt?: number }) {
-  const [step, setStep] = useState(initial ? 2 : startAt);
+export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?: { city: string | null; district: string | null } }) {
   const [category, setCategory] = useState(initial?.category ?? "");
   const [situation, setSituation] = useState(initial?.situation ?? "");
   const [mode, setMode] = useState(initial?.mode ?? "");
@@ -23,10 +24,11 @@ export function UrgentWizard({ initial, startAt = 0 }: { initial?: Intake; start
   );
   const [radiusKm, setRadiusKm] = useState<5 | 10>(initial?.radiusKm === 5 ? 5 : 10);
 
-  const savedLocation = punjabLocation(initial?.city ?? "");
-  const savedDistrict = punjabLocation(initial?.district ?? "");
+  const initialCity = initial?.city ?? profile?.city ?? "";
+  const savedLocation = punjabLocation(initialCity);
+  const savedDistrict = punjabLocation(initial?.district ?? profile?.district ?? "");
   const [location, setLocation] = useState({
-    division: savedLocation?.division ?? initial?.city ?? "",
+    division: savedLocation?.division ?? initialCity,
     district: savedDistrict?.division === savedLocation?.division
       ? savedDistrict?.district ?? savedLocation?.district ?? ""
       : savedLocation?.district ?? "",
@@ -35,6 +37,7 @@ export function UrgentWizard({ initial, startAt = 0 }: { initial?: Intake; start
   const [query, setQuery] = useState("");
   const [places, setPlaces] = useState<Place[]>([]);
   const [busy, setBusy] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [lookupStatus, setLookupStatus] = useState("");
 
   const initialLat = initial?.searchLatitude ?? initial?.latitude;
@@ -46,34 +49,18 @@ export function UrgentWizard({ initial, startAt = 0 }: { initial?: Intake; start
   );
   const [gps, setGps] = useState("");
 
-  function next(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setStep(step + 1);
-  }
-
   async function locate() {
+    setLocating(true);
     setGps("Detecting your current location…");
     try {
       const point = await deviceLocation();
       const nextCoords = { latitude: point.latitude, longitude: point.longitude };
       setCoords(nextCoords);
-      setGps("Location pinned on map. Nearby online lawyers within your radius will be matched.");
-      try {
-        const results = await geocodePlaces(
-          "reverse",
-          new URLSearchParams({ latitude: String(point.latitude), longitude: String(point.longitude) })
-        );
-        const first = results[0];
-        if (first) {
-          const match = punjabLocation(first.district ?? "") ?? punjabLocation(first.city ?? "");
-          if (match) setLocation(match);
-          if (mode === "ON_SITE" && !address.trim()) setAddress(first.label);
-        }
-      } catch {
-        // Coordinates remain valid even if reverse lookup is unavailable.
-      }
+      setGps("GPS location selected. Review the service area before searching.");
     } catch (error) {
-      setGps(`${(error as Error).message} You can click directly on the map or select your city below.`);
+      setGps(`${(error as Error).message} Pick a point on the map or select your city.`);
+    } finally {
+      setLocating(false);
     }
   }
 
@@ -107,208 +94,109 @@ export function UrgentWizard({ initial, startAt = 0 }: { initial?: Intake; start
 
   function pickFromMap(point: Coordinates) {
     setCoords(point);
-    setGps(`Pinned coordinates: ${point.latitude.toFixed(4)}, ${point.longitude.toFixed(4)}`);
-  }
-
-  if (step === 0) {
-    return (
-      <form onSubmit={next}>
-        <SelectField
-          label="Urgent category"
-          required
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          options={categories.map(([value, label]) => ({ value, label }))}
-        />
-        <button type="submit">Continue to situation &amp; offer</button>
-      </form>
-    );
-  }
-
-  if (step === 1) {
-    return (
-      <form onSubmit={next}>
-        <TextField
-          label="Describe your legal problem"
-          placeholder="Explain what happened and what urgent help you need…"
-          required
-          maxLength={1500}
-          value={situation}
-          onChange={(e) => setSituation(e.target.value)}
-        />
-        <SelectField
-          label="Assistance mode"
-          required
-          value={mode}
-          onChange={(e) => setMode(e.target.value)}
-          options={urgentModes.map(([value, label]) => ({ value, label }))}
-        />
-        <InputField
-          label="Your offer (PKR)"
-          type="number"
-          min={500}
-          max={1000000}
-          step={100}
-          placeholder="e.g. 3000"
-          value={offerPkr}
-          onChange={(e) => setOfferPkr(e.target.value)}
-        />
-        <fieldset className="emergency-radius-fieldset">
-          <legend>Nearby search radius</legend>
-          <div className="emergency-radius-group">
-            <label className="emergency-radius-option">
-              <input type="radio" name="wizardRadius" checked={radiusKm === 5} onChange={() => setRadiusKm(5)} />
-              <span>Within 5 km</span>
-            </label>
-            <label className="emergency-radius-option">
-              <input type="radio" name="wizardRadius" checked={radiusKm === 10} onChange={() => setRadiusKm(10)} />
-              <span>Within 10 km</span>
-            </label>
-          </div>
-        </fieldset>
-        <div className="emergency-actions">
-          <button type="button" onClick={() => setStep(0)}>Back</button>
-          <button type="submit">Continue to location &amp; map</button>
-        </div>
-      </form>
-    );
+    setGps("Search location selected. Choose your city or look up the pin address.");
   }
 
   return (
-    <AuthForm action={saveIntake} label="Search nearby lawyers">
-      {initial && (
-        <>
+    <div className={styles.intake}>
+      <AuthForm action={saveIntake} label="Find nearby advocates">
+        {initial && <>
           <input type="hidden" name="id" value={initial.id} />
           <input type="hidden" name="version" value={initial.version} />
-        </>
-      )}
-      <input type="hidden" name="category" value={category} />
-      <input type="hidden" name="situation" value={situation} />
-      <input type="hidden" name="mode" value={mode} />
-      <input type="hidden" name="radiusKm" value={radiusKm} />
-      <input type="hidden" name="offerPkr" value={offerPkr} />
-
-      <div className="emergency-inset">
-        <strong>{categories.find(([v]) => v === category)?.[1] ?? category}</strong> ·{" "}
-        {urgentModes.find(([v]) => v === mode)?.[1] ?? mode} ·{" "}
-        {offerPkr ? `Offer PKR ${Number(offerPkr).toLocaleString("en-PK")}` : "Open fee"} ·{" "}
-        Radius {radiusKm} km
-      </div>
-
-      <div className="emergency-radius-bar">
-        <span>Search radius:</span>
-        <button
-          type="button"
-          className={radiusKm === 5 ? "emergency-pill emergency-pill--active" : "emergency-pill"}
-          onClick={() => setRadiusKm(5)}
-        >
-          5 km
-        </button>
-        <button
-          type="button"
-          className={radiusKm === 10 ? "emergency-pill emergency-pill--active" : "emergency-pill"}
-          onClick={() => setRadiusKm(10)}
-        >
-          10 km
-        </button>
-        <button type="button" className="emergency-pill" onClick={locate}>
-          Use my current location
-        </button>
-      </div>
-
-      {gps && <p className="emergency-live" role="status">{gps}</p>}
-
-      <InputField
-        label="Search your area or address"
-        placeholder="e.g. Gulberg III, Lahore"
-        value={query}
-        maxLength={160}
-        onChange={(event) => setQuery(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            event.preventDefault();
-            if (!busy) void lookup();
-          }
-        }}
-      />
-      <div className="emergency-actions">
-        <button type="button" disabled={busy || query.trim().length < 2} onClick={() => void lookup()}>
-          Search locations
-        </button>
-        {coords && (
-          <>
-            <button type="button" disabled={busy} onClick={() => void lookup(true)}>
-              Look up pin address
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setCoords(null);
-                setGps("Coordinates cleared. City-based matching will be used.");
-              }}
-            >
-              Remove pin
-            </button>
-          </>
-        )}
-      </div>
-      {lookupStatus && <p className="emergency-live" role="status">{lookupStatus}</p>}
-      {places.length > 0 && (
-        <ul className="emergency-roster">
-          {places.map((place, index) => (
-            <li key={`${place.label}-${index}`}>
-              <button type="button" onClick={() => choose(place)}>{place.label}</button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <LocationMap meeting={coords} radiusKm={coords ? radiusKm : null} onPick={pickFromMap} />
-
-      {coords && (
-        <>
+        </>}
+        {coords && <>
           <input type="hidden" name="searchLatitude" value={coords.latitude} />
           <input type="hidden" name="searchLongitude" value={coords.longitude} />
-          {mode === "ON_SITE" && (
-            <>
-              <input type="hidden" name="latitude" value={coords.latitude} />
-              <input type="hidden" name="longitude" value={coords.longitude} />
-            </>
-          )}
-        </>
-      )}
+          {mode === "ON_SITE" && <>
+            <input type="hidden" name="latitude" value={coords.latitude} />
+            <input type="hidden" name="longitude" value={coords.longitude} />
+          </>}
+        </>}
+        <section className={styles.mapCard} aria-label="Search location map">
+          <div className={styles.mapHeader}>
+            <span><WorkspaceIcon name="siren" />{coords ? "Search location selected" : "Choose a search location"}</span>
+            <span>{coords ? `${radiusKm} km radius` : "Service-area search available"}</span>
+          </div>
+          <LocationMap meeting={coords} radiusKm={coords ? radiusKm : null} onPick={pickFromMap} />
+        </section>
 
-      <PakistanLocationFields initialCity={initial?.city} value={location} onChange={setLocation} required />
+        <div className={styles.controlPanel}>
+          <header className={styles.hero}>
+            <span>Urgent legal assistance</span>
+            <h1>Every minute matters.</h1>
+            <p>Find online advocates near your location. You choose whose response to accept.</p>
+          </header>
 
-      {mode === "ON_SITE" && (
-        <>
-          <InputField
-            label="Meeting address"
-            name="address"
-            required
-            value={address}
-            onChange={(event) => setAddress(event.target.value)}
-            maxLength={400}
-          />
-          {coords && (
-            <p>
-              <label>
-                <input type="checkbox" name="allowRouting" value="yes" defaultChecked={initial?.allowRouting} />{" "}
-                Allow sending the meeting pin to the road routing provider after acceptance.
-              </label>
-            </p>
-          )}
-          <p>
-            <label>
-              <input type="checkbox" name="shareLocation" value="yes" required defaultChecked={initial?.shareLocation} />{" "}
-              Share this meeting location only with the lawyer you choose.
-            </label>
-          </p>
-        </>
-      )}
-      <p>
-        <button type="button" onClick={() => setStep(1)}>Edit problem, offer &amp; mode</button>
-      </p>
-    </AuthForm>
+          <section className={styles.step} aria-labelledby="urgent-location">
+            <h2 id="urgent-location"><span>01</span> Your location</h2>
+            <button type="button" data-no-loading className={styles.secondary} onClick={() => void locate()} disabled={locating}>
+              <WorkspaceIcon name="search" /> {locating ? "Detecting location…" : "Use my current location"}
+            </button>
+            {gps && <p role="status">{gps}</p>}
+            <details>
+              <summary>Find an address or edit location</summary>
+              <InputField label="Search your area or address" placeholder="e.g. Gulberg III, Lahore" value={query}
+                maxLength={160} onChange={event => setQuery(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    if (!busy) void lookup();
+                  }
+                }} />
+              <div className="emergency-actions">
+                <button type="button" data-no-loading className={styles.secondary} disabled={busy || query.trim().length < 2} onClick={() => void lookup()}>Search locations</button>
+                {coords && <>
+                  <button type="button" data-no-loading className={styles.secondary} disabled={busy} onClick={() => void lookup(true)}>Look up pin address</button>
+                  <button type="button" data-no-loading className={styles.secondary} onClick={() => {
+                    setCoords(null);
+                    setGps("Pin removed. Matching will use the selected service area.");
+                  }}>Remove pin</button>
+                </>}
+              </div>
+              {lookupStatus && <p role="status">{lookupStatus}</p>}
+              {places.length > 0 && <ul className="emergency-roster">{places.map((place, index) => (
+                <li key={`${place.label}-${index}`}><button type="button" data-no-loading className={styles.secondary} onClick={() => choose(place)}>{place.label}</button></li>
+              ))}</ul>}
+            </details>
+            <div className={styles.locationFields}>
+              <PakistanLocationFields initialCity={initialCity} value={location} onChange={setLocation} required />
+            </div>
+          </section>
+
+          <section className={styles.step} aria-labelledby="urgent-problem">
+            <h2 id="urgent-problem"><span>02</span> What happened?</h2>
+            <SelectField name="category" label="Urgent category" value={category} required onChange={e => setCategory(e.target.value)}
+              options={categories.map(([value, label]) => ({ value, label }))} />
+            <TextField name="situation" label="Describe your legal problem" placeholder="Explain what happened and what help you need."
+              value={situation} onChange={e => setSituation(e.target.value)} required maxLength={1500} />
+            <SelectField name="mode" label="Assistance mode" value={mode} required onChange={e => setMode(e.target.value)}
+              options={urgentModes.map(([value, label]) => ({ value, label }))} />
+            {mode === "ON_SITE" && <>
+              <InputField label="Meeting address" name="address" required value={address} onChange={e => setAddress(e.target.value)} maxLength={400} />
+              <label className={styles.consent}><input type="checkbox" name="shareLocation" value="yes" required defaultChecked={initial?.shareLocation} /> Share the meeting location with the advocate you choose.</label>
+              {coords && <label className={styles.consent}><input type="checkbox" name="allowRouting" value="yes" defaultChecked={initial?.allowRouting} /> Allow road routing after acceptance.</label>}
+            </>}
+          </section>
+
+          <section className={styles.step} aria-labelledby="urgent-radius">
+            <h2 id="urgent-radius"><span>03</span> Search radius</h2>
+            <div className="emergency-radius-group" role="group" aria-labelledby="urgent-radius">
+              {([5, 10] as const).map(radius => (
+                <label className="emergency-radius-option" key={radius}>
+                  <input type="radio" name="radiusKm" value={radius} checked={radiusKm === radius} onChange={() => setRadiusKm(radius)} />
+                  <span>{radius} km</span>
+                </label>
+              ))}
+            </div>
+            {!coords && <p>Without a pin, results use your service area.</p>}
+            <details open={offerPkr ? true : undefined}>
+              <summary>Optional consultation offer</summary>
+              <InputField name="offerPkr" label="Your offer (PKR)" type="number" min={500} max={1000000} step={1}
+                placeholder="e.g. 3000" value={offerPkr} onChange={e => setOfferPkr(e.target.value)} />
+            </details>
+          </section>
+        </div>
+      </AuthForm>
+    </div>
   );
 }

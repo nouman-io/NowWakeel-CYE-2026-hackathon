@@ -7,6 +7,9 @@ const uploadRequestLimit = 21 * 1024 * 1024;
 
 const config: NextConfig = {
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    "/api/map-worker": ["./node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", "../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs"],
+  },
   experimental: {
     proxyClientMaxBodySize: uploadRequestLimit,
     serverActions: { bodySizeLimit: uploadRequestLimit },

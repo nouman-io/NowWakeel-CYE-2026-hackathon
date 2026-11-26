@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fee, localTime } from "@/lib/catalog/format";
 import type { BroadcastOffer, DispatchView } from "./api";
 import { categoryLabel, modeLabel, urgentRoot } from "./constants";
@@ -30,23 +30,26 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
   const [statusMessage, setStatusMessage] = useState("");
   const [nowMs, setNowMs] = useState(() => Date.now());
 
+  const refreshing = useRef(false);
   const intake = view.intake;
+  const advocateCount = new Set(view.candidates.map(candidate => candidate.lawyerId)).size;
   const isBroadcasting = intake.broadcastState === "BROADCASTING";
   const editUrl = `${urgentRoot}/location?id=${intake.id}`;
 
   const refreshDispatch = useCallback(async () => {
+    if (refreshing.current) return;
+    refreshing.current = true;
     try {
       const res = await fetch(`/api/emergency-dispatch/dispatch?intakeId=${intake.id}`, { cache: "no-store" });
       if (!res.ok) return;
       const next = (await res.json()) as DispatchView;
-      setView(next);
-      if (next.activeRequestId) {
-        router.push(`${urgentRoot}/requests/${next.activeRequestId}`);
-      }
+      setView(current => next.intake.version >= current.intake.version ? next : current);
     } catch {
       // Periodic poll retries silently.
+    } finally {
+      refreshing.current = false;
     }
-  }, [intake.id, router]);
+  }, [intake.id]);
 
   useEffect(() => {
     if (view.activeRequestId) {
@@ -95,7 +98,7 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => null);
-        setStatusMessage(err?.detail === "URGENT_OPEN_REQUEST"
+        setStatusMessage((err?.code ?? err?.detail) === "URGENT_OPEN_REQUEST"
           ? "An active urgent request already exists for this intake."
           : "Could not start broadcast. Refresh and try again.");
         await refreshDispatch();
@@ -104,9 +107,9 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
       const next = (await res.json()) as DispatchView;
       setView(next);
       setStatusMessage(
-        next.candidates.length > 0
-          ? `Broadcast sent to ${next.candidates.length} nearby online ${next.candidates.length === 1 ? "lawyer" : "lawyers"} within ${next.intake.radiusKm} km.`
-          : `Broadcast is live within ${next.intake.radiusKm} km. Waiting for nearby lawyers with location ON…`
+        next.intake.searchLatitude === null
+          ? "Broadcast is live for your selected service area."
+          : `Broadcast is live within ${next.intake.radiusKm} km of your pin.`
       );
     } catch {
       setStatusMessage("Network error while broadcasting. Please retry.");
@@ -127,7 +130,12 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
       if (res.ok) {
         setView((await res.json()) as DispatchView);
         setStatusMessage("Broadcast cancelled.");
+      } else {
+        setStatusMessage("Could not cancel the broadcast. Review its current status.");
+        await refreshDispatch();
       }
+    } catch {
+      setStatusMessage("Could not reach the server. Try cancelling again.");
     } finally {
       setBusy(false);
     }
@@ -274,7 +282,7 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
                 disabled={busy}
                 onClick={() => void startOrUpdateBroadcast()}
               >
-                {isBroadcasting ? "Update offer & re-broadcast" : "Broadcast offer to nearby lawyers"}
+                {isBroadcasting ? "Update broadcast" : "Broadcast offer to nearby lawyers"}
               </button>
               {isBroadcasting && (
                 <button type="button" className="emergency-exit" disabled={busy} onClick={() => void cancelBroadcast()}>
@@ -288,8 +296,7 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
               <div className="emergency-status" role="status">
                 <strong>Broadcasting live · {remaining} remaining</strong>
                 <p>
-                  Showing {view.candidates.length} nearby online {view.candidates.length === 1 ? "lawyer" : "lawyers"} within{" "}
-                  {intake.radiusKm} km. Incoming lawyer acceptances appear below automatically.
+                  Showing {advocateCount} matching online {advocateCount === 1 ? "lawyer" : "lawyers"}{centerPoint ? ` within ${intake.radiusKm} km` : " in your service area"}. Incoming lawyer acceptances appear below automatically.
                 </p>
               </div>
             )}
@@ -344,17 +351,17 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
         </section>
 
         <section className="emergency-card">
-          <h2>Nearby online lawyers ({view.candidates.length})</h2>
+          <h2>Matching online advocates ({advocateCount})</h2>
           {view.candidates.length === 0 ? (
             <p>
-              No registered lawyer with active location is currently within {intake.radiusKm} km for this category and mode.{" "}
-              {radiusKm === 5 && (
+              No online advocate matches this category and mode {centerPoint ? `within ${intake.radiusKm} km` : "in your service area"}.{" "}
+              {centerPoint && radiusKm === 5 && (
                 <button
                   type="button"
                   className="emergency-pill"
                   onClick={() => {
                     setRadiusKm(10);
-                    void startOrUpdateBroadcast(10);
+                    if (isBroadcasting) void startOrUpdateBroadcast(10);
                   }}
                 >
                   Expand to 10 km

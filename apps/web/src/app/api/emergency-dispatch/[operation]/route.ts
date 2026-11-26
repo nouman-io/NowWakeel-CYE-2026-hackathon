@@ -34,9 +34,32 @@ async function forward(request: Request, { params }: { params: Promise<{ operati
 
   let body: string | undefined;
   if (request.method === "POST") {
-    const raw = await request.text().catch(() => "");
-    if (raw.length > 2048) return new Response(null, { status: 413 });
-    body = raw || undefined;
+    const type = request.headers.get("content-type")?.split(";", 1)[0].toLowerCase();
+    if (type !== "application/json") return new Response(null, { status: 415 });
+    const maxBytes = 2048;
+    if (Number(request.headers.get("content-length")) > maxBytes) return new Response(null, { status: 413 });
+    const reader = request.body?.getReader();
+    if (!reader) return new Response(null, { status: 400 });
+    const buffer = new Uint8Array(maxBytes);
+    let offset = 0;
+    try {
+      while (true) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        if (offset + chunk.value.byteLength > maxBytes) {
+          void reader.cancel().catch(() => {});
+          return new Response(null, { status: 413 });
+        }
+        buffer.set(chunk.value, offset);
+        offset += chunk.value.byteLength;
+      }
+      body = new TextDecoder().decode(buffer.subarray(0, offset));
+      if (!body.trim()) return new Response(null, { status: 400 });
+    } catch {
+      return new Response(null, { status: 400 });
+    } finally {
+      reader.releaseLock();
+    }
   }
 
   try {

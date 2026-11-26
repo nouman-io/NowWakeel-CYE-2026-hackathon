@@ -82,8 +82,9 @@ export function LocationMap({
     if (!container.current) return;
     const target = container.current;
     let active = true;
-    import("maplibre-gl").then(({ Map, NavigationControl }) => {
+    import("maplibre-gl").then(({ Map, NavigationControl, setWorkerUrl, getVersion }) => {
       if (!active) return;
+      setWorkerUrl(`/api/map-worker?v=${encodeURIComponent(getVersion())}`);
       const point = initialPoint.current;
       const style: string | StyleSpecification = (!useOsm && tileKey)
         ? `https://api.maptiler.com/maps/streets-v2/style.json?key=${encodeURIComponent(tileKey)}`
@@ -228,7 +229,7 @@ export function LocationMap({
       {failed && (
         <p role="status">
           Some map tiles could not load.{" "}
-          <button type="button" onClick={() => { setReady(false); setFailed(false); retry((v) => v + 1); }}>
+          <button type="button" data-no-loading onClick={() => { setReady(false); setFailed(false); retry((v) => v + 1); }}>
             Retry map
           </button>
         </p>
