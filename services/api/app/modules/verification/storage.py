@@ -89,6 +89,13 @@ class EvidenceStorage:
         self.ensure_private()
         self.scan(body)
         validate_content(body, mime)
+        self._write(key, mime, body)
+
+    def upload_onboarding(self, key, mime, body):
+        self.ensure_private()
+        self._write(key, mime, body)
+
+    def _write(self, key, mime, body):
         self.request("POST", f"object/{BUCKET}/{key}", content=body,
                      headers={"Content-Type": mime, "x-upsert": "true"})
 

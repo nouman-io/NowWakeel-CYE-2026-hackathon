@@ -9,7 +9,7 @@ import { requireUuid } from "@/lib/route-params";
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const id = requireUuid((await params).id);
   const result = await getVerification<Application | VerificationSummary>(`/admin/verifications/${id}`);
-  return <RoutePage title="Verification application" description="Review credentials and record a reason for the decision." links={[
+  return <RoutePage title="Verification application" description="Check that each attachment is readable, complete, and belongs in its listed slot. Compare the applicant’s details with the uploaded evidence." links={[
     { href: "/admin/verifications", label: "Back to verification queue" },
   ]}>
     {"error" in result ? <ErrorState>This application is unavailable or outside your assigned reviews.</ErrorState>
@@ -23,7 +23,9 @@ function Review({ app }: { app: Application | VerificationSummary }) {
     {app.state === "SUBMITTED" && <ClaimForm app={app} />}
     {"profile" in app && <>
       <ProfessionalDetails app={app} />
-      {app.state === "UNDER_REVIEW" && <><DocumentLinks app={app} /><DecisionForm app={app} /></>}
+      {app.state === "UNDER_REVIEW" && <><DocumentLinks app={app} />
+        <p>Request replacements for any attachments you cannot read or verify.</p>
+        <DecisionForm app={app} /></>}
       <History app={app} />
     </>}
   </>;

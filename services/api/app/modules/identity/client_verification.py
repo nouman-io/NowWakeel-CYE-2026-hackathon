@@ -11,7 +11,6 @@ from starlette.concurrency import run_in_threadpool
 from app.modules.identity.router import CurrentUser, Db, lock_identity_for_update, require_admin
 from app.modules.identity.schemas import Me, ProfileText, TERMS_VERSION
 from app.modules.identity.service import finish_profile
-from app.modules.verification.rules import check_upload
 from app.modules.verification.schemas import Decision, Mime
 
 router = APIRouter(prefix="/api/v1", tags=["client verification"])
@@ -29,9 +28,8 @@ class Evidence(BaseModel):
             data = b64decode(self.content, validate=True)
         except (EncodingError, ValueError):
             raise HTTPException(422, "INVALID_CLIENT_EVIDENCE") from None
-        if not data or len(data) > FILE_LIMIT:
+        if len(data) > FILE_LIMIT:
             raise HTTPException(422, "INVALID_CLIENT_EVIDENCE")
-        check_upload(data, self.mime, len(data))
         return data
 
 
@@ -77,12 +75,10 @@ def submit(db, user, data, storage):
         raise HTTPException(422, "PROFILE_FIELDS_REQUIRED")
 
     front, back = data.front.bytes(), data.back.bytes()
-    if front == back:
-        raise HTTPException(422, "DUPLICATE_CLIENT_EVIDENCE")
     next_version = row.version + 1 if row else 1
     prefix = f"clients/{user.id}/{next_version}"
-    storage.upload(f"{prefix}/front", data.front.mime, front)
-    storage.upload(f"{prefix}/back", data.back.mime, back)
+    storage.upload_onboarding(f"{prefix}/front", data.front.mime, front)
+    storage.upload_onboarding(f"{prefix}/back", data.back.mime, back)
     cnic = data.cnic.replace("-", "")
     row = db.execute(text("""
         INSERT INTO wakeelnow.client_verifications

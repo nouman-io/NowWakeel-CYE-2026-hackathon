@@ -78,7 +78,7 @@ export function DocumentLinks({ app }: { app: Application }) {
   return <>
     <h2>Uploaded evidence</h2>
     {app.documents.length ? <ul>{app.documents.map((doc) => (
-      <li key={doc.id}><a href={`/api/verification-documents/${doc.id}`}>{evidence[doc.kind]}</a></li>
+      <li key={doc.id}><a href={`/api/verification-documents/${doc.id}`}>{evidence[doc.kind]}</a>{doc.size === 0 && " (0 bytes)"}</li>
     ))}</ul> : <p>No documents have been uploaded.</p>}
   </>;
 }
@@ -95,7 +95,7 @@ export function EvidenceForms({ app }: { app: Application }) {
         <p className="dossier-caption">{required ? "Required" : kind === "SUPERIOR_COURT_SANAD" ? "Required for superior court advocates" : "Optional supporting evidence"}</p>
         <h2>{label}</h2>
         <p>{portrait ? "Use a recent professional photo. JPEG or PNG up to 5 MiB." : "Upload a legible PDF, JPEG or PNG, up to 20 MiB."}</p>
-        {doc && <p><a href={`/api/verification-documents/${doc.id}`}>Download current file</a> ? {Math.ceil(doc.size / 1024)} KB</p>}
+        {doc && <p><a href={`/api/verification-documents/${doc.id}`}>Download current file</a> · {doc.size === 0 ? "0 bytes" : `${Math.ceil(doc.size / 1024)} KB`}</p>}
         <AuthForm label={doc ? `Replace ${label}` : `Upload ${label}`} action={uploadEvidence}>
           <Reference app={app} /><input type="hidden" name="kind" value={kind} />
           <InputField label={`Choose file for ${label}`} name="document" type="file" accept={portrait ? "image/jpeg,image/png" : "application/pdf,image/jpeg,image/png"} required />

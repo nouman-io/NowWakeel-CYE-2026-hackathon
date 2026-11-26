@@ -67,8 +67,6 @@ def upload_intent(data: UploadIntent, user: CurrentUser, db: Db, request: Reques
     service.editable(row)
     storage = request.app.state.evidence_storage
     storage.ensure_private()
-    if not storage.scanner:
-        raise HTTPException(503, "DOCUMENT_SCANNER_UNAVAILABLE")
     doc_id = service.start_upload(db, row, data)
     db.commit()
     return {"documentId": doc_id}

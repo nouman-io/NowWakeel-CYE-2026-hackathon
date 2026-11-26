@@ -113,3 +113,12 @@ def test_publishable_credential_is_rejected_before_network(monkeypatch):
     with pytest.raises(HTTPException, match="PRIVATE_STORAGE_UNAVAILABLE"):
         adapter.download("scope/evidence")
     client.assert_not_called()
+
+
+@pytest.mark.parametrize("body", [b"", b"unreadable document"])
+def test_onboarding_upload_keeps_bytes_when_scanner_is_unavailable(storage, monkeypatch, body):
+    adapter, calls = storage
+    monkeypatch.setattr(subprocess, "run", Mock(side_effect=FileNotFoundError))
+    adapter.upload_onboarding("scope/evidence", "application/pdf", body)
+    calls.assert_called_with("POST", f"object/{BUCKET}/scope/evidence", content=body,
+                             headers={"Content-Type": "application/pdf", "x-upsert": "true"})

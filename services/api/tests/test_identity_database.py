@@ -31,7 +31,7 @@ TABLES = {"user_profiles", "client_profiles", "user_roles", "user_consents", "ac
 def test_development_revision_and_application_schema_isolation(dev_engine):
     with dev_engine.begin() as db:
         db.execute(text("SET TRANSACTION READ ONLY"))
-        assert db.scalar(text("SELECT version_num FROM public.wakeelnow_alembic_version")) == "0018_client_verification"
+        assert db.scalar(text("SELECT version_num FROM public.wakeelnow_alembic_version")) == "0019_manual_onboarding"
         tables = db.execute(text("""
             SELECT relname, relrowsecurity,
                 has_table_privilege('anon',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'),

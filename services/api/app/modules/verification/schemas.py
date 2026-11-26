@@ -73,7 +73,7 @@ class UploadIntent(Input):
     applicationId: UUID
     kind: Kind
     mime: Mime
-    size: int = Field(ge=1, le=MAX_BYTES)
+    size: int = Field(ge=0, le=MAX_BYTES)
 
 
 class Decision(Version):

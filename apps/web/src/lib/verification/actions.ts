@@ -37,9 +37,7 @@ async function feedback(result: Response | null, ok: string): Promise<AuthState>
     APPLICATION_INCOMPLETE: "Complete your profile and credentials and upload all required documents. Check your court admission dates and declaration.",
     PROFESSIONAL_ELIGIBILITY_REQUIRED: "Active professional eligibility is required to submit.",
     PRIVATE_STORAGE_UNAVAILABLE: "Private document storage is unavailable. Try again later.",
-    DOCUMENT_SCANNER_UNAVAILABLE: "Document scanning is unavailable. Try again later.",
-    DOCUMENT_SCAN_REJECTED: "This file did not pass scanning. Choose a different file.",
-    DOCUMENT_CONTENT_MISMATCH: "The file content does not match its declared format or size.",
+    DOCUMENT_UPLOAD_MISMATCH: "The upload did not match the selected file type or size. Try uploading the file again.",
     INVALID_PORTRAIT: "Use a JPEG or PNG portrait up to 5 MiB.",
     DOCUMENT_TOO_LARGE: "The file exceeds 20 MiB (20,971,520 bytes).",
   };
@@ -77,7 +75,7 @@ export async function saveApplication(_state: AuthState, data: FormData): Promis
 export async function submitApplication(_state: AuthState, data: FormData): Promise<AuthState> {
   const app = appVersion(data);
   if (!app) return { error: "Refresh the application and try again." };
-  return feedback(await verificationRequest(`/lawyer/applications/${app.id}/submit`, json("POST", { version: app.version, attested: data.get("attested") === "on" })), "Application submitted.");
+  return feedback(await verificationRequest(`/lawyer/applications/${app.id}/submit`, json("POST", { version: app.version, attested: data.get("attested") === "on" })), "Application submitted for manual review.");
 }
 
 export async function uploadEvidence(_state: AuthState, data: FormData): Promise<AuthState> {
@@ -85,8 +83,8 @@ export async function uploadEvidence(_state: AuthState, data: FormData): Promise
   const kind = value(data, "kind");
   const file = data.get("document");
   if (!idPattern.test(id) || !Object.hasOwn(evidence, kind) || kind === "IDENTITY" || !(file instanceof File) ||
-    !documentTypes.includes(file.type) || !file.size) {
-    return { error: "Choose a nonempty PDF, JPEG or PNG." };
+    !file.name || !documentTypes.includes(file.type)) {
+    return { error: "Choose a PDF, JPEG or PNG." };
   }
   if (file.size > maxDocumentBytes) {
     return { error: "The file exceeds 20 MiB (20,971,520 bytes)." };
@@ -97,7 +95,7 @@ export async function uploadEvidence(_state: AuthState, data: FormData): Promise
   const { documentId } = await result.json();
   if (typeof documentId !== "string" || !idPattern.test(documentId)) return { error: "Upload could not start." };
   return feedback(await verificationRequest(`/lawyer/documents/${documentId}/content`, {
-    method: "PUT", headers: { "Content-Type": file.type }, body: file,
+    method: "PUT", headers: { "Content-Type": file.type }, body: file.size === 0 ? "" : file,
   }), "Document uploaded.");
 }
 

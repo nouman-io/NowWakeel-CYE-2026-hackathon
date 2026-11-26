@@ -79,11 +79,11 @@ def verification_client(monkeypatch):
     db = Mock()
     app.dependency_overrides[get_session] = lambda: db
     with TestClient(app) as client:
-        monkeypatch.setattr(app.state, "evidence_storage", Mock(scanner="clamscan"))
+        monkeypatch.setattr(app.state, "evidence_storage", Mock(scanner=None))
         yield client
 
 
-@pytest.mark.parametrize(("size", "status"), [(0, 422), (20_971_519, 200), (20_971_520, 200), (20_971_521, 413)])
+@pytest.mark.parametrize(("size", "status"), [(-1, 422), (0, 200), (20_971_519, 200), (20_971_520, 200), (20_971_521, 413)])
 def test_upload_intent_size_boundary(verification_client, monkeypatch, size, status):
     start = Mock(return_value=OWNER)
     monkeypatch.setattr(service, "owned", Mock())
@@ -102,11 +102,11 @@ def test_upload_intent_size_boundary(verification_client, monkeypatch, size, sta
         assert "20,971,520 bytes" in response.json()["title"]
 
 
-@pytest.mark.parametrize(("size", "status"), [(20_971_520, 200), (20_971_521, 413)])
+@pytest.mark.parametrize(("size", "status"), [(0, 200), (20_971_520, 200), (20_971_521, 413)])
 def test_streamed_upload_size_boundary(verification_client, monkeypatch, size, status):
     finish = Mock(return_value={"saved": True})
     monkeypatch.setattr(service, "finish_upload", finish)
-    chunks = iter((b"A" * 20_971_519, b"B" * (size - 20_971_519)))
+    chunks = iter((b"A" * min(size, 20_971_519), b"B" * (size - 20_971_519)))
     response = verification_client.put(
         f"/api/v1/lawyer/documents/{OWNER}/content", content=chunks,
         headers={"Content-Type": "application/pdf"},

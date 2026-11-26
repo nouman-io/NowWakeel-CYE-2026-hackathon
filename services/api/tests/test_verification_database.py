@@ -16,7 +16,7 @@ class EvidenceDouble:
     def __init__(self):
         self.objects = {}
 
-    def upload(self, key, _mime, body):
+    def upload_onboarding(self, key, _mime, body):
         self.objects[key] = body
 
     def download(self, key):
@@ -59,7 +59,7 @@ def test_review_lifecycle_uses_database_and_rolled_back_state(scenario, final):
                 service.submit(db, app, app.version, attested=True)
         portrait = kind == "PROFESSIONAL_PORTRAIT"
         mime = "image/png" if portrait else "application/pdf"
-        body = b"\x89PNG\r\n\x1a\n" if portrait else b"%PDF-1.7\nsynthetic fixture"
+        body = b"" if portrait else b"%PDF-1.7\nsynthetic fixture"
         doc_id = service.start_upload(db, app, UploadIntent(
             applicationId=app.id, kind=kind, mime=mime, size=len(body),
         ))
@@ -79,9 +79,17 @@ def test_review_lifecycle_uses_database_and_rolled_back_state(scenario, final):
     app = service.claim(db, app, reviewer, app.version)
     assert service.read_document(db, doc_id,
                                  Me(id=reviewer, verified=True, permissions=Permissions(roles=["admin"])), files)[1] == body
-    app = service.decide(db, app, reviewer, Decision(version=app.version, decision="CHANGES_REQUESTED", reason="Clarify jurisdiction."))
+    admin = Me(id=reviewer, verified=True, permissions=Permissions(roles=["admin"]))
+    attachments = {doc["kind"]: doc for doc in service.detail(db, app)["documents"]}
+    front, back = (attachments[kind]["id"] for kind in ("CNIC_FRONT", "CNIC_BACK"))
+    assert front != back
+    assert service.read_document(db, front, admin, files)[1] == service.read_document(db, back, admin, files)[1]
+    portrait = attachments["PROFESSIONAL_PORTRAIT"]
+    assert portrait["size"] == 0
+    assert service.read_document(db, portrait["id"], admin, files)[1] == b""
+    app = service.decide(db, app, reviewer, Decision(version=app.version, decision="CHANGES_REQUESTED", reason="Replace the empty portrait and attach the correct CNIC sides."))
     replaced = next(item["id"] for item in service.detail(db, app)["documents"] if item["kind"] == "BAR_CARD")
-    replacement = b"%PDF-1.7\nreplacement fixture"
+    replacement = b""
     doc_id = service.start_upload(db, app, UploadIntent(
         applicationId=app.id, kind="BAR_CARD", mime="application/pdf", size=len(replacement),
     ))

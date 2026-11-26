@@ -11,7 +11,7 @@ import type { ClientVerification } from "@/lib/verification/client-types";
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const id = requireUuid((await params).id);
   const result = await getVerification<ClientVerification & { cnic: string | null }>(`/admin/client-verifications/${id}`);
-  return <RoutePage title="Review client identity" description="Compare the legal name and CNIC number with both sides of the uploaded card."
+  return <RoutePage title="Review client identity" description="Compare the legal name and CNIC number with the card. Check that each attachment is readable, complete, and shows the selected side."
     links={[{ href: "/admin/client-verifications", label: "Back to client verification queue" }]}>
     {"error" in result ? <ErrorState>Application is unavailable.</ErrorState> : <>
       <h2>{result.data.legalName}</h2>
@@ -21,6 +21,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         <ul>{(["front", "back"] as const).map((side) => <li key={side}>
           <Link href={`/api/client-verification-documents/${id}/${side}`} prefetch={false}>Download CNIC {side}</Link>
         </li>)}</ul>
+        <p>Request replacements for any attachments you cannot read or verify.</p>
         <AuthForm label="Record client decision" action={decideClientVerification}>
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="version" value={result.data.version} />

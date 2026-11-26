@@ -163,9 +163,9 @@ export async function completeProfile(_previous: AuthState, data: FormData): Pro
   if (!existing.data.profileComplete && !accepting) return { error: "Accept the development terms to continue." };
   const cnic = field(data, "cnic").trim();
   const files = ["cnicFront", "cnicBack"].map((key) => data.get(key));
-  const evidence = files.filter((file): file is File => file instanceof File);
+  const evidence = files.filter((file): file is File => file instanceof File && file.name !== "");
   if (!existing.data.profileComplete && (!/^(?:[0-9]{13}|[0-9]{5}-[0-9]{7}-[0-9])$/.test(cnic)
-      || evidence.length !== 2 || evidence.some((file) => !file.size || file.size > 5 * 1024 * 1024 ||
+      || evidence.length !== 2 || evidence.some((file) => file.size > 5 * 1024 * 1024 ||
         !["application/pdf", "image/jpeg", "image/png"].includes(file.type)))) {
     return { error: "Enter the full CNIC and attach the front and back as PDF, JPEG or PNG, up to 5 MiB each." };
   }
@@ -186,8 +186,6 @@ export async function completeProfile(_previous: AuthState, data: FormData): Pro
       method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ legalName: displayName, cnic, front, back }),
     });
     if (!submitted?.ok) {
-      const problem = await submitted?.json().catch(() => null);
-      if (problem?.code === "DUPLICATE_CLIENT_EVIDENCE") return { error: "Upload distinct front and back images." };
       if (submitted?.status === 409) return { error: "An application is already on file. Reload to see its status." };
       return { error: "The CNIC evidence could not be submitted. Check the files or try again later." };
     }

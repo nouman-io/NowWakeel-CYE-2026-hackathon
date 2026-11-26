@@ -7,7 +7,7 @@ Use behavior-first tests for implementation chunks. Cover state on both sides of
 | T01 Foundation | Liveness with or without DB, readiness 503 when inaccessible, actual migration upgrade on an isolated target, frontend build and API identity |
 | T02 Routes | Cover every canonical route in the registry, keyboard navigation, loading/empty/retry states, deep links and unavailable actions, 390/1024/1440 viewports |
 | T03 Identity | Real signup, confirmation, profile, sign-in/out and recovery; invalid/expired token, wrong user, unprivileged signup, role restriction, allowlisted returns, real RLS fixtures |
-| T04 Verification | Applicant → submit → scoped reviewer claim → corrections or approval → eligibility. Duplicate claim and decision races, wrong reviewer, unscanned file, scoped signed URLs |
+| T04 Verification | Applicant → submit → scoped reviewer claim → corrections or approval → eligibility. Claim and decision races, wrong reviewer, missing required evidence, identical and empty attachments, resubmission and private downloads |
 | T05 Eligibility | Exactly 38 immutable canonical areas, aliases and searchable real rows, versioned pricing, eligibility filters, manual intake, no unverified results |
 | T06 Planned booking | Client selects specific lawyer and slot, target accepts, case created once under no-prepayment pilot; reject stale fee and deep-link bypass; conflict, decline, reschedule, cancellation, unpaid gate |
 | T07 Urgent booking | Fresh opt-in, eight category fixtures, explicit selection, committed private delivery, same-lawyer capacity and expiration race, no supply, retry with fresh choice, reconnect, consent denial and revocation |

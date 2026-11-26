@@ -3,7 +3,7 @@ from hashlib import sha256
 from fastapi import HTTPException
 from sqlalchemy import text
 
-from app.modules.verification.rules import EDITABLE, check_review, check_submit, check_upload
+from app.modules.verification.rules import EDITABLE, check_review, check_submit
 from app.modules.verification.schemas import ApplicationPatch, UploadIntent, Decision
 
 
@@ -221,15 +221,14 @@ def finish_upload(db, doc_id, owner, body, content_type, storage):
     row = owned(db, doc.application_id, owner)
     editable(row)
     doc = document(db, doc_id)
-    if doc.mime != content_type:
-        raise HTTPException(422, "DOCUMENT_CONTENT_MISMATCH")
-    check_upload(body, doc.mime, doc.byte_count)
+    if doc.mime != content_type or len(body) != doc.byte_count:
+        raise HTTPException(422, "DOCUMENT_UPLOAD_MISMATCH")
     digest = sha256(body).hexdigest()
     if doc.state == "READY" and doc.sha256 == digest:
         return detail(db, row)
     if doc.state != "PENDING":
         raise HTTPException(409, "DOCUMENT_UPLOAD_NOT_PENDING")
-    storage.upload(f"{row.id}/{doc.id}", doc.mime, body)
+    storage.upload_onboarding(f"{row.id}/{doc.id}", doc.mime, body)
     db.execute(text("""
         UPDATE wakeelnow.verification_documents SET state='REPLACED'
         WHERE application_id=:app AND kind=:kind AND state='READY'

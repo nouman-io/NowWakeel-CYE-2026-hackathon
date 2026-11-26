@@ -96,7 +96,7 @@ def main():
     try:
         with Session(engine, info={"allow_demo_lawyers": True}) as db, db.begin():
             revision = db.scalar(text("SELECT version_num FROM public.wakeelnow_alembic_version"))
-            if revision != "0018_client_verification":
+            if revision != "0019_manual_onboarding":
                 raise SystemExit("Unexpected Alembic revision.")
             user_id = db.scalar(text("""
                 SELECT id FROM auth.users WHERE lower(email)=:email AND email_confirmed_at IS NOT NULL
