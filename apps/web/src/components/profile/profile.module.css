@@ -90,3 +90,5 @@
 
 @media (max-width: 1050px) { .grid { grid-template-columns: 1fr; } .side { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); } }
 @media (max-width: 580px) { .fields { grid-template-columns: 1fr; } .formSection, .formActions, .banner { padding: 18px; } }
+
+.profile :is(.pictureActions, .formActions) button:disabled::before { content: none; }
