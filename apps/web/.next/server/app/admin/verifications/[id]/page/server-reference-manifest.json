@@ -1,0 +1,165 @@
+{
+  "node": {
+    "005bb3f1618ebd6257fe3f5b90d8f8e503ec86e7b3": {
+      "workers": {
+        "app/admin/verifications/[id]/page": {
+          "moduleId": 33291,
+          "async": false
+        }
+      },
+      "exportedName": "signOut",
+      "filename": "apps/web/src/lib/auth/actions.ts"
+    },
+    "600b29072b6f2e08d252d907526d571beb81ed14aa": {
+      "workers": {
+        "app/admin/verifications/[id]/page": {
+          "moduleId": 33291,
+          "async": false
+        }
+      },
+      "exportedName": "signUpLawyer",
+      "filename": "apps/web/src/lib/auth/actions.ts"
+    },
+    "600edd2447a52f9bc233fe6c2349b8f8f3c34fd072": {
+      "workers": {
+        "app/admin/verifications/[id]/page": {
+          "moduleId": 33291,
+          "async": false
+        }
+      },
+      "exportedName": "signInWithGoogle",
+      "filename": "apps/web/src/lib/auth/actions.ts"
+    },
+    "60607bffaf37c8236083418751d2f8e2a0c9a76a25": {
+      "workers": {
+        "app/admin/verifications/[id]/page": {
+          "moduleId": 33291,
+          "async": false
+        }
+      },
+      "exportedName": "completeProfile",
+      "filename": "apps/web/src/lib/auth/actions.ts"
+    },
+    "606e3143a4cc83a0a0af2599017fa8cb2d2b2f75b0": {
+      "workers": {
+        "app/admin/verifications/[id]/page": {
+          "moduleId": 33291,
+          "async": false
+        }
+      },
+      "exportedName": "updatePassword",
+      "filename": "apps/web/src/lib/auth/actions.ts"
+    },
+    "6093f05343e91ce745820b71150fc0d2a7d980dcf9": {
+      "workers": {
+        "app/admin/verifications/[id]/page": {
+          "moduleId": 33291,
+          "async": false
+        }
+      },
+      "exportedName": "resendVerification",
+      "filename": "apps/web/src/lib/auth/actions.ts"
+    },
+    "6098198de9c3a6689331bc86f50e6b21cb2862afe7": {
+      "workers": {
+        "app/admin/verifications/[id]/page": {
+          "moduleId": 33291,
+          "async": false
+        }
+      },
+      "exportedName": "requestRecovery",
+      "filename": "apps/web/src/lib/auth/actions.ts"
+    },
+    "60cf1fafd494dd5273eb6a21c60a5141d1a5da0ade": {
+      "workers": {
+        "app/admin/verifications/[id]/page": {
+          "moduleId": 33291,
+          "async": false
+        }
+      },
+      "exportedName": "signUp",
+      "filename": "apps/web/src/lib/auth/actions.ts"
+    },
+    "60ffc484deae12bbe020737e5343a7c860e299ddb6": {
+      "workers": {
+        "app/admin/verifications/[id]/page": {
+          "moduleId": 33291,
+          "async": false
+        }
+      },
+      "exportedName": "signIn",
+      "filename": "apps/web/src/lib/auth/actions.ts"
+    },
+    "007d474829ab1005f80f237fbf786ebe2d373bd766": {
+      "workers": {
+        "app/admin/verifications/[id]/page": {
+          "moduleId": 33291,
+          "async": false
+        }
+      },
+      "exportedName": "startApplication",
+      "filename": "apps/web/src/lib/verification/actions.ts"
+    },
+    "00e0a3f52d1ab767b673f698eaf5045952fe3ee261": {
+      "workers": {
+        "app/admin/verifications/[id]/page": {
+          "moduleId": 33291,
+          "async": false
+        }
+      },
+      "exportedName": "activateProfile",
+      "filename": "apps/web/src/lib/verification/actions.ts"
+    },
+    "60242cbdbf34b28a7327019afdd0ef484c821b8786": {
+      "workers": {
+        "app/admin/verifications/[id]/page": {
+          "moduleId": 33291,
+          "async": false
+        }
+      },
+      "exportedName": "decideApplication",
+      "filename": "apps/web/src/lib/verification/actions.ts"
+    },
+    "6044dbab25d04fd19fc5622bd5b8a8df08f3a2a125": {
+      "workers": {
+        "app/admin/verifications/[id]/page": {
+          "moduleId": 33291,
+          "async": false
+        }
+      },
+      "exportedName": "saveApplication",
+      "filename": "apps/web/src/lib/verification/actions.ts"
+    },
+    "607795cb91524b533838e2c5d3925b00104587a7c7": {
+      "workers": {
+        "app/admin/verifications/[id]/page": {
+          "moduleId": 33291,
+          "async": false
+        }
+      },
+      "exportedName": "submitApplication",
+      "filename": "apps/web/src/lib/verification/actions.ts"
+    },
+    "60e38cc6b46d996d5beff2b339c28226a230a66c81": {
+      "workers": {
+        "app/admin/verifications/[id]/page": {
+          "moduleId": 33291,
+          "async": false
+        }
+      },
+      "exportedName": "uploadEvidence",
+      "filename": "apps/web/src/lib/verification/actions.ts"
+    },
+    "60ee09977071e7bf00a2ce8d4a5ecfc952fd816540": {
+      "workers": {
+        "app/admin/verifications/[id]/page": {
+          "moduleId": 33291,
+          "async": false
+        }
+      },
+      "exportedName": "claimApplication",
+      "filename": "apps/web/src/lib/verification/actions.ts"
+    }
+  },
+  "edge": {}
+}

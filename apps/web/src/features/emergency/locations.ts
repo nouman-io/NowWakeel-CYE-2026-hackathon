@@ -42,6 +42,9 @@ export async function geocodePlaces(operation: "search" | "reverse", query: URLS
   if (response.ok) return (await response.json() as { items: Place[] }).items;
   const problem = await response.json().catch(() => null);
   const key = process.env.NEXT_PUBLIC_MAPTILER_KEY;
+  if (problem?.code === "MAPTILER_NOT_CONFIGURED" && !key) {
+    return nominatimFallback(operation, query);
+  }
   if (problem?.code !== "MAPTILER_NOT_CONFIGURED" || !key) {
     throw Error(locationErrors[problem?.code] ?? "Address lookup could not be completed.");
   }
@@ -79,7 +82,7 @@ export async function geocodePlaces(operation: "search" | "reverse", query: URLS
   return matches;
 }
 
-export function deviceLocation(): Promise<Coordinates> {
+export function deviceLocation(): Promise<Coordinates & { accuracyM: number | null }> {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) {
       reject(Error("Device location is unavailable."));
@@ -87,7 +90,41 @@ export function deviceLocation(): Promise<Coordinates> {
     }
     navigator.geolocation.getCurrentPosition(({ coords }) => resolve({
       latitude: coords.latitude, longitude: coords.longitude,
+      accuracyM: Number.isFinite(coords.accuracy) ? Math.min(1000, Math.max(0, Math.round(coords.accuracy))) : null,
     }), (error) => reject(Error(error.code === 1 ? "Location permission was denied."
-      : "Device location could not be determined.")), { maximumAge: 0, timeout: 10000 });
+      : "Device location could not be determined.")), { maximumAge: 5000, timeout: 10000, enableHighAccuracy: true });
   });
+}
+
+async function nominatimFallback(operation: "search" | "reverse", query: URLSearchParams): Promise<Place[]> {
+  const base = "https://nominatim.openstreetmap.org";
+  const url = operation === "reverse"
+    ? `${base}/reverse?format=jsonv2&lat=${encodeURIComponent(query.get("latitude") ?? "")}&lon=${encodeURIComponent(query.get("longitude") ?? "")}`
+    : `${base}/search?format=jsonv2&countrycodes=pk&limit=5&addressdetails=1&q=${encodeURIComponent(query.get("q") ?? "")}`;
+  let upstream: Response;
+  try {
+    upstream = await fetch(url, { signal: AbortSignal.timeout(6000), cache: "no-store" });
+  } catch (error) {
+    throw Error(locationErrors[(error as Error).name === "TimeoutError"
+      ? "LOCATION_PROVIDER_TIMEOUT" : "LOCATION_PROVIDER_UNAVAILABLE"]);
+  }
+  if (!upstream.ok) {
+    throw Error(locationErrors[upstream.status === 429 ? "LOCATION_PROVIDER_RATE_LIMIT" : "LOCATION_PROVIDER_UNAVAILABLE"]);
+  }
+  const raw = await upstream.json().catch(() => null);
+  const rows = operation === "reverse" ? (raw && typeof raw === "object" ? [raw] : []) : (Array.isArray(raw) ? raw : []);
+  const matches: Place[] = [];
+  for (const item of rows.slice(0, 5)) {
+    const lat = Number(item?.lat), lon = Number(item?.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || typeof item?.display_name !== "string") continue;
+    const addr = (item.address && typeof item.address === "object" ? item.address : {}) as Record<string, string | undefined>;
+    matches.push({
+      label: item.display_name.slice(0, 300),
+      latitude: lat,
+      longitude: lon,
+      city: (addr.city ?? addr.town ?? addr.state_district ?? null)?.slice(0, 120) ?? null,
+      district: (addr.county ?? addr.state_district ?? addr.city ?? null)?.slice(0, 120) ?? null,
+    });
+  }
+  return matches;
 }

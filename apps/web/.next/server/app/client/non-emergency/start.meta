@@ -1,0 +1,44 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/client/layout,_N_T_/client/non-emergency/layout,_N_T_/client/non-emergency/start/layout,_N_T_/client/non-emergency/start/page,_N_T_/client/non-emergency/start"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/client/non-emergency/start/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 160,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/8c766798105e4f9f71da517a98730c6cd6e7899ca3aaa2f78f7e01edbd991fca/$/client/non-emergency/start",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/client/non-emergency/start/page"
+    },
+    "isFallback": false
+  }
+}

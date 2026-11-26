@@ -1,0 +1,3 @@
+{
+  "/(auth)/auth/signup/lawyer/page": "app/(auth)/auth/signup/lawyer/page.js"
+}

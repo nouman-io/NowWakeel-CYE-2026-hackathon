@@ -1,0 +1,411 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { fee, localTime } from "@/lib/catalog/format";
+import type { BroadcastOffer, DispatchView } from "./api";
+import { categoryLabel, modeLabel, urgentRoot } from "./constants";
+import { urgentRefreshEvent } from "./events";
+import { UrgentLive } from "./live";
+import { LocationMap, type NearbyLawyerPin } from "./location-map";
+
+function formatRemaining(expiresAt: string | null | undefined, nowMs: number) {
+  if (!expiresAt) return "";
+  const diff = Math.max(0, Math.floor((Date.parse(expiresAt) - nowMs) / 1000));
+  const mins = Math.floor(diff / 60);
+  const secs = diff % 60;
+  return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+
+export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
+  const router = useRouter();
+  const [view, setView] = useState<DispatchView>(initial);
+  const [offerPkr, setOfferPkr] = useState(
+    initial.intake.offeredAmountMinor ? String(Math.round(initial.intake.offeredAmountMinor / 100)) : ""
+  );
+  const [radiusKm, setRadiusKm] = useState<5 | 10>(initial.intake.radiusKm === 5 ? 5 : 10);
+  const [busy, setBusy] = useState(false);
+  const [choosingId, setChoosingId] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const intake = view.intake;
+  const isBroadcasting = intake.broadcastState === "BROADCASTING";
+  const editUrl = `${urgentRoot}/location?id=${intake.id}`;
+
+  const refreshDispatch = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/emergency-dispatch/dispatch?intakeId=${intake.id}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const next = (await res.json()) as DispatchView;
+      setView(next);
+      if (next.activeRequestId) {
+        router.push(`${urgentRoot}/requests/${next.activeRequestId}`);
+      }
+    } catch {
+      // Periodic poll retries silently.
+    }
+  }, [intake.id, router]);
+
+  useEffect(() => {
+    if (view.activeRequestId) {
+      router.replace(`${urgentRoot}/requests/${view.activeRequestId}`);
+    }
+  }, [view.activeRequestId, router]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refreshDispatch();
+    }, 3000);
+    const onSignal = () => void refreshDispatch();
+    window.addEventListener(urgentRefreshEvent, onSignal);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener(urgentRefreshEvent, onSignal);
+    };
+  }, [refreshDispatch]);
+
+  useEffect(() => {
+    if (!isBroadcasting) return;
+    const tick = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(tick);
+  }, [isBroadcasting]);
+
+  async function startOrUpdateBroadcast(nextRadius?: 5 | 10, nextOfferMinor?: number | null) {
+    setBusy(true);
+    setStatusMessage("");
+    const parsedOffer = nextOfferMinor !== undefined
+      ? nextOfferMinor
+      : offerPkr.trim() ? Math.round(Number(offerPkr) * 100) : null;
+    if (parsedOffer !== null && (!Number.isFinite(parsedOffer) || parsedOffer < 0)) {
+      setStatusMessage("Enter a valid offer amount in PKR.");
+      setBusy(false);
+      return;
+    }
+    try {
+      const res = await fetch(`/api/emergency-dispatch/broadcast?intakeId=${intake.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          intakeVersion: intake.version,
+          offeredAmountMinor: parsedOffer,
+          radiusKm: nextRadius ?? radiusKm,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        setStatusMessage(err?.detail === "URGENT_OPEN_REQUEST"
+          ? "An active urgent request already exists for this intake."
+          : "Could not start broadcast. Refresh and try again.");
+        await refreshDispatch();
+        return;
+      }
+      const next = (await res.json()) as DispatchView;
+      setView(next);
+      setStatusMessage(
+        next.candidates.length > 0
+          ? `Broadcast sent to ${next.candidates.length} nearby online ${next.candidates.length === 1 ? "lawyer" : "lawyers"} within ${next.intake.radiusKm} km.`
+          : `Broadcast is live within ${next.intake.radiusKm} km. Waiting for nearby lawyers with location ON…`
+      );
+    } catch {
+      setStatusMessage("Network error while broadcasting. Please retry.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function cancelBroadcast() {
+    setBusy(true);
+    setStatusMessage("");
+    try {
+      const res = await fetch(`/api/emergency-dispatch/cancel?intakeId=${intake.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ version: intake.version }),
+      });
+      if (res.ok) {
+        setView((await res.json()) as DispatchView);
+        setStatusMessage("Broadcast cancelled.");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function chooseOffer(offer: BroadcastOffer) {
+    setChoosingId(offer.id);
+    setStatusMessage("");
+    try {
+      const res = await fetch(
+        `/api/emergency-dispatch/choose?intakeId=${intake.id}&offerId=${offer.id}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            intakeVersion: intake.version,
+            offerVersion: offer.version,
+            agreed: true,
+          }),
+        }
+      );
+      if (!res.ok) {
+        setStatusMessage("Could not confirm this lawyer. Refreshing live offers…");
+        await refreshDispatch();
+        return;
+      }
+      const created = (await res.json()) as { id: string };
+      router.push(`${urgentRoot}/requests/${created.id}`);
+    } catch {
+      setStatusMessage("Could not connect to confirm this lawyer. Retry.");
+    } finally {
+      setChoosingId(null);
+    }
+  }
+
+  const centerPoint = useMemo(() => {
+    const lat = intake.searchLatitude ?? intake.latitude;
+    const lon = intake.searchLongitude ?? intake.longitude;
+    return lat !== null && lon !== null ? { latitude: lat, longitude: lon } : null;
+  }, [intake]);
+
+  const nearbyPins = useMemo<NearbyLawyerPin[]>(() => {
+    const byLawyer = new Map<string, NearbyLawyerPin>();
+    for (const c of view.candidates) {
+      if (typeof c.latitude === "number" && typeof c.longitude === "number") {
+        byLawyer.set(c.lawyerId, {
+          id: c.lawyerId,
+          name: c.displayName,
+          latitude: c.latitude,
+          longitude: c.longitude,
+          distanceKm: c.distanceKm,
+          amountMinor: c.amountMinor,
+          responded: false,
+        });
+      }
+    }
+    for (const o of view.offers) {
+      if (o.state === "PENDING" && typeof o.lawyerLatitude === "number" && typeof o.lawyerLongitude === "number") {
+        byLawyer.set(o.lawyerId, {
+          id: o.lawyerId,
+          name: o.displayName,
+          latitude: o.lawyerLatitude,
+          longitude: o.lawyerLongitude,
+          distanceKm: o.distanceKm,
+          amountMinor: o.offeredAmountMinor,
+          responded: true,
+        });
+      }
+    }
+    return [...byLawyer.values()];
+  }, [view.candidates, view.offers]);
+
+  const pendingOffers = view.offers.filter((o) => o.state === "PENDING");
+  const remaining = formatRemaining(intake.broadcastExpiresAt, nowMs);
+
+  return (
+    <div className="emergency-columns emergency-discovery">
+      <div className="emergency-stack">
+        <UrgentLive />
+        <section className="emergency-card">
+          <div className="emergency-inset">
+            <span className="emergency-tag">{categoryLabel(intake.category)}</span>
+            <p>
+              <strong>{modeLabel(intake.mode)}</strong> · {intake.city}
+              {intake.district ? ` · ${intake.district}` : ""}
+              {centerPoint ? ` · ${intake.radiusKm} km radar` : " · City match"}
+            </p>
+            <p>{intake.situation}</p>
+          </div>
+
+          <div className="emergency-dispatch-controls">
+            <div className="emergency-radius-bar">
+              <span>Radius:</span>
+              {([5, 10] as const).map((km) => (
+                <button
+                  key={km}
+                  type="button"
+                  disabled={busy}
+                  className={radiusKm === km ? "emergency-pill emergency-pill--active" : "emergency-pill"}
+                  onClick={() => {
+                    setRadiusKm(km);
+                    if (isBroadcasting) void startOrUpdateBroadcast(km);
+                  }}
+                >
+                  {km} km
+                </button>
+              ))}
+            </div>
+
+            <div className="emergency-offer-row">
+              <label>
+                Your offer (PKR)
+                <input
+                  type="number"
+                  min={500}
+                  max={1000000}
+                  step={100}
+                  value={offerPkr}
+                  placeholder="e.g. 3000"
+                  onChange={(e) => setOfferPkr(e.target.value)}
+                />
+              </label>
+              {isBroadcasting && (
+                <button
+                  type="button"
+                  className="emergency-pill"
+                  disabled={busy}
+                  onClick={() => {
+                    const base = Number(offerPkr || "2500");
+                    const raised = base + 500;
+                    setOfferPkr(String(raised));
+                    void startOrUpdateBroadcast(radiusKm, Math.round(raised * 100));
+                  }}
+                >
+                  + PKR 500
+                </button>
+              )}
+            </div>
+
+            <div className="emergency-actions">
+              <button
+                type="button"
+                className="emergency-action"
+                disabled={busy}
+                onClick={() => void startOrUpdateBroadcast()}
+              >
+                {isBroadcasting ? "Update offer & re-broadcast" : "Broadcast offer to nearby lawyers"}
+              </button>
+              {isBroadcasting && (
+                <button type="button" className="emergency-exit" disabled={busy} onClick={() => void cancelBroadcast()}>
+                  Cancel broadcast
+                </button>
+              )}
+              <Link className="emergency-exit" href={editUrl}>Edit location / problem</Link>
+            </div>
+
+            {isBroadcasting && (
+              <div className="emergency-status" role="status">
+                <strong>Broadcasting live · {remaining} remaining</strong>
+                <p>
+                  Showing {view.candidates.length} nearby online {view.candidates.length === 1 ? "lawyer" : "lawyers"} within{" "}
+                  {intake.radiusKm} km. Incoming lawyer acceptances appear below automatically.
+                </p>
+              </div>
+            )}
+            {statusMessage && <p className="emergency-live" role="status">{statusMessage}</p>}
+          </div>
+        </section>
+
+        <section className="emergency-card" aria-live="polite">
+          <h2>Incoming lawyer responses ({pendingOffers.length})</h2>
+          {pendingOffers.length === 0 ? (
+            <p className="emergency-muted">
+              {isBroadcasting
+                ? "Waiting for nearby lawyers with active location to accept or counter-offer…"
+                : "Press “Broadcast offer to nearby lawyers” above to invite acceptances and counter-offers."}
+            </p>
+          ) : (
+            <ul className="emergency-roster">
+              {pendingOffers.map((offer) => (
+                <li className="emergency-card emergency-radar-card" key={offer.id}>
+                  <div className="emergency-radar-head">
+                    <div>
+                      <h3>{offer.displayName}</h3>
+                      <p>{offer.serviceName} · {offer.durationMinutes} min</p>
+                    </div>
+                    <span
+                      className={`emergency-offer-badge ${
+                        offer.kind === "ACCEPT" ? "emergency-offer-badge--accept" : "emergency-offer-badge--counter"
+                      }`}
+                    >
+                      {offer.kind === "ACCEPT" ? "Accepted" : "Counter-offer"} · {fee(offer.offeredAmountMinor)}
+                    </span>
+                  </div>
+                  <p className="emergency-radar-meta">
+                    {typeof offer.distanceKm === "number" ? `${offer.distanceKm.toFixed(1)} km away · ` : ""}
+                    Published fee: {fee(offer.publishedAmountMinor)} · Valid until {localTime(offer.expiresAt)}
+                  </p>
+                  {offer.note && <p className="emergency-inset">“{offer.note}”</p>}
+                  <div className="emergency-actions">
+                    <button
+                      type="button"
+                      className="emergency-action"
+                      disabled={choosingId !== null}
+                      onClick={() => void chooseOffer(offer)}
+                    >
+                      {choosingId === offer.id ? "Connecting…" : `Accept & start (${fee(offer.offeredAmountMinor)})`}
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="emergency-card">
+          <h2>Nearby online lawyers ({view.candidates.length})</h2>
+          {view.candidates.length === 0 ? (
+            <p>
+              No registered lawyer with active location is currently within {intake.radiusKm} km for this category and mode.{" "}
+              {radiusKm === 5 && (
+                <button
+                  type="button"
+                  className="emergency-pill"
+                  onClick={() => {
+                    setRadiusKm(10);
+                    void startOrUpdateBroadcast(10);
+                  }}
+                >
+                  Expand to 10 km
+                </button>
+              )}
+            </p>
+          ) : (
+            <ul className="emergency-roster">
+              {view.candidates.map((quote) => (
+                <li className="emergency-inset" key={quote.serviceId}>
+                  <div className="emergency-radar-head">
+                    <div>
+                      <h3>{quote.displayName}</h3>
+                      <p>{quote.serviceName} · {quote.scope}</p>
+                    </div>
+                    <strong className="emergency-fee">{fee(quote.amountMinor)}</strong>
+                  </div>
+                  <p className="emergency-radar-meta">
+                    {typeof quote.distanceKm === "number" ? `${quote.distanceKm.toFixed(1)} km away · ` : ""}
+                    {quote.durationMinutes} minutes · {quote.locationFresh ? "Live location ON" : "Area match"}
+                  </p>
+                  <Link
+                    className="emergency-exit"
+                    href={`${urgentRoot}/lawyers/${quote.lawyerId}?intakeId=${intake.id}&serviceId=${quote.serviceId}`}
+                  >
+                    Direct request at published fee
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      <section className="emergency-card">
+        <h2>Live nearby map ({intake.radiusKm} km)</h2>
+        <div className="emergency-tracking-legend" style={{ marginBottom: ".65rem" }}>
+          <span>● Your pin ({intake.radiusKm} km radius)</span>
+          <span>● Online lawyers ({nearbyPins.length})</span>
+        </div>
+        <LocationMap
+          meeting={centerPoint}
+          radiusKm={centerPoint ? intake.radiusKm : null}
+          nearbyLawyers={nearbyPins}
+        />
+        {!centerPoint && (
+          <p className="emergency-live" role="status" style={{ marginTop: ".65rem" }}>
+            Pin your location on <Link href={editUrl}>the location map</Link> to match lawyers within 5–10 km.
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,3 @@
+{
+  "/(auth)/auth/recover/page": "app/(auth)/auth/recover/page.js"
+}

@@ -33,6 +33,7 @@ def sandbox():
         "0017_lawyer_dossier",
         "0018_client_verification",
         "0019_manual_onboarding",
+        "0020_urgent_indrive_dispatch",
     ]
     with engine.begin() as db:
         assert db.scalar(text("SELECT current_database()")) == "wakeelnow_booking_test"

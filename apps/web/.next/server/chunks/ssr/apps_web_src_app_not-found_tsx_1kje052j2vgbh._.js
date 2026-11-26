@@ -1,0 +1,3 @@
+module.exports=[84103,a=>{"use strict";var b=a.i(7997),c=a.i(95936);a.s(["default",0,function(){return(0,b.jsxs)("section",{children:[(0,b.jsx)("h1",{children:"Page not found"}),(0,b.jsx)("p",{children:"Check the address or return to the home page."}),(0,b.jsx)(c.default,{href:"/",children:"Return home"})]})}])},47941,function(a){a.n(a.i(84103))}];
+
+//# sourceMappingURL=apps_web_src_app_not-found_tsx_1kje052j2vgbh._.js.map

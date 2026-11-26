@@ -6,7 +6,28 @@ from sqlalchemy import text
 
 from app.modules.catalog.service import approved_owner
 from app.modules.emergency import rules, service
-from app.modules.emergency.types import Handoff, Intake, IntakeEdit, IntakeView, Presence, PresenceView, Progress, Quote, RequestList, RequestView, Target, Version
+from app.modules.emergency.types import (
+    BroadcastFeedItem,
+    BroadcastOfferCreate,
+    BroadcastOfferView,
+    BroadcastStart,
+    ChooseOffer,
+    DispatchView,
+    Handoff,
+    Intake,
+    IntakeEdit,
+    IntakeView,
+    Presence,
+    PresenceHeartbeat,
+    PresenceView,
+    Progress,
+    Quote,
+    RadarView,
+    RequestList,
+    RequestView,
+    Target,
+    Version,
+)
 from app.modules.identity.router import CurrentUser, Db, require_client, require_lawyer
 from app.modules.identity.schemas import Me
 
@@ -151,8 +172,50 @@ def set_presence(data: Presence,user: Lawyer,db: Db):
 
 
 @router.post("/presence/heartbeat",response_model=PresenceView)
-def heartbeat(user: Lawyer,db: Db):
-    result=service.heartbeat(db,user)
+def heartbeat(user: Lawyer,db: Db,data: PresenceHeartbeat | None = None):
+    result=service.heartbeat(db,user,data)
+    db.commit()
+    return result
+
+
+@router.get("/intakes/{key}/dispatch",response_model=DispatchView)
+def get_dispatch(key: UUID,user: Client,db: Db):
+    row=service.intake(db,user.id,key)
+    result=service.dispatch_view(db,row)
+    db.commit()
+    return result
+
+
+@router.post("/intakes/{key}/broadcast",response_model=DispatchView)
+def start_broadcast(key: UUID,data: BroadcastStart,user: Client,db: Db):
+    result=service.start_broadcast(db,user,key,data)
+    db.commit()
+    return result
+
+
+@router.post("/intakes/{key}/broadcast/cancel",response_model=DispatchView)
+def cancel_broadcast(key: UUID,data: Version,user: Client,db: Db):
+    result=service.cancel_broadcast(db,user,key,data)
+    db.commit()
+    return result
+
+
+@router.post("/intakes/{key}/offers/{offerId}/choose",response_model=RequestView)
+def choose_offer(key: UUID,offerId: UUID,data: ChooseOffer,user: Client,db: Db):
+    row=service.choose_offer(db,user,key,offerId,data)
+    return respond(db,row,user)
+
+
+@router.get("/radar",response_model=RadarView)
+def lawyer_radar(user: Lawyer,db: Db):
+    result=service.lawyer_radar(db,user)
+    db.commit()
+    return result
+
+
+@router.post("/radar/{key}/respond",response_model=BroadcastOfferView)
+def respond_radar(key: UUID,data: BroadcastOfferCreate,user: Lawyer,db: Db):
+    result=service.respond_broadcast(db,user,key,data)
     db.commit()
     return result
 

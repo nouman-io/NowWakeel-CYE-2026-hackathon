@@ -33,8 +33,16 @@ def intake(db, owner, key, lock_row=False):
 def intake_view(row):
     return IntakeView(
         id=row.id,category=row.category,situation=row.situation,mode=row.mode,city=row.city,
-        district=row.district,address=row.address,latitude=row.latitude,longitude=row.longitude,
+        district=row.district,address=row.address,
+        latitude=float(row.latitude) if row.latitude is not None else None,
+        longitude=float(row.longitude) if row.longitude is not None else None,
+        searchLatitude=float(row.search_latitude) if getattr(row, "search_latitude", None) is not None else None,
+        searchLongitude=float(row.search_longitude) if getattr(row, "search_longitude", None) is not None else None,
+        radiusKm=getattr(row, "radius_km", 10) or 10,
+        offeredAmountMinor=getattr(row, "offered_amount_minor", None),
         shareLocation=row.share_location,allowRouting=row.allow_routing,version=row.version,state=row.state,
+        broadcastState=getattr(row, "broadcast_state", "IDLE") or "IDLE",
+        broadcastExpiresAt=getattr(row, "broadcast_expires_at", None),
     )
 
 
@@ -49,8 +57,10 @@ def save_intake(db, owner, data, key=None):
             raise HTTPException(429,"URGENT_RATE_LIMIT")
         return db.execute(text("""
             INSERT INTO wakeelnow.urgent_intakes
-                (client_id,category,situation,mode,city,district,address,latitude,longitude,share_location,allow_routing)
-            VALUES (:owner,:category,:situation,:mode,:city,:district,:address,:latitude,:longitude,:shareLocation,:allowRouting)
+                (client_id,category,situation,mode,city,district,address,latitude,longitude,
+                 search_latitude,search_longitude,radius_km,offered_amount_minor,share_location,allow_routing)
+            VALUES (:owner,:category,:situation,:mode,:city,:district,:address,:latitude,:longitude,
+                    :searchLatitude,:searchLongitude,:radiusKm,:offeredAmountMinor,:shareLocation,:allowRouting)
             RETURNING *
         """), params).mappings().one()
     row = intake(db,owner,key,True)
@@ -59,12 +69,36 @@ def save_intake(db, owner, data, key=None):
             AND (state='ACTIVE' OR (state='PENDING_ACCEPTANCE' AND expires_at>clock_timestamp())))
     """), params):
         raise HTTPException(409,"URGENT_INTAKE_CONFLICT")
+    db.execute(text("""
+        UPDATE wakeelnow.urgent_broadcast_offers SET state='CLOSED',version=version+1,updated_at=clock_timestamp()
+        WHERE intake_id=:id AND state='PENDING'
+    """), {"id": key})
     return db.execute(text("""
         UPDATE wakeelnow.urgent_intakes SET category=:category,situation=:situation,mode=:mode,city=:city,
             district=:district,address=:address,latitude=:latitude,longitude=:longitude,
-            share_location=:shareLocation,allow_routing=:allowRouting,state='DRAFT',version=version+1
+            search_latitude=:searchLatitude,search_longitude=:searchLongitude,radius_km=:radiusKm,
+            offered_amount_minor=:offeredAmountMinor,share_location=:shareLocation,allow_routing=:allowRouting,
+            state='DRAFT',broadcast_state='IDLE',broadcast_expires_at=NULL,version=version+1
         WHERE id=:id RETURNING *
     """), params).mappings().one()
+
+
+def notify_users(db, users, request_id, version, *, event="refresh"):
+    try:
+        with db.begin_nested():
+            if db.scalar(text("SELECT to_regprocedure('realtime.send(jsonb,text,text,boolean)') IS NOT NULL")):
+                for user in users:
+                    db.execute(text("""
+                        SELECT realtime.send(
+                            jsonb_build_object('requestId', CAST(:request AS text), 'version', CAST(:version AS bigint)),
+                            :event, :topic, true
+                        )
+                        WHERE wakeelnow.urgent_realtime_allowed(:user)
+                    """), {"topic":f"wakeelnow:urgent:{user}", "request":request_id,
+                           "version":version, "user":user, "event":event})
+    except SQLAlchemyError:
+        # Persisted history is authoritative when Realtime is unavailable.
+        pass
 
 
 def publish(db, row, *, event="refresh", version=None):
@@ -127,11 +161,38 @@ def expire(db,row):
     return row
 
 
+HAVERSINE_KM = """
+    round((6371.0 * acos(LEAST(1.0, GREATEST(-1.0,
+        cos(radians(:searchLat)) * cos(radians(h.latitude::double precision)) *
+        cos(radians(h.longitude::double precision) - radians(:searchLon)) +
+        sin(radians(:searchLat)) * sin(radians(h.latitude::double precision))
+    ))))::numeric, 2)::double precision
+"""
+
+
 def candidates(db, intake_row, lawyer=None, service=None, exclude=None):
+    s_lat = getattr(intake_row, "search_latitude", None)
+    s_lon = getattr(intake_row, "search_longitude", None)
+    radius_km = getattr(intake_row, "radius_km", None) or 10
+    use_geo = s_lat is not None and s_lon is not None
+    geo_filter = (
+        f"AND h.latitude IS NOT NULL AND h.longitude IS NOT NULL "
+        f"AND h.location_updated_at>clock_timestamp()-interval '90 seconds' "
+        f"AND {HAVERSINE_KM} <= :radiusKm"
+        if use_geo else
+        "AND EXISTS(SELECT 1 FROM unnest(o.coverage) x WHERE lower(x)=lower(:city)) "
+        "AND (CAST(:district AS text) IS NULL OR lower(p.jurisdiction)=lower(:district))"
+    )
+    distance_col = (
+        f"CASE WHEN h.latitude IS NOT NULL AND h.longitude IS NOT NULL "
+        f"AND h.location_updated_at>clock_timestamp()-interval '90 seconds' "
+        f"THEN {HAVERSINE_KM} ELSE NULL END"
+        if use_geo else "CAST(NULL AS double precision)"
+    )
     rows = db.execute(text(f"""
         WITH eligible AS (SELECT p.user_id,{DISPLAY_NAME} AS full_name,p.jurisdiction,p.practice_areas
-    """ + eligibility_sql(db) + """), offerings AS (
-    """ + OFFERING_FIELDS + """
+    """ + eligibility_sql(db) + f"""), offerings AS (
+    """ + OFFERING_FIELDS + f"""
           JOIN eligible p ON p.user_id=o.lawyer_id
           JOIN wakeelnow.urgent_category_areas c ON c.area_id=a.id AND c.category=:category
           JOIN wakeelnow.urgent_preferences u ON u.lawyer_id=p.user_id AND u.accepting
@@ -142,8 +203,7 @@ def candidates(db, intake_row, lawyer=None, service=None, exclude=None):
           AND :mode=ANY(o.modes) AND :mode=ANY(u.modes) AND :category=ANY(u.categories)
           AND h.heartbeat_at>clock_timestamp()-interval '90 seconds'
           AND EXISTS(SELECT 1 FROM unnest(p.practice_areas) x WHERE lower(x)=lower(a.name))
-          AND EXISTS(SELECT 1 FROM unnest(o.coverage) x WHERE lower(x)=lower(:city))
-          AND (CAST(:district AS text) IS NULL OR lower(p.jurisdiction)=lower(:district))
+          {geo_filter}
           AND NOT EXISTS (
               SELECT 1 FROM wakeelnow.urgent_requests r WHERE r.lawyer_id=p.user_id
                AND r.id IS DISTINCT FROM CAST(:exclude AS uuid)
@@ -156,15 +216,24 @@ def candidates(db, intake_row, lawyer=None, service=None, exclude=None):
                  AND (v.state='BOOKED' OR (v.state='HELD' AND v.expires_at>clock_timestamp()))
           )
         )
-        SELECT o.id AS "serviceId",s.lawyer_id AS "lawyerId",p.full_name AS "displayName",
-               o.name AS "serviceName",o."feeVersionId",o.scope,o."amountMinor",o.currency,o."durationMinutes"
+        SELECT DISTINCT ON (s.lawyer_id, o.id)
+               o.id AS "serviceId",s.lawyer_id AS "lawyerId",p.full_name AS "displayName",
+               o.name AS "serviceName",o."feeVersionId",o.scope,o."amountMinor",o.currency,o."durationMinutes",
+               {distance_col} AS "distanceKm",
+               CASE WHEN h.location_updated_at>clock_timestamp()-interval '90 seconds' THEN h.latitude::double precision ELSE NULL END AS "latitude",
+               CASE WHEN h.location_updated_at>clock_timestamp()-interval '90 seconds' THEN h.longitude::double precision ELSE NULL END AS "longitude",
+               COALESCE(h.location_updated_at>clock_timestamp()-interval '90 seconds' AND h.latitude IS NOT NULL, false) AS "locationFresh"
         FROM offerings o JOIN wakeelnow.service_offerings s ON s.id=o.id
         JOIN eligible p ON p.user_id=s.lawyer_id
-        ORDER BY o."amountMinor",p.user_id,o.id LIMIT 50
+        JOIN wakeelnow.urgent_presence h ON h.lawyer_id=s.lawyer_id
+        ORDER BY s.lawyer_id, o.id, o."amountMinor"
     """), {"category":intake_row.category,"client":intake_row.client_id,"mode":intake_row.mode,
            "city":intake_row.city,"district":intake_row.district,"lawyer":lawyer,"service":service,
-           "exclude":exclude}).mappings().all()
-    return [dict(row) for row in rows]
+           "exclude":exclude,"searchLat":float(s_lat) if s_lat is not None else None,
+           "searchLon":float(s_lon) if s_lon is not None else None,"radiusKm":radius_km}).mappings().all()
+    items = [dict(row) for row in rows]
+    items.sort(key=lambda item: (item["distanceKm"] is None, item["distanceKm"] or 0.0, item["amountMinor"], str(item["lawyerId"])))
+    return items[:50]
 
 
 def create_request(db,user,key,data):
@@ -299,11 +368,20 @@ def detail(db,row,owner):
 def presence(db,user):
     item=db.execute(text("""
         SELECT p.categories,p.modes,p.accepting,h.heartbeat_at AS "heartbeatAt",
-          COALESCE(p.accepting AND h.heartbeat_at>clock_timestamp()-interval '90 seconds', false) AS fresh
+          COALESCE(p.accepting AND h.heartbeat_at>clock_timestamp()-interval '90 seconds', false) AS fresh,
+          h.latitude::double precision AS latitude,
+          h.longitude::double precision AS longitude,
+          h.accuracy_m AS "accuracyM",
+          h.location_updated_at AS "locationUpdatedAt",
+          COALESCE(p.accepting AND h.latitude IS NOT NULL AND h.longitude IS NOT NULL
+            AND h.location_updated_at>clock_timestamp()-interval '90 seconds', false) AS "locationFresh"
         FROM wakeelnow.urgent_preferences p LEFT JOIN wakeelnow.urgent_presence h USING(lawyer_id)
         WHERE p.lawyer_id=:id
     """), {"id":user.id}).mappings().one_or_none()
-    return dict(item) if item else dict(categories=[],modes=[],accepting=False,heartbeatAt=None,fresh=False)
+    return dict(item) if item else dict(
+        categories=[],modes=[],accepting=False,heartbeatAt=None,fresh=False,
+        latitude=None,longitude=None,accuracyM=None,locationUpdatedAt=None,locationFresh=False,
+    )
 
 
 def set_presence(db,user,data):
@@ -317,15 +395,478 @@ def set_presence(db,user,data):
     return presence(db,user)
 
 
-def heartbeat(db,user):
+def heartbeat(db,user,coords=None):
     approved_owner(db,user,lock=True)
+    lat = round(coords.latitude, 5) if coords and coords.latitude is not None else None
+    lon = round(coords.longitude, 5) if coords and coords.longitude is not None else None
+    acc = coords.accuracyM if coords else None
     written=db.execute(text("""
-        INSERT INTO wakeelnow.urgent_presence(lawyer_id,heartbeat_at)
-        SELECT lawyer_id,clock_timestamp() FROM wakeelnow.urgent_preferences WHERE lawyer_id=:id AND accepting
-        ON CONFLICT(lawyer_id) DO UPDATE SET heartbeat_at=EXCLUDED.heartbeat_at
+        INSERT INTO wakeelnow.urgent_presence(lawyer_id,heartbeat_at,latitude,longitude,accuracy_m,location_updated_at)
+        SELECT lawyer_id,clock_timestamp(),:lat,:lon,:acc,
+               CASE WHEN :lat IS NOT NULL THEN clock_timestamp() ELSE NULL END
+        FROM wakeelnow.urgent_preferences WHERE lawyer_id=:id AND accepting
+        ON CONFLICT(lawyer_id) DO UPDATE SET
+          heartbeat_at=EXCLUDED.heartbeat_at,
+          latitude=COALESCE(EXCLUDED.latitude, wakeelnow.urgent_presence.latitude),
+          longitude=COALESCE(EXCLUDED.longitude, wakeelnow.urgent_presence.longitude),
+          accuracy_m=COALESCE(EXCLUDED.accuracy_m, wakeelnow.urgent_presence.accuracy_m),
+          location_updated_at=COALESCE(EXCLUDED.location_updated_at, wakeelnow.urgent_presence.location_updated_at)
         WHERE wakeelnow.urgent_presence.heartbeat_at<clock_timestamp()-interval '10 seconds'
-    """), {"id":user.id})
+           OR EXCLUDED.latitude IS NOT NULL
+    """), {"id":user.id,"lat":lat,"lon":lon,"acc":acc})
     result=presence(db,user)
     if not written.rowcount and not result["accepting"]:
         raise HTTPException(409,"URGENT_OPT_IN_REQUIRED")
     return result
+
+
+def reconcile_broadcast(db, intake_row):
+    if getattr(intake_row, "broadcast_state", "IDLE") == "BROADCASTING" and intake_row.broadcast_expires_at is not None:
+        if intake_row.broadcast_expires_at <= clock(db):
+            intake_row = db.execute(text("""
+                UPDATE wakeelnow.urgent_intakes SET broadcast_state='EXPIRED',version=version+1
+                WHERE id=:id RETURNING *
+            """), {"id": intake_row.id}).mappings().one()
+            db.execute(text("""
+                UPDATE wakeelnow.urgent_broadcast_offers
+                SET state='EXPIRED',version=version+1,updated_at=clock_timestamp()
+                WHERE intake_id=:id AND state='PENDING'
+            """), {"id": intake_row.id})
+    return intake_row
+
+
+def _offer_view(row):
+    return {
+        "id": row["id"],
+        "intakeId": row["intake_id"],
+        "lawyerId": row["lawyer_id"],
+        "displayName": row["display_name"],
+        "serviceId": row["service_id"],
+        "serviceName": row["service_name"],
+        "publishedAmountMinor": row["published_amount_minor"],
+        "offeredAmountMinor": row["offered_amount_minor"],
+        "currency": row["currency"],
+        "durationMinutes": row["duration_minutes"],
+        "kind": row["kind"],
+        "note": row["note"],
+        "distanceKm": float(row["distance_km"]) if row["distance_km"] is not None else None,
+        "lawyerLatitude": float(row["lawyer_latitude"]) if row["lawyer_latitude"] is not None else None,
+        "lawyerLongitude": float(row["lawyer_longitude"]) if row["lawyer_longitude"] is not None else None,
+        "state": row["state"],
+        "version": row["version"],
+        "expiresAt": row["expires_at"],
+        "createdAt": row["created_at"],
+    }
+
+
+def _offers_for_intake(db, intake_id):
+    rows = db.execute(text(f"""
+        SELECT o.*, {DISPLAY_NAME} AS display_name,
+               CASE WHEN h.location_updated_at>clock_timestamp()-interval '90 seconds'
+                    THEN h.latitude::double precision ELSE NULL END AS lawyer_latitude,
+               CASE WHEN h.location_updated_at>clock_timestamp()-interval '90 seconds'
+                    THEN h.longitude::double precision ELSE NULL END AS lawyer_longitude
+        FROM wakeelnow.urgent_broadcast_offers o
+        JOIN wakeelnow.lawyer_profiles p ON p.user_id=o.lawyer_id
+        LEFT JOIN wakeelnow.demo_lawyers demo ON demo.user_id=p.user_id
+        LEFT JOIN wakeelnow.urgent_presence h ON h.lawyer_id=o.lawyer_id
+        WHERE o.intake_id=:id AND o.kind IN ('ACCEPT','COUNTER')
+        ORDER BY (o.state='CHOSEN') DESC, (o.state='PENDING') DESC,
+                 (o.kind='ACCEPT') DESC, o.offered_amount_minor ASC,
+                 o.distance_km ASC NULLS LAST, o.created_at ASC
+    """), {"id": intake_id}).mappings().all()
+    return [_offer_view(r) for r in rows]
+
+
+def dispatch_view(db, intake_row):
+    intake_row = reconcile_broadcast(db, intake_row)
+    active_req = db.scalar(text("""
+        SELECT id FROM wakeelnow.urgent_requests
+        WHERE intake_id=:id AND state IN ('PENDING_ACCEPTANCE','ACCEPTED','CONFIRMED','ACTIVE','COMPLETED')
+        ORDER BY created_at DESC LIMIT 1
+    """), {"id": intake_row.id})
+    return {
+        "intake": intake_view(intake_row),
+        "candidates": candidates(db, intake_row),
+        "offers": _offers_for_intake(db, intake_row.id),
+        "activeRequestId": active_req,
+    }
+
+
+def start_broadcast(db, user, intake_id, data):
+    row = intake(db, user.id, intake_id, True)
+    row = reconcile_broadcast(db, row)
+    if row.version != data.intakeVersion:
+        raise HTTPException(409, "URGENT_INTAKE_CONFLICT")
+    if db.scalar(text("""
+        SELECT EXISTS(SELECT 1 FROM wakeelnow.urgent_requests WHERE intake_id=:id
+            AND (state='ACTIVE' OR (state='PENDING_ACCEPTANCE' AND expires_at>clock_timestamp())))
+    """), {"id": row.id}):
+        raise HTTPException(409, "URGENT_OPEN_REQUEST")
+    new_offer = data.offeredAmountMinor if data.offeredAmountMinor is not None else row.offered_amount_minor
+    new_radius = data.radiusKm if data.radiusKm is not None else row.radius_km
+    if row.broadcast_state == "BROADCASTING" and new_offer != row.offered_amount_minor:
+        # Expire old pending offers if the client changed their offered fee mid-broadcast.
+        db.execute(text("""
+            UPDATE wakeelnow.urgent_broadcast_offers
+            SET state='EXPIRED',version=version+1,updated_at=clock_timestamp()
+            WHERE intake_id=:id AND state='PENDING'
+        """), {"id": row.id})
+    row = db.execute(text("""
+        UPDATE wakeelnow.urgent_intakes
+        SET state='SEARCHING',
+            broadcast_state='BROADCASTING',
+            offered_amount_minor=:offer,
+            radius_km=:radius,
+            broadcast_expires_at=clock_timestamp()+interval '3 minutes',
+            version=version+1
+        WHERE id=:id RETURNING *
+    """), {"id": row.id, "offer": new_offer, "radius": new_radius}).mappings().one()
+    matched = candidates(db, row)
+    lawyer_ids = list({item["lawyerId"] for item in matched})
+    if lawyer_ids:
+        notify_users(db, lawyer_ids, row.id, row.version)
+    return dispatch_view(db, row)
+
+
+def cancel_broadcast(db, user, intake_id, data):
+    row = intake(db, user.id, intake_id, True)
+    row = reconcile_broadcast(db, row)
+    if row.version != data.version:
+        raise HTTPException(409, "URGENT_INTAKE_CONFLICT")
+    if row.broadcast_state == "CHOSEN":
+        raise HTTPException(409, "URGENT_OPEN_REQUEST")
+    row = db.execute(text("""
+        UPDATE wakeelnow.urgent_intakes
+        SET broadcast_state='CANCELLED',version=version+1
+        WHERE id=:id RETURNING *
+    """), {"id": row.id}).mappings().one()
+    closed = db.execute(text("""
+        UPDATE wakeelnow.urgent_broadcast_offers
+        SET state='CLOSED',version=version+1,updated_at=clock_timestamp()
+        WHERE intake_id=:id AND state='PENDING'
+        RETURNING lawyer_id
+    """), {"id": row.id}).scalars().all()
+    if closed:
+        notify_users(db, closed, row.id, row.version)
+    return dispatch_view(db, row)
+
+
+def lawyer_radar(db, user):
+    approved_owner(db, user)
+    pres = presence(db, user)
+    db.execute(text("""
+        UPDATE wakeelnow.urgent_intakes SET broadcast_state='EXPIRED',version=version+1
+        WHERE broadcast_state='BROADCASTING' AND broadcast_expires_at<=clock_timestamp()
+    """))
+    if not pres["accepting"] or not pres["fresh"]:
+        return {"presence": pres, "items": []}
+    rows = db.execute(text(f"""
+        WITH my_offerings AS (
+            {OFFERING_FIELDS}
+            JOIN wakeelnow.urgent_category_areas c ON c.area_id=a.id
+            JOIN wakeelnow.lawyer_profiles p ON p.user_id=o.lawyer_id
+            WHERE o.lawyer_id=:lawyer AND o.published
+              AND EXISTS(SELECT 1 FROM unnest(p.practice_areas) x WHERE lower(x)=lower(a.name))
+        ), open_intakes AS (
+            SELECT i.*,
+                   mo.id AS matched_service_id,
+                   mo."feeVersionId" AS matched_fee_version_id,
+                   mo.name AS matched_service_name,
+                   mo.scope AS matched_scope,
+                   mo."amountMinor" AS published_amount_minor,
+                   mo."durationMinutes" AS matched_duration_minutes,
+                   c.category AS mapped_category,
+                   CASE WHEN i.search_latitude IS NOT NULL AND i.search_longitude IS NOT NULL
+                             AND h.latitude IS NOT NULL AND h.longitude IS NOT NULL
+                             AND h.location_updated_at>clock_timestamp()-interval '90 seconds'
+                        THEN round((6371.0 * acos(LEAST(1.0, GREATEST(-1.0,
+                             cos(radians(i.search_latitude::double precision)) * cos(radians(h.latitude::double precision)) *
+                             cos(radians(h.longitude::double precision) - radians(i.search_longitude::double precision)) +
+                             sin(radians(i.search_latitude::double precision)) * sin(radians(h.latitude::double precision))
+                        ))))::numeric, 2)::double precision
+                        ELSE NULL END AS distance_km
+            FROM wakeelnow.urgent_intakes i
+            JOIN wakeelnow.urgent_preferences u ON u.lawyer_id=:lawyer AND u.accepting
+            JOIN wakeelnow.urgent_presence h ON h.lawyer_id=:lawyer
+            JOIN wakeelnow.urgent_category_areas c ON c.category=i.category
+            JOIN my_offerings mo ON mo."areaSlug"=(SELECT slug FROM wakeelnow.practice_areas WHERE id=c.area_id)
+            JOIN wakeelnow.lawyer_profiles lp ON lp.user_id=:lawyer
+            WHERE i.client_id<>:lawyer
+              AND i.broadcast_state='BROADCASTING'
+              AND i.broadcast_expires_at>clock_timestamp()
+              AND i.category=ANY(u.categories)
+              AND i.mode=ANY(u.modes)
+              AND i.mode=ANY(mo.modes)
+              AND (
+                  (i.search_latitude IS NOT NULL AND i.search_longitude IS NOT NULL
+                   AND h.latitude IS NOT NULL AND h.longitude IS NOT NULL
+                   AND h.location_updated_at>clock_timestamp()-interval '90 seconds')
+                  OR
+                  (i.search_latitude IS NULL
+                   AND EXISTS(SELECT 1 FROM unnest(mo.coverage) x WHERE lower(x)=lower(i.city))
+                   AND (i.district IS NULL OR lower(lp.jurisdiction)=lower(i.district)))
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM wakeelnow.urgent_requests r WHERE r.lawyer_id=:lawyer
+                   AND (r.state='ACTIVE' OR (r.state='PENDING_ACCEPTANCE' AND r.expires_at>clock_timestamp()))
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM wakeelnow.planned_reservations v JOIN wakeelnow.planned_requests r ON r.id=v.request_id
+                   WHERE r.lawyer_id=:lawyer AND v.ends_at>clock_timestamp()
+                     AND v.starts_at<clock_timestamp()+make_interval(mins=>mo."durationMinutes")
+                     AND (v.state='BOOKED' OR (v.state='HELD' AND v.expires_at>clock_timestamp()))
+              )
+        )
+        SELECT DISTINCT ON (oi.id)
+               oi.*,
+               off.id AS offer_id, off.kind AS offer_kind, off.offered_amount_minor AS offer_amount_minor,
+               off.note AS offer_note, off.state AS offer_state, off.version AS offer_version,
+               off.expires_at AS offer_expires_at, off.created_at AS offer_created_at,
+               (SELECT r.id FROM wakeelnow.urgent_requests r WHERE r.broadcast_offer_id=off.id LIMIT 1) AS accepted_request_id
+        FROM open_intakes oi
+        LEFT JOIN wakeelnow.urgent_broadcast_offers off ON off.intake_id=oi.id AND off.lawyer_id=:lawyer
+        WHERE (oi.search_latitude IS NULL OR oi.distance_km <= oi.radius_km)
+          AND (off.kind IS NULL OR off.kind <> 'DECLINED')
+        ORDER BY oi.id, oi.distance_km ASC NULLS LAST, oi.published_amount_minor ASC
+    """), {"lawyer": user.id}).mappings().all()
+
+    lawyer_name = db.scalar(text(
+        f"SELECT {DISPLAY_NAME} FROM wakeelnow.lawyer_profiles p LEFT JOIN wakeelnow.demo_lawyers demo ON demo.user_id=p.user_id WHERE p.user_id=:id"
+    ), {"id": user.id}) or "Verified lawyer"
+
+    items = []
+    for r in rows:
+        my_offer = None
+        if r.offer_id is not None:
+            my_offer = {
+                "id": r.offer_id,
+                "intakeId": r.id,
+                "lawyerId": user.id,
+                "displayName": lawyer_name,
+                "serviceId": r.matched_service_id,
+                "serviceName": r.matched_service_name,
+                "publishedAmountMinor": r.published_amount_minor,
+                "offeredAmountMinor": r.offer_amount_minor,
+                "currency": "PKR",
+                "durationMinutes": r.matched_duration_minutes,
+                "kind": r.offer_kind,
+                "note": r.offer_note,
+                "distanceKm": float(r.distance_km) if r.distance_km is not None else None,
+                "lawyerLatitude": pres["latitude"],
+                "lawyerLongitude": pres["longitude"],
+                "state": r.offer_state,
+                "version": r.offer_version,
+                "expiresAt": r.offer_expires_at,
+                "createdAt": r.offer_created_at,
+            }
+        items.append({
+            "intakeId": r.id,
+            "category": r.category,
+            "mode": r.mode,
+            "city": r.city,
+            "district": r.district,
+            "situation": r.situation,
+            "offeredAmountMinor": r.offered_amount_minor,
+            "radiusKm": r.radius_km,
+            "distanceKm": float(r.distance_km) if r.distance_km is not None else None,
+            "clientLatitude": round(float(r.search_latitude), 3) if r.search_latitude is not None else None,
+            "clientLongitude": round(float(r.search_longitude), 3) if r.search_longitude is not None else None,
+            "broadcastExpiresAt": r.broadcast_expires_at,
+            "matchedServiceId": r.matched_service_id,
+            "publishedAmountMinor": r.published_amount_minor,
+            "myOffer": my_offer,
+            "acceptedRequestId": r.accepted_request_id,
+        })
+    items.sort(key=lambda item: (item["distanceKm"] is None, item["distanceKm"] or 0.0))
+    return {"presence": pres, "items": items}
+
+
+def respond_broadcast(db, user, intake_id, data):
+    # Lock intake first, then lawyer user_profiles (matches choose_offer lock ordering).
+    intake_row = db.execute(text(
+        "SELECT * FROM wakeelnow.urgent_intakes WHERE id=:id FOR UPDATE"
+    ), {"id": intake_id}).mappings().one_or_none()
+    if not intake_row:
+        raise HTTPException(404, "URGENT_INTAKE_NOT_FOUND")
+    approved_owner(db, user, lock=True)
+    intake_row = reconcile_broadcast(db, intake_row)
+    if intake_row.client_id == user.id:
+        raise HTTPException(403, "URGENT_ROLE_REQUIRED")
+    if intake_row.broadcast_state != "BROADCASTING" or (
+        intake_row.broadcast_expires_at is not None and intake_row.broadcast_expires_at <= clock(db)
+    ):
+        raise HTTPException(409, "URGENT_BROADCAST_UNAVAILABLE")
+    matches = candidates(db, intake_row, lawyer=user.id)
+    if not matches:
+        raise HTTPException(409, "URGENT_LAWYER_OR_QUOTE_UNAVAILABLE")
+    choice = matches[0]
+    if data.kind == "ACCEPT":
+        offer_amount = (
+            intake_row.offered_amount_minor
+            if intake_row.offered_amount_minor is not None
+            else choice["amountMinor"]
+        )
+    elif data.kind == "COUNTER":
+        offer_amount = data.amountMinor
+    else:
+        offer_amount = 0
+    saved = db.execute(text("""
+        INSERT INTO wakeelnow.urgent_broadcast_offers
+          (intake_id,client_id,lawyer_id,service_id,fee_version_id,service_name,scope,
+           published_amount_minor,duration_minutes,kind,offered_amount_minor,note,distance_km,state,expires_at)
+        VALUES
+          (:intake,:client,:lawyer,:serviceId,:feeVersionId,:serviceName,:scope,
+           :published,:duration,:kind,:amount,:note,:dist,
+           CASE WHEN :kind='DECLINED' THEN 'DECLINED' ELSE 'PENDING' END,
+           :expires)
+        ON CONFLICT (intake_id, lawyer_id) DO UPDATE SET
+          service_id=EXCLUDED.service_id,
+          fee_version_id=EXCLUDED.fee_version_id,
+          service_name=EXCLUDED.service_name,
+          scope=EXCLUDED.scope,
+          published_amount_minor=EXCLUDED.published_amount_minor,
+          duration_minutes=EXCLUDED.duration_minutes,
+          kind=EXCLUDED.kind,
+          offered_amount_minor=EXCLUDED.offered_amount_minor,
+          note=EXCLUDED.note,
+          distance_km=EXCLUDED.distance_km,
+          state=EXCLUDED.state,
+          expires_at=EXCLUDED.expires_at,
+          version=wakeelnow.urgent_broadcast_offers.version+1,
+          updated_at=clock_timestamp()
+        RETURNING *
+    """), {
+        "intake": intake_row.id,
+        "client": intake_row.client_id,
+        "lawyer": user.id,
+        "serviceId": choice["serviceId"],
+        "feeVersionId": choice["feeVersionId"],
+        "serviceName": choice["serviceName"],
+        "scope": choice["scope"],
+        "published": choice["amountMinor"],
+        "duration": choice["durationMinutes"],
+        "kind": data.kind,
+        "amount": offer_amount,
+        "note": data.note,
+        "dist": choice["distanceKm"],
+        "expires": intake_row.broadcast_expires_at,
+    }).mappings().one()
+    if data.kind in ("ACCEPT", "COUNTER"):
+        notify_users(db, [intake_row.client_id], intake_row.id, saved.version)
+    return _offer_view({
+        **saved,
+        "display_name": choice["displayName"],
+        "lawyer_latitude": choice["latitude"],
+        "lawyer_longitude": choice["longitude"],
+    })
+
+
+def choose_offer(db, user, intake_id, offer_id, data):
+    intake_row = intake(db, user.id, intake_id, True)
+    offer = db.execute(text("""
+        SELECT * FROM wakeelnow.urgent_broadcast_offers
+        WHERE id=:offer AND intake_id=:intake FOR UPDATE
+    """), {"offer": offer_id, "intake": intake_row.id}).mappings().one_or_none()
+    if not offer:
+        raise HTTPException(404, "URGENT_OFFER_NOT_FOUND")
+    if offer.state == "CHOSEN":
+        existing = db.execute(text(
+            REQUEST + " WHERE broadcast_offer_id=:offer"
+        ), {"offer": offer.id}).mappings().one_or_none()
+        if existing:
+            return existing
+    lock(db, offer.lawyer_id)
+    intake_row = reconcile_broadcast(db, intake_row)
+    if intake_row.version != data.intakeVersion or offer.version != data.offerVersion:
+        raise HTTPException(409, "URGENT_VERSION_CONFLICT")
+    if intake_row.broadcast_state != "BROADCASTING" or offer.state != "PENDING" or offer.kind not in {"ACCEPT", "COUNTER"}:
+        raise HTTPException(409, "URGENT_BROADCAST_UNAVAILABLE")
+    stamp = clock(db)
+    if offer.expires_at <= stamp:
+        raise HTTPException(409, "URGENT_BROADCAST_UNAVAILABLE")
+    if not candidates(db, intake_row, lawyer=offer.lawyer_id, service=offer.service_id):
+        raise HTTPException(409, "URGENT_LAWYER_OR_QUOTE_UNAVAILABLE")
+    deadline = stamp + timedelta(minutes=offer.duration_minutes)
+    if db.scalar(text("""
+        SELECT EXISTS(SELECT 1 FROM wakeelnow.planned_reservations v
+            JOIN wakeelnow.planned_requests r ON r.id=v.request_id
+            WHERE r.lawyer_id=:lawyer AND v.ends_at>:stamp AND v.starts_at<:deadline
+              AND (v.state='BOOKED' OR (v.state='HELD' AND v.expires_at>:stamp)))
+    """), {"lawyer": offer.lawyer_id, "stamp": stamp, "deadline": deadline}):
+        raise HTTPException(409, "URGENT_LAWYER_BUSY")
+    if intake_row.mode == "ON_SITE" and (not intake_row.address or not intake_row.share_location):
+        raise HTTPException(409, "URGENT_LOCATION_CONSENT_REQUIRED")
+
+    req_row = db.execute(text("""
+        INSERT INTO wakeelnow.urgent_requests
+         (client_id,lawyer_id,intake_id,service_id,fee_version_id,service_name,scope,amount_minor,currency,
+          duration_minutes,category,mode,city,district,situation,state,version,expires_at,
+          accepted_at,capacity_ends_at,broadcast_offer_id)
+        VALUES (:client,:lawyer,:intake,:serviceId,:feeVersionId,:serviceName,:scope,:amountMinor,:currency,
+          :durationMinutes,:category,:mode,:city,:district,:situation,'ACTIVE',7,:expires,
+          :stamp,:deadline,:offerId)
+        ON CONFLICT (intake_id) WHERE state IN ('PENDING_ACCEPTANCE','ACCEPTED','CONFIRMED','ACTIVE')
+        DO NOTHING RETURNING *
+    """), {
+        "client": user.id,
+        "lawyer": offer.lawyer_id,
+        "intake": intake_row.id,
+        "serviceId": offer.service_id,
+        "feeVersionId": offer.fee_version_id,
+        "serviceName": offer.service_name,
+        "scope": offer.scope,
+        "amountMinor": offer.offered_amount_minor,
+        "currency": offer.currency,
+        "durationMinutes": offer.duration_minutes,
+        "category": intake_row.category,
+        "mode": intake_row.mode,
+        "city": intake_row.city,
+        "district": intake_row.district,
+        "situation": intake_row.situation,
+        "expires": offer.expires_at,
+        "stamp": stamp,
+        "deadline": deadline,
+        "offerId": offer.id,
+    }).mappings().one_or_none()
+    if not req_row:
+        raise HTTPException(409, "URGENT_OPEN_REQUEST")
+
+    if intake_row.mode == "ON_SITE":
+        db.execute(text("""
+            INSERT INTO wakeelnow.urgent_meetings(request_id,address,latitude,longitude,allow_routing)
+            VALUES (:id,:address,:latitude,:longitude,:allow_routing)
+        """), {
+            "id": req_row.id,
+            "address": intake_row.address,
+            "latitude": intake_row.latitude,
+            "longitude": intake_row.longitude,
+            "allow_routing": intake_row.allow_routing,
+        })
+        save_progress(db, req_row, offer.lawyer_id, "PREPARING")
+
+    for index, state in enumerate(("DRAFT", "SEARCHING", "LAWYER_SELECTED", "PENDING_ACCEPTANCE"), 1):
+        record(db, req_row, state, user.id, index)
+    for index, state in enumerate(("ACCEPTED", "CONFIRMED", "ACTIVE"), 5):
+        record(db, req_row, state, offer.lawyer_id, index)
+
+    db.execute(text("""
+        UPDATE wakeelnow.urgent_intakes
+        SET state='LAWYER_SELECTED',broadcast_state='CHOSEN',version=version+1
+        WHERE id=:id
+    """), {"id": intake_row.id})
+    db.execute(text("""
+        UPDATE wakeelnow.urgent_broadcast_offers
+        SET state='CHOSEN',version=version+1,updated_at=clock_timestamp()
+        WHERE id=:id
+    """), {"id": offer.id})
+    closed_lawyers = db.execute(text("""
+        UPDATE wakeelnow.urgent_broadcast_offers
+        SET state='CLOSED',version=version+1,updated_at=clock_timestamp()
+        WHERE intake_id=:intake AND id<>:chosen AND state='PENDING'
+        RETURNING lawyer_id
+    """), {"intake": intake_row.id, "chosen": offer.id}).scalars().all()
+    publish(db, req_row)
+    if closed_lawyers:
+        notify_users(db, closed_lawyers, intake_row.id, intake_row.version + 1)
+    return req_row

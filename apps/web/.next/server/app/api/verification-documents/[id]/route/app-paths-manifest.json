@@ -1,0 +1,3 @@
+{
+  "/api/verification-documents/[id]/route": "app/api/verification-documents/[id]/route.js"
+}

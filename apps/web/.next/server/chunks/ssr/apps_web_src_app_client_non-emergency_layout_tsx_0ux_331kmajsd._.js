@@ -1,0 +1,3 @@
+module.exports=[64787,a=>{"use strict";var b=a.i(7997),c=a.i(18411);let d=[{href:"/client/non-emergency/start",label:"Overview"},{href:"/client/non-emergency/intake",label:"Intake"},{href:"/client/non-emergency/lawyers",label:"Lawyer search"},{href:"/client/non-emergency/appointment",label:"Appointment"},{href:"/client/non-emergency/review",label:"Review"}];a.s(["default",0,function({children:a}){return(0,b.jsxs)("section",{className:"workflow",children:[(0,b.jsx)(c.Navigation,{label:"Non-Emergency navigation",links:d}),a]})}],64787)},71854,function(a){a.n(a.i(64787))}];
+
+//# sourceMappingURL=apps_web_src_app_client_non-emergency_layout_tsx_0ux_331kmajsd._.js.map

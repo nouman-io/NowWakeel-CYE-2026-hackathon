@@ -30,8 +30,19 @@ export async function saveIntake(_state:AuthState,data:FormData):Promise<AuthSta
   const id=field(data,"id"),mode=field(data,"mode");
   if(id&&!uuid.test(id))return {error:"This intake reference is invalid."};
   const lat=field(data,"latitude"),lon=field(data,"longitude");
+  const sLat=field(data,"searchLatitude"),sLon=field(data,"searchLongitude");
+  const radiusRaw=Number(field(data,"radiusKm")||"10");
+  const radiusKm=radiusRaw===5?5:10;
+  const offerPkrRaw=field(data,"offerPkr");
+  const offerPkr=offerPkrRaw?Number(offerPkrRaw):NaN;
+  const offeredAmountMinor=Number.isFinite(offerPkr)&&offerPkr>0?Math.round(offerPkr*100):null;
+  const searchLatitude=sLat?Number(sLat):lat?Number(lat):null;
+  const searchLongitude=sLon?Number(sLon):lon?Number(lon):null;
   const body={category:field(data,"category"),situation:field(data,"situation"),mode,city:field(data,"city"),
     district:field(data,"district")||null,
+    radiusKm,
+    offeredAmountMinor,
+    ...(searchLatitude!==null&&searchLongitude!==null?{searchLatitude,searchLongitude}:{}),
     ...(mode==="ON_SITE"?{address:field(data,"address"),shareLocation:field(data,"shareLocation")==="yes",
       allowRouting:field(data,"allowRouting")==="yes",
       latitude:lat?Number(lat):null,longitude:lon?Number(lon):null}:{}),

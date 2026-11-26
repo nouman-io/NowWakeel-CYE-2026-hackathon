@@ -2,7 +2,7 @@
 
 import { useEffect,useRef,useState } from "react";
 import { useRouter } from "next/navigation";
-import { urgentSignal,urgentPositionEvent,urgentCallEvent,urgentConnectedEvent,caseEvent,type UrgentSignal } from "./events";
+import { urgentSignal,urgentRefreshEvent,urgentPositionEvent,urgentCallEvent,urgentConnectedEvent,caseEvent,type UrgentSignal } from "./events";
 
 export function UrgentLive({heartbeat=false,request,expiresAt}:{
   heartbeat?:boolean;request?:UrgentSignal;expiresAt?:string;
@@ -35,6 +35,7 @@ export function UrgentLive({heartbeat=false,request,expiresAt}:{
       let signal;
       try { signal=urgentSignal(JSON.parse(event.data)) } catch { return }
       if(!signal)return;
+      window.dispatchEvent(new CustomEvent(urgentRefreshEvent,{detail:signal}));
       const {requestId,version}=signal;
       const rendered=current.current;
       if(rendered&&(requestId!==rendered.requestId||version<=rendered.version))return;

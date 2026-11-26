@@ -1,0 +1,3 @@
+module.exports=[43892,a=>{"use strict";var b=a.i(87924),c=a.i(72131),d=a.i(55755),e=a.i(72467);a.s(["AuthForm",0,function({action:a,label:f,next:g,children:h}){let[i,j,k]=(0,c.useActionState)(a,{});return(0,b.jsxs)("form",{"aria-label":f,action:j,children:[void 0!==g&&(0,b.jsx)("input",{type:"hidden",name:"next",value:g??""}),h,(0,b.jsx)(d.K,{type:"submit",disabled:k,children:f}),k&&(0,b.jsx)(e.A,{children:"Working…"}),i.error&&(0,b.jsx)(e.D,{children:i.error}),i.message&&(0,b.jsx)(e.A,{children:i.message})]})}])}];
+
+//# sourceMappingURL=apps_web_src_components_auth-form_tsx_1620i5mukxz9f._.js.map

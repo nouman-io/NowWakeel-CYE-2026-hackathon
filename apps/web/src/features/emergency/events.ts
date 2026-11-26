@@ -1,4 +1,5 @@
 export type UrgentSignal = { requestId: string; version: number };
+export const urgentRefreshEvent = "wakeelnow:urgent-refresh";
 export const urgentPositionEvent = "wakeelnow:urgent-position";
 export const urgentCallEvent = "wakeelnow:urgent-call";
 export const caseEvent = "wakeelnow:case";

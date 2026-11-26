@@ -124,3 +124,33 @@ main:has(.emergency-portal) > .portal-layout > .portal-content > form { display:
   .emergency-trip-grid { grid-template-columns: minmax(0, 1fr); }
   .emergency-trip-map { --urgent-map-height: clamp(20rem, 75vw, 32rem); }
 }
+
+.emergency-muted { color: var(--urgent-muted); }
+.emergency-map-hint { margin: .5rem 0 0; font-size: .85rem; color: var(--urgent-muted); }
+.emergency-radius-fieldset { margin-block: .85rem; }
+.emergency-radius-group, .emergency-radius-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block: .5rem;
+}
+.emergency-radius-option { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; }
+.emergency-pill {
+  display: inline-flex; align-items: center; min-height: 2.2rem; padding: .35rem .8rem;
+  border: 1px solid #ced4df; border-radius: 999px; background: white; color: #141b2b;
+  font-weight: 700; font-size: .85rem; cursor: pointer;
+}
+.emergency-pill--active { background: #141b2b; color: white; border-color: #141b2b; }
+.emergency-dispatch-controls { display: grid; gap: .75rem; margin-top: .85rem; }
+.emergency-offer-row { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.emergency-offer-row label { display: grid; gap: .3rem; font-weight: 650; font-size: .88rem; flex: 1 1 11rem; }
+.emergency-offer-row input {
+  padding: .5rem .65rem; border: 1px solid #b7c0d6; border-radius: .35rem; font: inherit; background: white;
+}
+.emergency-radar-card { border-inline-start: .3rem solid #141b2b; }
+.emergency-radar-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: .65rem; }
+.emergency-radar-head h3, .emergency-radar-head p { margin: 0; }
+.emergency-radar-meta { font-size: .86rem; color: var(--urgent-muted); margin-block: .4rem .6rem; }
+.emergency-offer-badge {
+  display: inline-flex; align-items: center; padding: .32rem .68rem; border-radius: .3rem;
+  font-size: .84rem; font-weight: 800;
+}
+.emergency-offer-badge--accept { background: #dcfce7; color: #166534; }
+.emergency-offer-badge--counter { background: #fff1bc; color: #141b2b; }

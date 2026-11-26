@@ -3,14 +3,14 @@ import Link from "next/link";
 import { CaseLink } from "@/features/cases/case-link";
 import { AuthForm } from "@/components/auth-form";
 import { fee,localTime } from "@/lib/catalog/api";
-import { sendRequest,setAvailability,updateRequest } from "./actions";
-import { categoryLabel,modeLabel,urgentRoot,type Intake,type Presence,type Quote,type Summary,type UrgentRequest } from "./api";
-import { categories,urgentModes } from "./constants";
+import { sendRequest,updateRequest } from "./actions";
+import { categoryLabel,modeLabel,urgentRoot,type Intake,type Quote,type Summary,type UrgentRequest } from "./api";
 import { UrgentLive } from "./live";
 import { CallPanel } from "./call-panel";
 import { CoordinationMap } from "./coordination-map";
 import { CancelUrgentDialog } from "./cancel-dialog";
 import { EmergencyHeading } from "./portal";
+export { PresencePanel } from "./presence-panel";
 
 export function Safety(){
   return <p><strong>If someone is in immediate danger, contact local police or rescue services now.</strong> WakeelNow coordinates legal assistance and does not dispatch emergency responders.</p>;
@@ -35,23 +35,6 @@ export function UrgentList({items,lawyer=false}:{items:Summary[];lawyer?:boolean
     <Link href={`${lawyer?"/lawyer/urgent":`${urgentRoot}/requests`}/${item.id}`}>{categoryLabel(item.category)}</Link>
     {" · "}{item.city}{" · "}{item.state.replaceAll("_"," ").toLowerCase()}
   </li>)}</ul>;
-}
-
-export function PresencePanel({presence}:{presence:Presence}){
-  return <>
-    <h2>Urgent availability</h2>
-    <p>{presence.fresh?"Heartbeat is fresh. Matching still depends on eligibility and capacity.":"This account is not currently discoverable through a fresh heartbeat."}</p>
-    <AuthForm action={setAvailability} label="Save urgent availability">
-      <p><label><input name="accepting" type="checkbox" value="yes" defaultChecked={presence.accepting}/> Accept urgent requests while this page is visible</label></p>
-      <fieldset><legend>Supported categories</legend>{categories.map(([value,label])=><p key={value}><label>
-        <input type="checkbox" name="categories" value={value} defaultChecked={presence.categories.includes(value)}/> {label}
-      </label></p>)}</fieldset>
-      <fieldset><legend>Supported modes</legend>{urgentModes.map(([value,label])=><p key={value}><label>
-        <input type="checkbox" name="modes" value={value} defaultChecked={presence.modes.includes(value)}/> {label}
-      </label></p>)}</fieldset>
-    </AuthForm>
-    <UrgentLive heartbeat={presence.accepting}/>
-  </>;
 }
 
 function Action({row,label,operation,step}:{row:UrgentRequest;label:string;operation:string;step?:string}){

@@ -12,6 +12,10 @@ test("urgent intake, history and staff inbox stay behind sign-in",async({page})=
 test("urgent participant stream and APIs reject guests",async({request})=>{
   const stream=await request.get("/api/urgent-events");
   expect(stream.status()).toBe(401);
+  const radar=await request.get("/api/emergency-dispatch/radar");
+  expect(radar.status()).toBe(401);
+  const dispatch=await request.get("/api/emergency-dispatch/dispatch?intakeId=00111111-1111-4111-8111-111111111111");
+  expect(dispatch.status()).toBe(401);
   const data=await request.get("http://127.0.0.1:8101/api/v1/emergency/requests");
   expect(data.status()).toBe(401);
   expect(data.headers()["cache-control"]).toBe("no-store");

@@ -8,7 +8,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from app.modules.emergency import router,service
-from app.modules.emergency.types import Intake,Presence,Progress,Target,Version
+from app.modules.emergency.types import BroadcastOfferCreate, BroadcastStart, ChooseOffer, Intake, Presence, PresenceHeartbeat, Progress, Target, Version
 from app.modules.identity.service import read_identity
 
 
@@ -186,3 +186,66 @@ def test_urgent_accept_and_cancel_share_the_same_database_lock(sandbox):
             lawyer=read_identity(retry,ids["lawyer"])
             assert router.accept(pending.id,Version(version=pending.version),lawyer,retry).state=="ACTIVE"
         transaction.rollback()
+
+
+def test_indrive_5_to_10km_proximity_broadcast_and_offer_choice(scenario):
+    db, ids, _ = scenario
+    client = read_identity(db, ids["client"])
+    lawyer = read_identity(db, ids["lawyer"])
+
+    # Lawyer online WITHOUT location ON -> hidden from GPS proximity search
+    service.set_presence(db, lawyer, Presence(accepting=True, categories=["family-safety-protection"], modes=["PHONE"]))
+    service.heartbeat(db, lawyer)
+
+    # Client at Liberty Market Lahore (31.5105, 74.3441), 5 km radius, PKR 3,000 offer
+    intake = service.save_intake(db, client.id, Intake(
+        category="family-safety-protection",
+        situation="Need urgent legal advice near Liberty",
+        mode="PHONE",
+        city="Lahore",
+        searchLatitude=31.5105,
+        searchLongitude=74.3441,
+        radiusKm=5,
+        offeredAmountMinor=300000,
+    ))
+    assert service.candidates(db, intake) == []
+
+    # Lawyer turns location ON ~7.5 km away (31.5750, 74.3441) -> outside 5 km, inside 10 km
+    service.heartbeat(db, lawyer, PresenceHeartbeat(latitude=31.5750, longitude=74.3441, accuracyM=20))
+    assert service.candidates(db, intake) == []
+
+    # Expand broadcast to 10 km -> lawyer appears with distance
+    dispatch = router.start_broadcast(
+        intake.id,
+        BroadcastStart(intakeVersion=intake.version, offeredAmountMinor=300000, radiusKm=10),
+        client,
+        db,
+    )
+    assert len(dispatch["candidates"]) == 1
+    assert 5.0 < dispatch["candidates"][0]["distanceKm"] <= 10.0
+
+    # Lawyer sees broadcast on radar and sends counter-offer
+    radar = router.lawyer_radar(lawyer, db)
+    assert len(radar["items"]) == 1
+    assert radar["items"][0]["offeredAmountMinor"] == 300000
+    offer = router.respond_radar(
+        intake.id,
+        BroadcastOfferCreate(kind="COUNTER", amountMinor=400000, note="Available right now"),
+        lawyer,
+        db,
+    )
+    assert offer["offeredAmountMinor"] == 400000
+
+    # Client sees live counter-offer and accepts it -> active request & case handoff ready
+    live_dispatch = router.get_dispatch(intake.id, client, db)
+    assert len(live_dispatch["offers"]) == 1
+    active = router.choose_offer(
+        intake.id,
+        offer["id"],
+        ChooseOffer(intakeVersion=live_dispatch["intake"].version, offerVersion=offer["version"], agreed=True),
+        client,
+        db,
+    )
+    assert active.state == "ACTIVE"
+    assert active.quote.amountMinor == 400000
+    assert active.handoff == "READY"

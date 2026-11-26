@@ -1,0 +1,3 @@
+{
+  "/api/emergency-locations/[operation]/route": "app/api/emergency-locations/[operation]/route.js"
+}

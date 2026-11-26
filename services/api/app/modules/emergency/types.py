@@ -46,6 +46,10 @@ class Intake(Input):
     address: Address | None = None
     latitude: float | None = Field(default=None,ge=-90,le=90)
     longitude: float | None = Field(default=None,ge=-180,le=180)
+    searchLatitude: float | None = Field(default=None,ge=-90,le=90)
+    searchLongitude: float | None = Field(default=None,ge=-180,le=180)
+    radiusKm: Literal[5, 10] = 10
+    offeredAmountMinor: int | None = Field(default=None,ge=0,le=100_000_000)
     shareLocation: bool = False
     allowRouting: bool = False
 
@@ -53,9 +57,14 @@ class Intake(Input):
     def location_for_mode(self) -> Self:
         if (self.latitude is None) != (self.longitude is None):
             raise ValueError("Supply both coordinates or neither")
+        if (self.searchLatitude is None) != (self.searchLongitude is None):
+            raise ValueError("Supply both search coordinates or neither")
         if self.mode == "ON_SITE":
             if not self.district or not self.address or not self.shareLocation:
                 raise ValueError("On-site requires district, meeting address and consent")
+            if self.searchLatitude is None and self.latitude is not None:
+                self.searchLatitude = self.latitude
+                self.searchLongitude = self.longitude
         elif self.address or self.latitude is not None or self.shareLocation or self.allowRouting:
             raise ValueError("Remote assistance does not require precise location")
         if self.allowRouting and self.latitude is None:
@@ -71,10 +80,15 @@ class IntakeEdit(Intake, Version):
     pass
 
 
+BroadcastState = Literal["IDLE", "BROADCASTING", "CHOSEN", "EXPIRED", "CANCELLED"]
+
+
 class IntakeView(Intake):
     id: UUID
     version: int
     state: State
+    broadcastState: BroadcastState = "IDLE"
+    broadcastExpiresAt: datetime | None = None
 
 
 class Target(Input):
@@ -100,6 +114,18 @@ class Presence(Input):
         return self
 
 
+class PresenceHeartbeat(Input):
+    latitude: float | None = Field(default=None, ge=-90, le=90, allow_inf_nan=False)
+    longitude: float | None = Field(default=None, ge=-180, le=180, allow_inf_nan=False)
+    accuracyM: int | None = Field(default=None, ge=0, le=1000)
+
+    @model_validator(mode="after")
+    def validate_coordinates(self) -> Self:
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("Supply both coordinates or neither")
+        return self
+
+
 class Progress(Version):
     step: Step
 
@@ -114,6 +140,87 @@ class Quote(BaseModel):
     amountMinor: int
     currency: Literal["PKR"]
     durationMinutes: int
+    distanceKm: float | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    locationFresh: bool = False
+
+
+class BroadcastStart(Input):
+    intakeVersion: int = Field(ge=1, le=2_147_483_647)
+    offeredAmountMinor: int | None = Field(default=None, ge=0, le=100_000_000)
+    radiusKm: Literal[5, 10] | None = None
+
+
+OfferKind = Literal["ACCEPT", "COUNTER", "DECLINED"]
+
+
+class BroadcastOfferCreate(Input):
+    kind: OfferKind
+    amountMinor: int | None = Field(default=None, ge=0, le=100_000_000)
+    note: str | None = Field(default=None, max_length=300)
+
+    @model_validator(mode="after")
+    def validate_offer(self) -> Self:
+        if self.note is not None:
+            self.note = self.note.strip() or None
+        if self.kind == "COUNTER" and (self.amountMinor is None or self.amountMinor <= 0):
+            raise ValueError("Counter-offer requires a positive PKR amount")
+        return self
+
+
+class BroadcastOfferView(BaseModel):
+    id: UUID
+    intakeId: UUID
+    lawyerId: UUID
+    displayName: str
+    serviceId: UUID
+    serviceName: str
+    publishedAmountMinor: int
+    offeredAmountMinor: int
+    currency: Literal["PKR"]
+    durationMinutes: int
+    kind: OfferKind
+    note: str | None
+    distanceKm: float | None
+    lawyerLatitude: float | None
+    lawyerLongitude: float | None
+    state: str
+    version: int
+    expiresAt: datetime
+    createdAt: datetime
+
+
+class DispatchView(BaseModel):
+    intake: IntakeView
+    candidates: list[Quote]
+    offers: list[BroadcastOfferView]
+    activeRequestId: UUID | None = None
+
+
+class BroadcastFeedItem(BaseModel):
+    intakeId: UUID
+    category: Category
+    mode: Mode
+    city: str
+    district: str | None
+    situation: str
+    offeredAmountMinor: int | None
+    radiusKm: int
+    distanceKm: float | None
+    clientLatitude: float | None
+    clientLongitude: float | None
+    broadcastExpiresAt: datetime
+    matchedServiceId: UUID
+    publishedAmountMinor: int
+    myOffer: BroadcastOfferView | None = None
+    acceptedRequestId: UUID | None = None
+
+
+class ChooseOffer(Input):
+    intakeVersion: int = Field(ge=1, le=2_147_483_647)
+    offerVersion: int = Field(ge=1, le=2_147_483_647)
+    agreed: Literal[True]
 
 
 class Meeting(BaseModel):
@@ -151,6 +258,16 @@ class RequestView(BaseModel):
 class PresenceView(Presence):
     heartbeatAt: datetime | None
     fresh: bool
+    latitude: float | None = None
+    longitude: float | None = None
+    accuracyM: int | None = None
+    locationUpdatedAt: datetime | None = None
+    locationFresh: bool = False
+
+
+class RadarView(BaseModel):
+    presence: PresenceView
+    items: list[BroadcastFeedItem]
 
 class RequestSummary(BaseModel):
     id: UUID

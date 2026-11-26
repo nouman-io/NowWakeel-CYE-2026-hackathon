@@ -1,0 +1,3 @@
+module.exports=[61174,a=>{"use strict";var b=a.i(7997),c=a.i(11907);a.s(["default",0,function({children:a}){return(0,b.jsx)(c.$,{title:"Account",links:[{href:"/auth/login",label:"Sign in"},{href:"/auth/signup",label:"Sign up"},{href:"/auth/recover",label:"Recovery"}],children:a})}])},69063,function(a){a.n(a.i(61174))}];
+
+//# sourceMappingURL=apps_web_src_app_%28auth%29_auth_layout_tsx_1c65frxdtnycz._.js.map
