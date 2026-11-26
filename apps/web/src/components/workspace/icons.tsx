@@ -13,6 +13,8 @@ const paths = {
   chevron: "m9 6 6 6-6 6",
   external: "M7 17 17 7M7 7h10v10",
   arrow: "M4 12h15m-6-6 6 6-6 6",
+  target: "M12 2v4m0 12v4M2 12h4m12 0h4m-4 0a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-4 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
+  pin: "M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
   search: "M16 16l5 5m-3-11a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z",
   shield: "M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Zm-3-10 2 2 4-4",
   clipboard: "M8 5H5v16h14V5h-3m-8-2h8v4H8zm0 8h8m-8 4h8m-8 3h5",

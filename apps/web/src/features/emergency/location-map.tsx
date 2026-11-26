@@ -27,7 +27,10 @@ const osmStyle: StyleSpecification = {
       attribution: "© OpenStreetMap contributors",
     },
   },
-  layers: [{ id: "osm", type: "raster", source: "osm" }],
+  layers: [
+    { id: "canvas", type: "background", paint: { "background-color": "#e6e9e3" } },
+    { id: "osm", type: "raster", source: "osm" },
+  ],
 };
 
 function circlePolygon(center: Coordinates, radiusKm: number): GeoJSON.FeatureCollection {
@@ -58,6 +61,8 @@ export function LocationMap({
   route,
   onPick,
   tracking = false,
+  appearance = "standard",
+  overlayPanel = false,
 }: {
   meeting: Coordinates | null;
   lawyer?: Coordinates | null;
@@ -66,15 +71,20 @@ export function LocationMap({
   route?: RoadRoute | null;
   onPick?: (point: Coordinates) => void;
   tracking?: boolean;
+  appearance?: "standard" | "dispatch";
+  overlayPanel?: boolean;
 }) {
+  const dispatch = appearance === "dispatch";
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<LibreMap | null>(null);
   const pick = useRef(onPick);
   const initialPoint = useRef(meeting);
+  useEffect(() => { initialPoint.current = meeting; }, [meeting]);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [useOsm, setUseOsm] = useState(!tileKey);
   const [attempt, retry] = useState(0);
+  const [mapLayout, updateMapLayout] = useState(0);
 
   useEffect(() => { pick.current = onPick; }, [onPick]);
 
@@ -82,21 +92,33 @@ export function LocationMap({
     if (!container.current) return;
     const target = container.current;
     let active = true;
+    let stopWatching: (() => void) | undefined;
     import("maplibre-gl").then(({ Map, NavigationControl, setWorkerUrl, getVersion }) => {
       if (!active) return;
       setWorkerUrl(`/api/map-worker?v=${encodeURIComponent(getVersion())}`);
       const point = initialPoint.current;
       const style: string | StyleSpecification = (!useOsm && tileKey)
-        ? `https://api.maptiler.com/maps/streets-v2/style.json?key=${encodeURIComponent(tileKey)}`
+        ? `https://api.maptiler.com/maps/${dispatch ? "streets-v4-light" : "streets-v4"}/style.json?key=${encodeURIComponent(tileKey)}`
         : osmStyle;
       const instance = new Map({
         container: target,
         style,
         center: point ? [point.longitude, point.latitude] : [74.3587, 31.5204],
-        zoom: point ? 13 : 6,
+        zoom: point ? 13 : dispatch ? 12 : 6,
         cooperativeGestures: true,
       });
       map.current = instance;
+      if (overlayPanel) {
+        const desktop = window.matchMedia("(min-width: 951px)");
+        const align = () => instance.setPadding({ left: desktop.matches ? 390 : 0 });
+        align();
+        const update = () => {
+          align();
+          updateMapLayout(version => version + 1);
+        };
+        desktop.addEventListener("change", update);
+        stopWatching = () => desktop.removeEventListener("change", update);
+      }
       instance.addControl(new NavigationControl({ showCompass: false }));
       instance.on("load", () => { if (active) setReady(true); });
       instance.on("error", () => {
@@ -112,8 +134,8 @@ export function LocationMap({
         pick.current?.({ longitude: lngLat.wrap().lng, latitude: lngLat.lat });
       });
     }).catch(() => { if (active) setFailed(true); });
-    return () => { active = false; map.current?.remove(); map.current = null; };
-  }, [attempt, useOsm]);
+    return () => { active = false; stopWatching?.(); map.current?.remove(); map.current = null; };
+  }, [attempt, useOsm, dispatch, overlayPanel]);
 
   const editable = !!onPick;
   useEffect(() => {
@@ -127,7 +149,9 @@ export function LocationMap({
       let hasBounds = false;
 
       if (meeting) {
-        const marker = new Marker({ color: tracking ? "#b52028" : "#141b2b", draggable: editable })
+        const element = dispatch ? document.createElement("div") : undefined;
+        if (element) element.className = "dispatch-selected-pin";
+        const marker = new Marker({ element, color: tracking ? "#b52028" : "#141b2b", draggable: editable })
           .setLngLat([meeting.longitude, meeting.latitude])
           .setPopup(new Popup({ offset: 18 }).setText("Your location"))
           .addTo(instance);
@@ -155,7 +179,9 @@ export function LocationMap({
       for (const pin of nearbyLawyers ?? []) {
         const feeText = pin.amountMinor !== undefined ? ` · PKR ${Math.round(pin.amountMinor / 100).toLocaleString("en-PK")}` : "";
         const distText = typeof pin.distanceKm === "number" ? ` · ${pin.distanceKm.toFixed(1)} km` : "";
-        const marker = new Marker({ color: pin.responded ? "#d97706" : "#15803d" })
+        const element = dispatch ? document.createElement("div") : undefined;
+        if (element) element.className = "dispatch-advocate-pin";
+        const marker = new Marker({ element, color: pin.responded ? "#d97706" : "#15803d" })
           .setLngLat([pin.longitude, pin.latitude])
           .setPopup(new Popup({ offset: 18 }).setText(`${pin.name}${distText}${feeText}`))
           .addTo(instance);
@@ -177,13 +203,13 @@ export function LocationMap({
           id: "urgent-radius-fill",
           type: "fill",
           source: "urgent-radius",
-          paint: { "fill-color": "#225baa", "fill-opacity": 0.08 },
+          paint: { "fill-color": dispatch ? "#ffca16" : "#225baa", "fill-opacity": dispatch ? 0.2 : 0.08 },
         });
         instance.addLayer({
           id: "urgent-radius-line",
           type: "line",
           source: "urgent-radius",
-          paint: { "line-color": "#225baa", "line-width": 2, "line-dasharray": [3, 2] },
+          paint: { "line-color": dispatch ? "#b88700" : "#225baa", "line-width": 2, "line-dasharray": [3, 2] },
         });
       }
       if (meeting && radiusKm) {
@@ -220,21 +246,21 @@ export function LocationMap({
       }
     }).catch(() => { if (active) setFailed(true); });
     return () => { active = false; markers.forEach((marker) => marker.remove()); };
-  }, [ready, meeting, lawyer, nearbyLawyers, radiusKm, route, editable, tracking]);
+  }, [ready, meeting, lawyer, nearbyLawyers, radiusKm, route, editable, tracking, dispatch, mapLayout]);
 
   return (
-    <section aria-label="Emergency location map">
+    <section className={dispatch ? "dispatch-location-map" : undefined} aria-label="Emergency location map">
       <div ref={container} aria-label="Interactive map" style={{ height: "var(--urgent-map-height, 340px)", maxWidth: "100%" }} />
-      {!ready && !failed && <p role="status">Loading interactive map…</p>}
+      {!ready && !failed && <p className={dispatch ? "dispatch-map-status" : undefined} role="status">Loading interactive map…</p>}
       {failed && (
-        <p role="status">
-          Some map tiles could not load.{" "}
+        <p className={dispatch ? "dispatch-map-status" : undefined} role="status">
+          Map tiles unavailable. GPS and service-area search still work.{" "}
           <button type="button" data-no-loading onClick={() => { setReady(false); setFailed(false); retry((v) => v + 1); }}>
             Retry map
           </button>
         </p>
       )}
-      {editable && <p className="emergency-map-hint">Click anywhere on the map or drag your pin to set your exact location.</p>}
+      {editable && !dispatch && <p className="emergency-map-hint">Click anywhere on the map or drag your pin to set your exact location.</p>}
     </section>
   );
 }

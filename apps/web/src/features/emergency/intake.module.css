@@ -1,70 +1,158 @@
-.intake > form {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
-  gap: 16px 20px;
-  align-items: start;
+.intake {
+  position: relative;
+  min-height: calc(100svh - 58px);
+  isolation: isolate;
+  background: #e6e9e3;
+  --urgent-map-height: 100%;
 }
 
-.mapCard, .controlPanel {
-  min-width: 0;
-  border: 1px solid #e5e7eb;
-  border-radius: 16px;
-  background: white;
-  overflow: hidden;
-}
-
-.mapCard {
-  position: sticky;
-  top: 92px;
-  grid-row: span 2;
-  --urgent-map-height: clamp(390px, 64vh, 630px);
-}
-
-.mapHeader {
+.mapCard { position: absolute; inset: 0; }
+.mapCard :global(.dispatch-location-map) { height: 100%; }
+.mapCard :global(.maplibregl-ctrl-top-right) { top: 62px; right: 12px; }
+.mapCard :global(.maplibregl-ctrl-group) { border-radius: 8px; box-shadow: 0 3px 12px #17253720; }
+.mapCard :global(.maplibregl-ctrl-group button) { width: 33px; height: 33px; min-height: 0; }
+.mapHeader, .mapLegend {
+  position: absolute;
+  z-index: 2;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 14px 16px;
-  color: #536175;
+  max-width: min(280px, 40%);
+  padding: 10px 12px;
+  border: 1px solid #e1e6ed;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 4px 16px #17253712;
   font-size: 12px;
 }
+.mapHeader { top: 20px; left: min(410px, 52%); font-weight: 800; }
+.mapHeader svg { flex-shrink: 0; }
+.mapLegend { right: 16px; bottom: 28px; }
+.mapLegend span { width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #ffbf00; box-shadow: 0 0 0 4px #ffca1660; }
+.recenter {
+  position: absolute;
+  right: 22px;
+  top: 145px;
+  z-index: 2;
+  width: 33px;
+  height: 33px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid #e1e6ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #111827;
+  box-shadow: 0 4px 16px #17253718;
+}
 
-.mapHeader span:first-child { display: flex; align-items: center; gap: 8px; color: #111827; font-weight: 800; }
-.mapCard :global(.emergency-map-hint) { padding: 10px 16px; font-size: 12px; }
+.intake > form {
+  position: relative;
+  z-index: 3;
+  top: 20px;
+  left: 20px;
+  width: min(370px, calc(100% - 40px));
+  max-height: calc(100svh - 98px);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid #e3e7ed;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 14px 32px #17253719;
+}
+.controlPanel { min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
+.hero { padding: 21px 20px 17px; border-bottom: 1px solid #e9edf2; background: white; }
+.hero > span { display: flex; align-items: center; gap: 7px; color: #536177; font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.hero > span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #ffbf00; box-shadow: 0 0 0 4px #fff1ba; }
+.hero h1 { margin: 10px 0 5px; font-size: clamp(23px, 2.1vw, 30px); letter-spacing: -.045em; }
+.hero p { font-size: 13px; }
+.hero::after { content: ""; display: block; height: 2px; margin-top: 17px; background: linear-gradient(to right,#ffc400 32%,transparent 32% 34%,#e4e8ee 34% 66%,transparent 66% 68%,#e4e8ee 68%); }
 
-.hero { padding: 22px; background: #111827; color: #fff; }
-.hero > span { color: #f5c518; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-.hero h1 { margin: 10px 0 8px; }
-.hero.hero p { color: #c5cfde; }
-
-.step { padding: 18px 22px; }
-.step + .step { border-top: 1px solid #edf0f2; }
-.step h2 { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; }
-.step h2 > span { font-size: 11px; color: #604900; background: #fff3bf; padding: 5px 8px; border-radius: 6px; }
-.step p { font-size: 12px; margin-top: 8px; }
-.step details { margin: 12px 0; }
-.step .secondary { background: #f7f8fa; color: #111827; border: 1px solid #dce1e9; font-weight: 750; }
-.locationFields { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.step { padding: 14px 20px 6px; }
+.step h2 { margin: 0 0 8px; font-size: 13px; font-weight: 800; }
+.step p, .help p { font-size: 12px; margin-top: 7px; }
+.step details { margin-block: 8px; font-size: 12px; }
+.step summary { cursor: pointer; padding-block: 5px; font-weight: 750; color: #4a5669; }
+.step :global(.field) { max-width: none; }
+.addressSearch, .locationSummary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  border: 1px solid #dce2eb;
+  border-radius: 9px;
+  padding-inline: 10px;
+  background: #fbfcfd;
+}
+.addressSearch input { flex: 1; min-width: 0; padding: 9px 0; border: 0; background: transparent; color: #111827; }
+.addressSearch button, .step .gps {
+  background: transparent;
+  color: #111827;
+  border: 0;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 6px 0;
+}
+.addressSearch button:disabled::before { content: none; }
+.step .gps { margin-block: 4px; }
+.locationSummary { padding: 9px 11px; background: #f5f7fa; }
+.locationSummary span { min-width: 0; }
+.locationSummary strong, .locationSummary small { display: block; overflow-wrap: anywhere; }
+.locationSummary small { margin-top: 2px; color: #66758a; font-size: 11px; }
+.step .secondary { background: #f7f8fa; color: #111827; border: 1px solid #dce1e9; font-size: 12px; font-weight: 750; }
+.locationFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 8px; }
 .locationFields :is(fieldset, div) { margin: 0; }
-.consent { display: flex; gap: 8px; align-items: baseline; margin-block: 10px; }
-
-.intake > form > button[type="submit"] { grid-column: 2; margin: 0; background: #f5c518; color: #111827; border-color: #f5c518; }
-.intake > form > [role] { grid-column: 2; }
-
-@media (max-width: 1050px) {
-  .intake > form { grid-template-columns: minmax(0, 1fr); }
-  .mapCard { position: static; grid-row: auto; --urgent-map-height: 320px; }
-  .intake > form > :is(button[type="submit"], [role]) { grid-column: 1; }
+.consent { display: flex; gap: 8px; align-items: baseline; margin-block: 9px; }
+.categories, .extraCategories { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
+.categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.categories label { position: relative; cursor: pointer; }
+.categories input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.categories span {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  min-height: 65px;
+  height: 100%;
+  padding: 8px 9px;
+  border: 1px solid #dce2eb;
+  border-radius: 9px;
+  background: #fbfcfe;
+  font-size: 12px;
+  font-weight: 750;
 }
+.categories input:checked + span { border-color: #111827; background: #fff6d2; }
+.categories input:focus-visible + span { outline: 2px solid #a77c00; outline-offset: 2px; }
+.help { padding: 12px 20px; font-size: 12px; }
+.help a { font-weight: 800; text-decoration: underline; }
 
-@media (max-width: 430px) {
-  .mapCard { --urgent-map-height: 245px; }
-  .step, .hero { padding: 15px; }
-  .locationFields { grid-template-columns: minmax(0, 1fr); }
+.intake > form > button[type="submit"] {
+  width: auto;
+  margin: 10px 16px 14px;
+  min-height: 43px;
+  background: #ffc400;
+  color: #111827;
+  border-color: #ffc400;
+  border-radius: 8px;
 }
+.intake > form > [role] { margin: 0 16px 10px; }
 
+@media (max-width: 950px) {
+  .intake { min-height: calc(100svh - 50px); --urgent-map-height: clamp(230px, 39svh, 370px); background: white; }
+  .mapCard { position: relative; height: var(--urgent-map-height); }
+  .mapHeader { top: 12px; left: 12px; max-width: 72%; padding: 7px 9px; font-size: 11px; }
+  .mapLegend { display: none; }
+  .mapCard :global(.maplibregl-ctrl-top-right) { top: 8px; right: 5px; }
+  .recenter { top: 88px; right: 15px; }
+  .intake > form { top: auto; left: auto; width: 100%; max-height: none; overflow: visible; border: 0; border-radius: 17px 17px 0 0; margin-top: -8px; box-shadow: 0 -5px 18px #17253710; }
+  .controlPanel { overflow: visible; }
+  .hero { padding: 16px 14px 8px; border: 0; border-radius: 16px 16px 0 0; }
+  .hero > span::before, .hero::after { display: none; }
+  .hero h1 { font-size: 23px; }
+  .step, .help { padding-inline: 14px; }
+  .categories span { min-height: 56px; }
+  .intake > form > button[type="submit"] { position: sticky; bottom: 8px; margin-inline: 12px; box-shadow: 0 3px 15px #17253729; }
+}
 .lawyerLayout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 .lawyerFeed { display: grid; gap: 16px; min-width: 0; }
 .lawyerControls { min-width: 0; }
@@ -74,3 +162,28 @@
   .lawyerControls { grid-area: 1 / 2; }
   .lawyerFeed { grid-area: 1 / 1; }
 }
+
+.locationSummary .mobileLocation { display: none; }
+.step :global(.field) :is(input, select, textarea) { border-color: #dce2eb; border-radius: 8px; padding: 8px 10px; }
+.step :global(.field) :is(input, select, textarea):focus { border-color: #b88700; outline-color: #e4bc26; }
+
+@media (max-width: 760px) {
+  .locationStep > h2, .locationStep .gps, .locationSummary small { display: none; }
+  .locationStep { padding-top: 5px; }
+  .locationStep .addressSearch[data-expanded="false"] { display: none; }
+  .locationStep .addressSearch { margin-bottom: 7px; }
+  .locationSummary { padding-block: 3px; min-height: 43px; }
+  .locationSummary span { flex: 1; }
+  .locationSummary .mobileLocation {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    min-height: 35px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #111827;
+  }
+}
+
+.step :is(.categories, .extraCategories) { background: transparent; border: 0; padding: 0; }

@@ -1,12 +1,17 @@
-import { RoutePage } from "@/components/route-page";
-import { ErrorState } from "@/components/shell";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { uuid } from "@/lib/catalog/api";
 import { intakeLookup } from "@/features/emergency/api";
 import { UrgentWizard } from "@/features/emergency/wizard";
-export default async function Page({searchParams}:{searchParams:Promise<{id?:string}>}){
- const id=(await searchParams).id;
- const row=typeof id==="string"&&uuid.test(id)?await intakeLookup(id):null;
- return <RoutePage title="Urgent service area" description="Try another city or district. On-site meetings require permission to share an address.">
-   {row?.data?<UrgentWizard initial={row.data}/>:id?<ErrorState>This intake is unavailable.</ErrorState>:<UrgentWizard/>}
- </RoutePage>;
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  const { id } = await searchParams;
+  if (!id) redirect("/client/emergency/start");
+  const row = uuid.test(id) ? await intakeLookup(id) : null;
+  if (row?.data) return <UrgentWizard initial={row.data} />;
+
+  return <section className="emergency-card">
+    <h1>Intake unavailable</h1>
+    <Link href="/client/emergency/start">Start an urgent request</Link>
+  </section>;
 }

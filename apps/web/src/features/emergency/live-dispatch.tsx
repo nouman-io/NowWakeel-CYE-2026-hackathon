@@ -58,14 +58,16 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
   }, [view.activeRequestId, router]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
+    const refreshVisible = () => {
       if (document.visibilityState === "visible") void refreshDispatch();
-    }, 3000);
-    const onSignal = () => void refreshDispatch();
-    window.addEventListener(urgentRefreshEvent, onSignal);
+    };
+    const timer = window.setInterval(refreshVisible, 3000);
+    window.addEventListener(urgentRefreshEvent, refreshVisible);
+    document.addEventListener("visibilitychange", refreshVisible);
     return () => {
       window.clearInterval(timer);
-      window.removeEventListener(urgentRefreshEvent, onSignal);
+      window.removeEventListener(urgentRefreshEvent, refreshVisible);
+      document.removeEventListener("visibilitychange", refreshVisible);
     };
   }, [refreshDispatch]);
 
@@ -233,6 +235,7 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
                 <button
                   key={km}
                   type="button"
+                  data-no-loading
                   disabled={busy}
                   className={radiusKm === km ? "emergency-pill emergency-pill--active" : "emergency-pill"}
                   onClick={() => {
@@ -261,6 +264,7 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
               {isBroadcasting && (
                 <button
                   type="button"
+                  data-no-loading
                   className="emergency-pill"
                   disabled={busy}
                   onClick={() => {
@@ -278,6 +282,7 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
             <div className="emergency-actions">
               <button
                 type="button"
+                data-no-loading
                 className="emergency-action"
                 disabled={busy}
                 onClick={() => void startOrUpdateBroadcast()}
@@ -285,7 +290,7 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
                 {isBroadcasting ? "Update broadcast" : "Broadcast offer to nearby lawyers"}
               </button>
               {isBroadcasting && (
-                <button type="button" className="emergency-exit" disabled={busy} onClick={() => void cancelBroadcast()}>
+                <button type="button" data-no-loading className="emergency-exit" disabled={busy} onClick={() => void cancelBroadcast()}>
                   Cancel broadcast
                 </button>
               )}
@@ -337,6 +342,7 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
                   <div className="emergency-actions">
                     <button
                       type="button"
+                      data-no-loading
                       className="emergency-action"
                       disabled={choosingId !== null}
                       onClick={() => void chooseOffer(offer)}
@@ -358,6 +364,7 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
               {centerPoint && radiusKm === 5 && (
                 <button
                   type="button"
+                  data-no-loading
                   className="emergency-pill"
                   onClick={() => {
                     setRadiusKm(10);
@@ -402,7 +409,7 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
           <span>● Your pin ({intake.radiusKm} km radius)</span>
           <span>● Online lawyers ({nearbyPins.length})</span>
         </div>
-        <LocationMap
+        <LocationMap appearance="dispatch"
           meeting={centerPoint}
           radiusKm={centerPoint ? intake.radiusKm : null}
           nearbyLawyers={nearbyPins}

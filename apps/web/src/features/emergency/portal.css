@@ -127,3 +127,35 @@
 }
 .emergency-offer-badge--accept { background: #dcfce7; color: #166534; }
 .emergency-offer-badge--counter { background: #fff1bc; color: #141b2b; }
+
+.dispatch-location-map { position: relative; background: #e6e9e3; }
+.dispatch-location-map .maplibregl-map { border-radius: 0; background: #e6e9e3; }
+.dispatch-map-status {
+  position: absolute;
+  z-index: 1;
+  top: 55%;
+  left: 50%;
+  width: min(235px, 75%);
+  translate: -50% -50%;
+  border-radius: 10px;
+  background: #fffffff0;
+  padding: 10px;
+  text-align: center;
+  font-size: 12px;
+}
+.dispatch-selected-pin {
+  width: 20px;
+  height: 20px;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: #ffbf00;
+  box-shadow: 0 0 0 8px #ffc51566, 0 2px 5px #6c4b0044;
+}
+.dispatch-advocate-pin {
+  width: 29px;
+  height: 29px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #111827 url("/brand/wakeelnow-icon.png") center / cover;
+  box-shadow: 0 2px 7px #17253740;
+}

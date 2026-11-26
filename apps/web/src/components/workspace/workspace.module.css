@@ -713,7 +713,7 @@
 }
 
 .detail :global(.navigation) a[aria-current] { border-color: #111827; background: #111827; color: white; }
-.detail > :is(:global(.workflow), :global(.emergency-portal)) > :global(.navigation) {
+.detail :is(:global(.workflow) > :global(.navigation), :global(.emergency-workflow-nav)) {
   margin: 0 0 22px;
   padding: 0;
   border: 0;
@@ -795,3 +795,31 @@
 }
 
 .detail :global(.workspace-route-heading) + :is(:global(.navigation), :global(.table-scroll)) { margin-top: 18px; }
+
+.dashboard[data-emergency-entry] .content { max-width: none; padding: 0; }
+.dashboard[data-emergency-entry] .header { height: 58px; padding-inline: 20px; }
+.dashboard[data-emergency-entry] :global(.emergency-workflow-nav) { display: none; }
+.emergencyBack { display: none; }
+.choiceBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid #e2e6ed;
+  border-radius: 9px;
+  background: white;
+  color: #111827;
+  font-size: 12px;
+  font-weight: 800;
+}
+.choiceBadge svg { width: 15px; height: 15px; }
+
+@media (max-width: 760px) {
+  .dashboard[data-emergency-entry] .header { height: 50px; padding-inline: 13px; }
+  .dashboard[data-emergency-entry] .breadcrumb > :is(.muted, svg) { display: none; }
+  .dashboard[data-emergency-entry] .headerActions > a { display: none; }
+  .emergencyBack { display: grid; width: 32px; height: 32px; place-items: center; }
+  .emergencyBack svg { transform: rotate(180deg); }
+  .choiceBadge { border: 0; padding: 7px; }
+  .choiceBadge span { display: none; }
+}

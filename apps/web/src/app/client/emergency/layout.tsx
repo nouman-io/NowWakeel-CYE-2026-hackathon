@@ -5,7 +5,7 @@ import { EmergencyPortal } from "@/features/emergency/portal";
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <EmergencyPortal navigation={<Navigation label="Emergency navigation" links={urgentLinks} matchSection />}>
+    <EmergencyPortal navigation={<div className="emergency-workflow-nav"><Navigation label="Emergency navigation" links={urgentLinks} matchSection /></div>}>
       {children}
     </EmergencyPortal>
   );

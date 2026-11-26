@@ -48,35 +48,36 @@ export function WorkspaceShell({ role, children }: { role: WorkspaceRole; childr
   const pathname = usePathname();
   const current = workspaceDestination(role, pathname);
   const account = accounts[role];
+  const emergencyEntry = role === "client" && /^\/client\/emergency\/(start|details|location)$/.test(pathname);
   const sidebar = <WorkspaceSidebar role={role} activeHref={current?.href} pathname={pathname} />;
 
   return (
-    <div className={styles.dashboard} data-workspace-dashboard>
+    <div className={styles.dashboard} data-workspace-dashboard data-emergency-entry={emergencyEntry || undefined}>
       {sidebar}
       <div className={styles.workspaceMain}>
         <header className={styles.header}>
           <div className={styles.breadcrumb}>
-            <MobileMenu>{sidebar}</MobileMenu>
+            {emergencyEntry ? <Link href="/client/dashboard" className={styles.emergencyBack} aria-label="Back to client dashboard"><WorkspaceIcon name="arrow" /></Link> : <MobileMenu>{sidebar}</MobileMenu>}
             <Link href={`/${role}/dashboard`} className={styles.muted}>Workspace</Link>
             <WorkspaceIcon name="chevron" />
-            <strong>{current?.label ?? account.title}</strong>
+            <strong>{emergencyEntry ? "Emergency assistance" : current?.label ?? account.title}</strong>
           </div>
           <div className={styles.headerActions}>
-            <QuickJump />
+            {emergencyEntry ? <span className={styles.choiceBadge}><WorkspaceIcon name="shield" /><span>Client choice first</span></span> : <QuickJump />}
             {role !== "admin" && (
               <Link className={styles.iconButton} href={`/${role}/notifications`} aria-label="Notifications"><WorkspaceIcon name="bell" /></Link>
             )}
-            <Link className={styles.avatar} href={account.href} aria-label={account.label}>{role === "admin" ? <WorkspaceIcon name="user" /> : <AccountPicture size={34} />}</Link>
+            {!emergencyEntry && <Link className={styles.avatar} href={account.href} aria-label={account.label}>{role === "admin" ? <WorkspaceIcon name="user" /> : <AccountPicture size={34} />}</Link>}
           </div>
         </header>
         <div className={styles.content}>
-          {pathname === `/${role}/dashboard` ? children : (
+          {emergencyEntry || pathname === `/${role}/dashboard` ? children : (
             <div className={styles.detail}>
               {pathname !== account.href && <div className="workspace-eyebrow">{current?.label ?? account.title + " workspace"}</div>}
               {children}
             </div>
           )}
-          <footer className={styles.foot}><span>WakeelNow · Legal access, reimagined.</span></footer>
+          {!emergencyEntry && <footer className={styles.foot}><span>WakeelNow · Legal access, reimagined.</span></footer>}
         </div>
       </div>
     </div>
