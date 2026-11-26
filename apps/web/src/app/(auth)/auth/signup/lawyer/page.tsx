@@ -1,5 +1,6 @@
 ﻿import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
+import { GoogleSignIn } from "@/components/google-sign-in";
 import { InputField } from "@/components/form-fields";
 import { signUpLawyer } from "@/lib/auth/actions";
 import "../../../../lawyer/onboarding/dossier.css";
@@ -21,6 +22,7 @@ export default function Page() {
         <p className="dossier-caption">Advocate registration</p>
         <h1>Create your professional account</h1>
         <p>Use an email address you can access to confirm registration and receive account notices.</p>
+        <GoogleSignIn next="/lawyer/onboarding" professional />
         <AuthForm action={signUpLawyer} label="Create professional account" next="/lawyer/onboarding">
           <InputField label="Professional email address" name="email" type="email" autoComplete="email" required maxLength={254} />
           <InputField label="Password" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={72} />

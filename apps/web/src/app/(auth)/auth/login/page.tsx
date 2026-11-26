@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
+import { GoogleSignIn } from "@/components/google-sign-in";
 import { Credentials } from "@/components/account-fields";
 import { RoutePage } from "@/components/route-page";
 import { signIn } from "@/lib/auth/actions";
@@ -12,6 +13,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
   return (
     <RoutePage title="Sign in" description="Sign in with your verified email address.">
       {params.reset === "1" && <p role="status">Password updated. Sign in with your new password.</p>}
+      <GoogleSignIn next={next} />
       <AuthForm action={signIn} label="Sign in" next={next}><Credentials /></AuthForm>
       <p><Link href={`/auth/signup${query}`}>Create an account</Link></p>
       <p><Link href={`/auth/verify${query}`}>Resend verification email</Link></p>

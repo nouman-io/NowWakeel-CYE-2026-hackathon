@@ -1,0 +1,36 @@
+.form {
+  display: grid;
+  gap: .75rem;
+  margin-block: 1rem;
+}
+
+.form .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: .625rem 1rem;
+  border: 1px solid #aeb4bf;
+  border-radius: 8px;
+  background: #fff;
+  color: #172033;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form .button:hover:not(:disabled) {
+  background: #f5f7fb;
+  border-color: #68758a;
+}
+
+.form .button:focus-visible {
+  outline: 2px solid #315ab3;
+  outline-offset: 3px;
+}
+
+.form .button:disabled {
+  cursor: wait;
+  opacity: .75;
+}

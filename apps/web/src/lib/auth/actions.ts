@@ -63,6 +63,17 @@ export async function signUpLawyer(previous: AuthState, data: FormData): Promise
   return signUp(previous, data);
 }
 
+export async function signInWithGoogle(_previous: AuthState, data: FormData): Promise<AuthState> {
+  const auth = await authClient(true);
+  if (!auth) return { error: "Authentication is unavailable." };
+  const { data: oauth, error } = await auth.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: callbackUrl(returnPath(data.get("next"))), skipBrowserRedirect: true },
+  });
+  if (error || !oauth.url) return { error: "Google sign-in could not be started. Please try again." };
+  redirect(oauth.url);
+}
+
 export async function signIn(_previous: AuthState, data: FormData): Promise<AuthState> {
   const email = emailField(data);
   const password = field(data, "password");
