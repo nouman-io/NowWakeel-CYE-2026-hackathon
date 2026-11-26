@@ -1,5 +1,6 @@
 ﻿import Link from "next/link";
 import { Navigation } from "./navigation";
+import { CommandPaletteTrigger } from "./unicorn-experience";
 
 export function Header() {
   return <header className="site-header">
@@ -8,7 +9,11 @@ export function Header() {
       { href: "/", label: "Home" }, { href: "/how-it-works", label: "How it works" },
       { href: "/fees", label: "Legal services" }, { href: "/lawyers", label: "Find a lawyer" },
     ]} />
-    <div className="site-account"><Link href="/auth/login">Sign in</Link><Link href="/auth/signup">Get started</Link></div>
+    <div className="site-account">
+      <CommandPaletteTrigger />
+      <Link href="/auth/login">Sign in</Link>
+      <Link href="/auth/signup">Get started</Link>
+    </div>
   </header>;
 }
 

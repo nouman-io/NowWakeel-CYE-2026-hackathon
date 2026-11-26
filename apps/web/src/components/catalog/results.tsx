@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PakistanLocationFields } from "../pakistan-location-fields";
+import { InteractiveLawyerList } from "./interactive-directory";
 import { fee, modes, type Area, type Lawyer, type Offering } from "@/lib/catalog/api";
 
 export function SearchFilters({ areas, query, action, intake }: {
@@ -33,19 +34,7 @@ export function ServiceSummary({ service }: { service: Offering }) {
 }
 
 export function LawyerResults({ lawyers, planned }: { lawyers: Lawyer[]; planned?: string }) {
-  if (!lawyers.length) return <p>No eligible published lawyers match these filters.</p>;
-  return <ul>{lawyers.map((lawyer) => {
-    const profile = planned
-      ? `/client/non-emergency/lawyers/${lawyer.id}?intakeId=${planned}`
-      : `/lawyers/${lawyer.id}`;
-    return <li key={lawyer.id}>
-      <Link href={profile}>{lawyer.displayName}</Link>
-      <p>{lawyer.city} ? {lawyer.jurisdiction} ? {lawyer.experienceYears} years of experience</p>
-      {lawyer.reviewCount ? <p>{lawyer.averageRating} / 5 from {lawyer.reviewCount} completed-engagement reviews</p> : <p>No reviews yet.</p>}
-      <ul>{lawyer.services.map((service) => <li key={service.id}><ServiceSummary service={service} /></li>)}</ul>
-      {!planned && <Link className="directory-profile-link" href={profile}>View profile and services ?</Link>}
-    </li>;
-  })}</ul>;
+  return <InteractiveLawyerList lawyers={lawyers} planned={planned} />;
 }
 
 export function Pagination({ action, query, nextOffset }: {

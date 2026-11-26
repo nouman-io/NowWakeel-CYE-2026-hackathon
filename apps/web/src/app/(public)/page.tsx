@@ -1,20 +1,26 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ApiConnection } from "@/components/api-connection";
+import {
+  HeroQuickSearch,
+  InteractiveWorkflowStepper,
+  LawyerComparisonWidget,
+  UrgentDispatchSimulator,
+} from "@/components/home-interactive";
 import styles from "./home.module.css";
 
 const art = "/figma/p01";
 const areas = [
-  { name: "Family Law", query: "Family Law", description: "Family matters and related legal questions." },
-  { name: "Property and Real Estate", query: "Property", description: "Property, tenancy and real estate matters." },
-  { name: "Corporate Law", query: "Corporate Law", description: "Legal assistance for business matters." },
-  { name: "Civil Litigation", query: "Civil Litigation", description: "Legal guidance for civil disputes." },
+  { name: "Family Law", query: "Family Law", tag: "Custody · Nikah · Maintenance", description: "Family matters and related legal questions." },
+  { name: "Property and Real Estate", query: "Property", tag: "Title · Tenancy · Transfer", description: "Property, tenancy and real estate matters." },
+  { name: "Corporate Law", query: "Corporate Law", tag: "Contracts · Compliance · Filings", description: "Legal assistance for business matters." },
+  { name: "Civil Litigation", query: "Civil Litigation", tag: "Suits · Injunctions · Recovery", description: "Legal guidance for civil disputes." },
 ];
 
 export default function HomePage() {
   return (
     <div className={styles.home} data-editorial-home>
-      <section className={styles.section} aria-labelledby="hero-title">
+      <section className={`${styles.section} ${styles.heroSection}`} aria-labelledby="hero-title">
         <div className={styles.split}>
           <div className={styles.copy}>
             <p className={styles.eyebrow}>Legal representation, reimagined</p>
@@ -25,15 +31,20 @@ export default function HomePage() {
               <Link className={styles.secondary} href="/urgent-help">Urgent legal help</Link>
             </div>
             <div className={styles.heroLinks}><Link href="/verification">Professional verification</Link><Link href="/how-it-works">How it works</Link></div>
+            <HeroQuickSearch />
           </div>
-          <div className={`${styles.artwork} ${styles.heroArt}`}>
+          <div className={`${styles.artwork} ${styles.heroArt}`} data-spotlight>
             <Image src={`${art}/7ed0d.png`} alt="Lady Justice sculpture in a stone arch" fill sizes="(max-width: 760px) 92vw, 46vw" preload />
-            <div className={styles.artCaption}><strong>Find legal expertise</strong><span>Browse by practice area and district</span></div>
+            <div className={styles.artCaption}>
+              <span className={styles.artLiveBadge}><span className={styles.liveDot} aria-hidden="true" /> Live Advocate Registry</span>
+              <strong>Find legal expertise</strong>
+              <span>Browse by practice area and district</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className={`${styles.section} ${styles.dark}`} aria-labelledby="urgent-title">
+      <section className={`${styles.section} ${styles.dark}`} aria-labelledby="urgent-title" data-reveal>
         <div className={styles.split}>
           <div className={styles.copy}>
             <p className={styles.eyebrow}>Urgent legal assistance</p>
@@ -42,25 +53,17 @@ export default function HomePage() {
             <div className={styles.actions}>
               <Link className={styles.primary} href="/urgent-help">Get urgent help <Image src={`${art}/bda12.svg`} alt="" width={15} height={15} /></Link>
             </div>
+            <UrgentDispatchSimulator />
           </div>
-          <div className={`${styles.artwork} ${styles.urgentArt}`}>
+          <div className={`${styles.artwork} ${styles.urgentArt}`} data-spotlight>
             <Image src={`${art}/2a2b8.png`} alt="" fill sizes="(max-width: 760px) 92vw, 46vw" />
           </div>
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="choice-title">
+      <section className={styles.section} aria-labelledby="choice-title" data-reveal>
         <div className={styles.split}>
-          <article className={styles.summary}>
-            <p className={styles.eyebrow}>Choosing a lawyer</p>
-            <h3>Compare what matters to your case</h3>
-            <ul>
-              <li>Practice area and service coverage</li>
-              <li>Consultation mode and availability</li>
-              <li>Published fees and service scope</li>
-            </ul>
-            <Link className={styles.quiet} href="/lawyers">Browse lawyers</Link>
-          </article>
+          <LawyerComparisonWidget />
           <div className={styles.copy}>
             <p className={styles.eyebrow}>Planned legal assistance</p>
             <h2 id="choice-title">Your Legal Matter Deserves More Than a Random Referral.</h2>
@@ -70,16 +73,19 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className={`${styles.section} ${styles.tint}`} aria-labelledby="areas-title">
+      <section className={`${styles.section} ${styles.tint}`} aria-labelledby="areas-title" data-reveal>
         <div className={styles.container}>
           <div className={styles.sectionHeader}>
             <div><p className={styles.eyebrow}>Practice areas</p><h2 id="areas-title">Whatever the Legal Matter, Start in the Right Place.</h2></div>
             <Link className={styles.quiet} href="/practice-areas">All practice areas</Link>
           </div>
           <div className={styles.areas}>
-            {areas.map(({ name, query, description }) => (
-              <Link className={styles.area} key={name} href={`/practice-areas?q=${encodeURIComponent(query)}`}>
-                <div className={styles.areaTop} aria-hidden="true"><Image src={`${art}/09d88.svg`} alt="" width={12} height={12} /></div>
+            {areas.map(({ name, query, tag, description }) => (
+              <Link className={styles.area} key={name} href={`/practice-areas?q=${encodeURIComponent(query)}`} data-spotlight>
+                <div className={styles.areaTop} aria-hidden="true">
+                  <span className={styles.areaTag}>{tag}</span>
+                  <Image src={`${art}/09d88.svg`} alt="" width={12} height={12} />
+                </div>
                 <div className={styles.areaBody}><h3>{name}</h3><p>{description}</p>
                   <span>Explore area <Image src={`${art}/09d88.svg`} alt="" width={12} height={12} /></span>
                 </div>
@@ -89,18 +95,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="next-title">
+      <section className={styles.section} aria-labelledby="next-title" data-reveal>
         <div className={styles.container}>
           <div className={styles.center}><p className={styles.eyebrow}>How WakeelNow works</p><h2 id="next-title">From Uncertainty to a Clear Next Step.</h2></div>
-          <div className={styles.steps}>
-            <article><h3>Describe your situation</h3><p>Confirm a brief for planned legal assistance.</p></article>
-            <article><h3>Explore relevant services</h3><p>Review eligible lawyers, fees and appointments.</p></article>
-            <article><h3>Make your choice</h3><p>Select the lawyer you want to contact.</p></article>
-          </div>
+          <InteractiveWorkflowStepper />
         </div>
       </section>
 
-      <section className={`${styles.section} ${styles.dark} ${styles.center}`} aria-labelledby="start-title">
+      <section className={`${styles.section} ${styles.dark} ${styles.center} ${styles.ctaGrid}`} aria-labelledby="start-title" data-reveal>
+        <p className={styles.eyebrow}>Get started today</p>
         <h2 id="start-title">The Lawyer You Choose Matters.</h2>
         <div className={styles.actions}>
           <Link className={styles.primary} href="/auth/signup">Create an account</Link>

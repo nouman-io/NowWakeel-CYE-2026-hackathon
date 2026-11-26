@@ -23,12 +23,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
     {!result.data ? <ErrorState>The catalog is unavailable. Reload to retry.</ErrorState>
       : !result.data.items.length ? <p>No practice areas match this search.</p>
       : <ul>{result.data.items.map((area) => <li key={area.id} lang="en">
-        <strong>{area.name}</strong><Link href={`/lawyers?area=${area.slug}`} aria-label={`Find lawyers for ${area.name}`}>Find lawyers ?</Link>
+        <strong>{area.name}</strong><Link href={`/lawyers?area=${area.slug}`} aria-label={`Find lawyers for ${area.name}`}>Find lawyers →</Link>
       </li>)}</ul>}
     </div>
     <div className={styles.directoryCallout}>
       <div><h2>Start with what happened</h2><p>Use the guided intake if you are unsure which practice area applies.</p></div>
-      <Link href="/client/non-emergency/start">Describe my situation ?</Link>
+      <Link href="/client/non-emergency/start">Describe my situation →</Link>
     </div>
   </section>;
 }

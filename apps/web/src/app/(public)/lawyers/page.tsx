@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ErrorState } from "@/components/shell";
+import { ActiveFilterChips } from "@/components/catalog/interactive-directory";
 import { LawyerResults, Pagination, SearchFilters } from "@/components/catalog/results";
 import { getCatalog, type Area, type Lawyer, type Page as Results } from "@/lib/catalog/api";
 import { queryFilters, type Filters } from "@/lib/catalog/filters";
@@ -22,7 +23,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Fil
       <SearchFilters action="/lawyers" areas={areas.data?.items ?? []} query={query} />
     </aside>
     <div className={styles.results}>
-    <h2>{lawyers.data ? `${lawyers.data.items.length} lawyers on this page` : "Lawyers"}</h2>
+    <div className={styles.resultsTop}>
+      <h2>{lawyers.data ? `${lawyers.data.items.length} lawyers on this page` : "Lawyers"}</h2>
+      <ActiveFilterChips action="/lawyers" queryString={query.toString()} />
+    </div>
     {!lawyers.data ? <ErrorState>The lawyer directory is unavailable. Reload to retry.</ErrorState> : <>
       <LawyerResults lawyers={lawyers.data.items} />
       <Pagination action="/lawyers" query={query} nextOffset={lawyers.data.nextOffset} />
@@ -31,7 +35,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Fil
     </div>
     <div className={styles.directoryCallout}>
       <div><h2>Unsure which practice area you need?</h2><p>Describe your situation to start a planned legal request.</p></div>
-      <Link href="/client/non-emergency/start">Describe my situation ?</Link>
+      <Link href="/client/non-emergency/start">Describe my situation →</Link>
     </div>
   </section>;
 }
