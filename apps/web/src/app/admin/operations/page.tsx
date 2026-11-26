@@ -33,7 +33,7 @@ export default async function Page() {
   const result = token ? await identityRequest<Operations>("/admin/operations", token) : null;
   const data = result?.data;
   return <div className="route-page">
-    <h1>Booking operations</h1>
+    <header className="workspace-route-heading"><h1>Booking operations</h1></header>
     <Navigation label="Operations navigation" links={[
       { href: "#planned", label: "Planned bookings" },
       { href: "#urgent", label: "Emergency monitoring" },

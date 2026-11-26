@@ -5,8 +5,8 @@ const destinations = [
   /^\/client\/emergency\/(?:start|details|location|available-lawyers|requests)$/,
   /^\/admin\/client-verifications(?:\/[0-9a-f-]{36})?$/i,
   /^(?:\/client\/(?:cases|payments|support|non-emergency\/(?:lawyers|requests)|emergency\/(?:lawyers|requests))|\/lawyer\/(?:cases|requests|urgent)|\/admin\/(?:verifications|users))\/[0-9a-f-]{36}(?:\/(?:messages|documents|feedback|tracking))?$/i,
-  /^\/lawyer\/(?:onboarding|verification|dashboard|services|requests|urgent|calendar|cases|earnings|settings|notifications)$/,
-  /^\/admin\/(?:dashboard|verifications|users|catalog|operations|disputes|payments|audit|settings|metrics|support|content)$/,
+  /^\/lawyer\/(?:onboarding|verification|dashboard|profile|services|requests|urgent|calendar|cases|earnings|settings|notifications)$/,
+  /^\/admin\/(?:dashboard|profile|verifications|users|catalog|operations|disputes|payments|audit|settings|metrics|support|content)$/,
 ];
 
 export function returnPath(value: unknown): string | null {

@@ -25,6 +25,7 @@ const clientNav: NavGroup[] = [
 const lawyerNav: NavGroup[] = [
   { label: "Workspace", links: [
     { href: "/lawyer/dashboard", label: "Overview", icon: "dashboard" },
+    { href: "/lawyer/profile", label: "Profile", icon: "user" },
     { href: "/lawyer/onboarding", label: "Onboarding", icon: "user" },
     { href: "/lawyer/verification", label: "Verification", icon: "shield" },
   ] },
@@ -47,6 +48,7 @@ export type WorkspaceRole = "client" | "lawyer" | "admin";
 const adminNav: NavGroup[] = [
   { label: "Workspace", links: [
     { href: "/admin/dashboard", label: "Overview", icon: "dashboard" },
+    { href: "/admin/profile", label: "Profile", icon: "user" },
     { href: "/admin/verifications", label: "Lawyer verification", icon: "shield" },
     { href: "/admin/client-verifications", label: "Client verification", icon: "shield" },
     { href: "/admin/users", label: "Users and lawyers", icon: "user" },

@@ -119,6 +119,7 @@ export function GlobalLoadingIndicator() {
       const form = event.target;
       if (!(form instanceof HTMLFormElement)) return;
       const submitter = event.submitter instanceof HTMLElement ? event.submitter : null;
+      if (submitter?.hasAttribute("data-no-loading")) return;
       startLoading("Working…", submitter, SUBMIT_TIMEOUT_MS);
     }
 

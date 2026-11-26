@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { AccountPicture } from "@/components/profile/picture";
 import { BrandLogo } from "@/components/brand-logo";
 import { signOut } from "@/lib/auth/actions";
 import { MobileMenu, QuickJump } from "./dashboard-controls";
@@ -12,8 +13,8 @@ import styles from "./workspace.module.css";
 
 const accounts = {
   client: { title: "Client", description: "Personal account", href: "/client/profile", label: "Profile" },
-  lawyer: { title: "Lawyer", description: "Professional account", href: "/lawyer/settings", label: "Settings" },
-  admin: { title: "Admin", description: "Platform administration", href: "/admin/settings", label: "Settings" },
+  lawyer: { title: "Lawyer", description: "Professional account", href: "/lawyer/profile", label: "Profile" },
+  admin: { title: "Admin", description: "Platform administration", href: "/admin/profile", label: "Profile" },
 };
 
 function WorkspaceSidebar({ role, activeHref, pathname }: { role: WorkspaceRole; activeHref?: string; pathname: string }) {
@@ -65,11 +66,16 @@ export function WorkspaceShell({ role, children }: { role: WorkspaceRole; childr
             {role !== "admin" && (
               <Link className={styles.iconButton} href={`/${role}/notifications`} aria-label="Notifications"><WorkspaceIcon name="bell" /></Link>
             )}
-            <Link className={styles.avatar} href={account.href} aria-label={account.label}><WorkspaceIcon name="user" /></Link>
+            <Link className={styles.avatar} href={account.href} aria-label={account.label}>{role === "admin" ? <WorkspaceIcon name="user" /> : <AccountPicture size={34} />}</Link>
           </div>
         </header>
         <div className={styles.content}>
-          <div className={pathname === `/${role}/dashboard` ? undefined : styles.detail}>{children}</div>
+          {pathname === `/${role}/dashboard` ? children : (
+            <div className={styles.detail}>
+              {pathname !== account.href && <div className="workspace-eyebrow">{current?.label ?? account.title + " workspace"}</div>}
+              {children}
+            </div>
+          )}
           <footer className={styles.foot}><span>WakeelNow · Legal access, reimagined.</span></footer>
         </div>
       </div>

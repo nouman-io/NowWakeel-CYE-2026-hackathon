@@ -11,10 +11,11 @@ export function RoutePage({ title, description, links, columns, children }: {
 }) {
   return (
     <section className="route-page">
-      <h1>{title}</h1>
-      {columns
-        ? <EmptyTable columns={columns} caption={title} message={description} />
-        : <p className="description">{description}</p>}
+      <header className="workspace-route-heading">
+        <h1>{title}</h1>
+        {!columns && <p className="description">{description}</p>}
+      </header>
+      {columns && <EmptyTable columns={columns} caption={title} message={description} />}
       {children && <Card>{children}</Card>}
       {links && <Navigation label="Related pages" links={links} />}
     </section>

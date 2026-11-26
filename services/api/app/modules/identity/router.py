@@ -1,11 +1,13 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.auth import Principal, require_principal
 from app.core.database import get_session
+from app.modules.identity.pictures import normalize_picture, read_picture
 from app.modules.identity.schemas import Consent, ConsentInput, Dashboard, Me, Permissions, ProfileInput
 from app.modules.identity.service import bootstrap_profile, read_identity, save_consent, update_profile
 
@@ -76,6 +78,50 @@ def consents(data: ConsentInput, user: CurrentUser, db: Db) -> Consent:
     result = save_consent(db, user.id, data)
     db.commit()
     return result
+
+
+def require_picture_owner(user: CurrentUser) -> Me:
+    if not {"client", "lawyer"}.intersection(user.permissions.roles):
+        raise HTTPException(403, "PICTURE_ACCESS_REQUIRED")
+    return user
+
+
+PictureOwner = Annotated[Me, Depends(require_picture_owner)]
+PICTURE_HEADERS = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
+
+
+@router.get("/me/profile-picture")
+def get_picture(user: PictureOwner, db: Db) -> Response:
+    image = db.scalar(text("SELECT image FROM wakeelnow.profile_pictures WHERE user_id=:owner"), {"owner": user.id})
+    if image is None:
+        return Response(status_code=204, headers=PICTURE_HEADERS)
+    return Response(bytes(image), media_type="image/jpeg", headers=PICTURE_HEADERS)
+
+
+def save_picture(db: Session, user: Me, image: bytes) -> None:
+    lock_identity_for_update(db, user)
+    db.execute(text("""
+        INSERT INTO wakeelnow.profile_pictures (user_id, image) VALUES (:owner, :image)
+        ON CONFLICT (user_id) DO UPDATE SET image=EXCLUDED.image
+    """), {"owner": user.id, "image": image})
+    db.commit()
+
+
+@router.put("/me/profile-picture", status_code=204)
+async def upload_picture(request: Request, user: PictureOwner, db: Db) -> Response:
+    body = await read_picture(request)
+    mime = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    image = await run_in_threadpool(normalize_picture, body, mime)
+    await run_in_threadpool(save_picture, db, user, image)
+    return Response(status_code=204, headers=PICTURE_HEADERS)
+
+
+@router.delete("/me/profile-picture", status_code=204)
+def delete_picture(user: PictureOwner, db: Db) -> Response:
+    lock_identity_for_update(db, user)
+    db.execute(text("DELETE FROM wakeelnow.profile_pictures WHERE user_id=:owner"), {"owner": user.id})
+    db.commit()
+    return Response(status_code=204, headers=PICTURE_HEADERS)
 
 
 @router.get("/client/dashboard")

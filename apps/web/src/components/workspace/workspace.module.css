@@ -735,21 +735,6 @@
 .detail details[open] summary { margin-bottom: 14px; }
 .detail :global(.route-page) > :global(.navigation):last-child { margin-top: 18px; }
 
-.detail :global(.workspace-profile-fields) {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-  gap: 14px 20px;
-}
-
-.detail :global(.workspace-profile-fields) :global(.field) {
-  max-width: none;
-  margin-bottom: 0;
-}
-
-.detail :global(.workspace-profile-fields) :global(.location-choice) { margin: 0; }
-.detail :global(.workspace-profile-fields) :global(.client-details) { grid-column: 1 / -1; margin: 0; }
-.detail :global(.workspace-profile-fields) :global(.client-details) :global(.field) + :global(.field) { margin-top: 12px; }
-
 .detail :global(.workspace-records) { list-style: none; margin: 0; padding: 0; }
 .detail :global(.workspace-records) li + li { border-top: 1px solid #edf0f2; }
 .detail :global(.workspace-records) a {
@@ -772,3 +757,41 @@
 .detail [data-case-view] > :global(.navigation) { margin-bottom: 16px; }
 .detail [data-case-view] form label { display: grid; gap: 6px; margin-bottom: 8px; font-weight: 750; }
 .detail [data-case-view] form textarea { min-height: 96px; max-width: 100%; border: 1px solid #cfd5de; border-radius: 8px; padding: 10px; font: inherit; }
+
+.detail :global(.workspace-eyebrow) {
+  color: #596171;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.detail :global(.route-page) > :global(.panel),
+.detail :global(.settings-group) {
+  border-color: #e5e7eb;
+  border-radius: 14px;
+}
+
+.detail :global(.route-page) > :global(.panel) > :is(section, fieldset) + :is(section, fieldset) {
+  margin-top: 18px;
+}
+
+.detail :is(:global(.workspace-route-heading), :global(.portal-settings-heading)) {
+  padding: clamp(17px, 2.3vw, 25px) clamp(18px, 2.7vw, 28px);
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 105% -20%, #2b3649, transparent 42%), #111827;
+  color: #fff;
+}
+
+.detail :is(:global(.workspace-route-heading), :global(.portal-settings-heading)) h1 {
+  font-size: clamp(25px, 3vw, 32px);
+  margin: 0;
+}
+
+.detail :is(:global(.workspace-route-heading), :global(.portal-settings-heading)) p {
+  color: #bac3d1;
+  margin: 7px 0 0;
+}
+
+.detail :global(.workspace-route-heading) + :is(:global(.navigation), :global(.table-scroll)) { margin-top: 18px; }

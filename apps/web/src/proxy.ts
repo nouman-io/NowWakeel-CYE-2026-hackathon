@@ -65,7 +65,7 @@ export async function proxy(request: NextRequest) {
     return move("/lawyer/verification");
   }
   if (path.startsWith("/admin/") && !roles.includes("admin")) {
-    const reviewerPage = path === "/admin/dashboard" || /^\/admin\/verifications(?:\/|$)/.test(path);
+    const reviewerPage = path === "/admin/dashboard" || path === "/admin/profile" || /^\/admin\/verifications(?:\/|$)/.test(path);
     if (!roles.includes("reviewer") || !reviewerPage) return move("/auth/verify", { error: "role" });
   }
   response.headers.set("Cache-Control", "private, no-store");

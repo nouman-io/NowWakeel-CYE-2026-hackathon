@@ -1,0 +1,92 @@
+.profile {
+  --profile-line: #e5e7eb;
+  --profile-muted: #596171;
+}
+
+.heading { margin-bottom: 24px; }
+.profile .heading h1 { margin: 5px 0 6px; font-size: clamp(28px, 4vw, 34px); }
+
+.banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 25px 28px;
+  margin-bottom: 24px;
+  border-radius: 16px;
+  background: #111827;
+  color: #fff;
+}
+
+.banner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -115px;
+  right: -45px;
+  width: 280px;
+  height: 280px;
+  border: 1px solid #384151;
+  border-radius: 50%;
+  box-shadow: 0 0 0 30px #ffffff06, 0 0 0 60px #ffffff04;
+}
+
+.profile .banner h2 { margin: 0 0 4px; font-size: 21px; }
+.profile .banner p { color: #bac3d1; }
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #f5c518;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 270px); align-items: start; gap: 22px; }
+.formCard, .sideCard { min-width: 0; border: 1px solid var(--profile-line); border-radius: 14px; background: #fff; }
+.formSection { padding: 24px 26px; border-bottom: 1px solid #e9ebef; }
+.formSection:last-child { border-bottom: 0; }
+.sectionTitle { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 20px; }
+.profile .sectionTitle h2, .profile .sideCard h2 { font-size: 15px; margin: 0 0 4px; }
+.sectionTitle p, .sideCard p { font-size: 12px; }
+.icon { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border: 1px solid #e9ebef; border-radius: 10px; background: #f4f5f7; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.fields :global(.field) { margin: 0; max-width: none; }
+.fields :global(.location-choice) { margin: 0; }
+.fields input[readonly] { background: #f7f8fa; color: var(--profile-muted); }
+.fields dl { margin: 0; }
+.fields dt { font-weight: 750; }
+.fields dd { margin: 3px 0 0; color: var(--profile-muted); }
+.side { min-width: 0; display: grid; gap: 16px; }
+.sideCard { padding: 20px; }
+.sideCard .icon { margin-bottom: 14px; }
+.sideCard a { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-weight: 750; font-size: 12px; }
+.profile .editFields { padding: 0; margin: 0; border: 0; }
+.editFields .formSection:last-child { border-bottom: 1px solid var(--profile-line); }
+
+.formActions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 17px 26px; font-size: 12px; }
+.formActions > div, .pictureActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.formActions button, .pictureActions button { background: #fff; color: #111827; border: 1px solid #dce0e6; font-weight: 750; }
+.profile .formActions .save, .profile .formActions .save:hover:not(:disabled) { background: #f5c518; border-color: #f5c518; color: #111827; }
+.profile :is(.pictureActions, .formActions) button:disabled { cursor: default; opacity: .6; }
+
+.avatar { position: relative; display: grid; place-items: center; width: 66px; height: 66px; overflow: hidden; border-radius: 17px; background: #f5c518; color: #111827; }
+.bannerIdentity { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.avatar { flex: none; }
+.avatar img { position: absolute; inset: 0; object-fit: cover; visibility: hidden; }
+.avatar img.loaded { visibility: visible; }
+.pictureControls { display: grid; gap: 12px; }
+.pictureForm { display: grid; gap: 8px; font-size: 12px; }
+.pictureForm label { font-weight: 800; }
+.pictureForm input { width: 100%; min-width: 0; font: inherit; }
+.pictureForm input::file-selector-button { border: 1px solid #dce0e6; border-radius: 7px; padding: 8px; background: #f7f8fa; color: #111827; cursor: pointer; }
+
+@media (max-width: 1050px) { .grid { grid-template-columns: 1fr; } .side { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); } }
+@media (max-width: 580px) { .fields { grid-template-columns: 1fr; } .formSection, .formActions, .banner { padding: 18px; } }
