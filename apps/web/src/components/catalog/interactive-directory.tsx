@@ -99,6 +99,7 @@ export function InteractiveLawyerList({ lawyers, planned }: { lawyers: Lawyer[];
         <div className={styles.viewToggle} role="group" aria-label="Layout view">
           <button
             type="button"
+            data-no-loading
             className={view === "list" ? styles.viewBtnActive : styles.viewBtn}
             onClick={() => setView("list")}
             aria-pressed={view === "list"}
@@ -107,6 +108,7 @@ export function InteractiveLawyerList({ lawyers, planned }: { lawyers: Lawyer[];
           </button>
           <button
             type="button"
+            data-no-loading
             className={view === "grid" ? styles.viewBtnActive : styles.viewBtn}
             onClick={() => setView("grid")}
             aria-pressed={view === "grid"}
@@ -172,6 +174,7 @@ export function InteractiveLawyerList({ lawyers, planned }: { lawyers: Lawyer[];
                 {lawyer.services.length > 2 && (
                   <button
                     type="button"
+                    data-no-loading
                     className={styles.expandServicesBtn}
                     onClick={() => setExpandedId(isExpanded ? null : lawyer.id)}
                   >

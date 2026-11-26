@@ -49,6 +49,7 @@ export function PasswordField({
         <button
           type="button"
           className={styles.passwordToggle}
+          data-no-loading
           onClick={() => setVisible((prev) => !prev)}
           aria-pressed={visible}
           aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}

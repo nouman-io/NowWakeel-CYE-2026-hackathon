@@ -4,7 +4,8 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 const SAFETY_TIMEOUT_MS = 10000;
-const SUBMIT_TIMEOUT_MS = 3500;
+const SUBMIT_TIMEOUT_MS = 6000;
+const ACTION_TIMEOUT_MS = 2500;
 const CLICK_PULSE_MS = 450;
 
 function RouteChangeWatcher({ onRouteChange }: { onRouteChange: () => void }) {
@@ -98,6 +99,19 @@ export function GlobalLoadingIndicator() {
         window.setTimeout(() => {
           button.removeAttribute("data-click-pulse");
         }, CLICK_PULSE_MS);
+
+        const isLocalUiToggle =
+          button.type === "submit" ||
+          button.hasAttribute("data-no-loading") ||
+          button.getAttribute("role") === "tab" ||
+          button.hasAttribute("aria-expanded") ||
+          button.classList.contains("cmd-trigger") ||
+          button.classList.contains("wakeel-back-top") ||
+          Boolean(button.closest("[role='dialog']"));
+
+        if (!isLocalUiToggle) {
+          startLoading("Working…", button, ACTION_TIMEOUT_MS);
+        }
       }
     }
 
@@ -112,12 +126,13 @@ export function GlobalLoadingIndicator() {
       stopLoading();
     }
 
-    document.addEventListener("click", handleClick, false);
+    // Use capture phase so Next.js <Link> preventDefault() does not hide navigation clicks
+    document.addEventListener("click", handleClick, true);
     document.addEventListener("submit", handleSubmit, true);
     window.addEventListener("pageshow", handlePageShow);
 
     return () => {
-      document.removeEventListener("click", handleClick, false);
+      document.removeEventListener("click", handleClick, true);
       document.removeEventListener("submit", handleSubmit, true);
       window.removeEventListener("pageshow", handlePageShow);
       stopLoading();
