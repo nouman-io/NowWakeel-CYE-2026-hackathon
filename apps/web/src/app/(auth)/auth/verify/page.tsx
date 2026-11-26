@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
 import { AuthCard } from "@/components/auth-shell";
-import { InputField } from "@/components/form-fields";
+import { AuthEmailField } from "@/components/interactive-auth";
 import { resendVerification } from "@/lib/auth/actions";
 import { returnPath } from "@/lib/auth/return-path";
 import styles from "@/components/auth.module.css";
@@ -20,11 +20,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const loginHref = next ? `/auth/login?${new URLSearchParams({ next })}` : "/auth/login";
 
   return (
-    <AuthCard title="Verify your email" description="Open the confirmation link in your inbox, then complete your profile.">
+    <AuthCard title="Verify your email" description="Open the confirmation link in your inbox, then complete your profile." loginHref={loginHref}>
       {message && <p role="alert" className={styles.alertBanner}>{message}</p>}
       {params.sent === "1" && <p role="status" className={styles.statusBanner}>If confirmation is required, check your inbox for an email.</p>}
       <AuthForm action={resendVerification} label="Resend verification email" next={next}>
-        <InputField name="email" label="Email" type="email" autoComplete="email" maxLength={254} required />
+        <AuthEmailField />
       </AuthForm>
       <div className={styles.authLinks}>
         <Link href={loginHref}>Return to sign in</Link>

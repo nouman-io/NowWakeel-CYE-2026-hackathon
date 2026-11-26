@@ -17,16 +17,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
   if (portal) redirect(next ?? portal.href);
   const query = next ? `?${new URLSearchParams({ next })}` : "";
   return (
-    <AuthCard title="Sign in" description="Sign in with your verified email address or Google account.">
+    <AuthCard title="Welcome back." description="Sign in to continue to your legal workspace." signupHref={`/auth/signup${query}`}>
       {params.reset === "1" && <p role="status" className={styles.statusBanner}>Password updated. Sign in with your new password.</p>}
       <GoogleSignIn next={next} />
       <AuthDivider />
-      <AuthForm action={signIn} label="Sign in" next={next}><Credentials /></AuthForm>
-      <div className={styles.authLinks}>
-        <Link href={`/auth/signup${query}`}>Create an account</Link>
-        <Link href={`/auth/verify${query}`}>Resend verification</Link>
-        <Link href="/auth/recover">Forgot password?</Link>
-      </div>
+      <AuthForm action={signIn} label="Sign in" next={next}>
+        <Credentials passwordAction={<Link href="/auth/recover">Forgot password?</Link>} />
+      </AuthForm>
+      <p className={styles.secondary}>Don&apos;t have an account? <Link href={`/auth/signup${query}`}>Get started</Link></p>
+      <p className={styles.verify}>Didn&apos;t receive your email? <Link href={`/auth/verify${query}`}>Resend verification</Link></p>
     </AuthCard>
   );
 }

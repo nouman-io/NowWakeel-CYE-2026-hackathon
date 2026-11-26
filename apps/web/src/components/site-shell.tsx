@@ -3,18 +3,30 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
+const accountPages = new Set([
+  "/auth/login",
+  "/auth/signup",
+  "/auth/signup/client",
+  "/auth/signup/lawyer",
+  "/auth/recover",
+  "/auth/verify",
+  "/auth/complete-profile",
+]);
+
 export function SiteShell({ children, header, footer }: {
   children: ReactNode;
   header: ReactNode;
   footer: ReactNode;
 }) {
-  if (usePathname() === "/") return children;
+  const pathname = usePathname();
+  if (pathname === "/") return children;
+  const hasAccountLayout = accountPages.has(pathname);
 
   return (
     <>
-      {header}
+      {!hasAccountLayout && header}
       <main id="main" tabIndex={-1}>{children}</main>
-      {footer}
+      {!hasAccountLayout && footer}
     </>
   );
 }

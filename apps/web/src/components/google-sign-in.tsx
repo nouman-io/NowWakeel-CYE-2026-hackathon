@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { signInWithGoogle, type AuthState } from "@/lib/auth/actions";
 import { ErrorState } from "./shell";
+import authStyles from "./auth.module.css";
 import styles from "./google-sign-in.module.css";
 
 export function GoogleSignIn({ next, professional = false }: { next?: string | null; professional?: boolean }) {
@@ -12,10 +13,7 @@ export function GoogleSignIn({ next, professional = false }: { next?: string | n
     <form action={submit} className={styles.form}>
       <input type="hidden" name="next" value={next ?? ""} />
       {professional && (
-        <label className="dossier-declaration">
-          <input type="checkbox" name="professionalTerms" required />
-          <span>I accept the WakeelNow <Link href="/legal/terms">terms</Link> and understand that professional access requires manual approval.</span>
-        </label>
+        <ProfessionalTerms />
       )}
       <button type="submit" disabled={pending} className={styles.button}>
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48">
@@ -28,5 +26,14 @@ export function GoogleSignIn({ next, professional = false }: { next?: string | n
       </button>
       {state.error && <ErrorState>{state.error}</ErrorState>}
     </form>
+  );
+}
+
+export function ProfessionalTerms() {
+  return (
+    <label className={authStyles.terms}>
+      <input type="checkbox" name="professionalTerms" required />
+      <span>I accept the WakeelNow <Link href="/legal/terms">terms</Link> and understand that professional access requires manual approval.</span>
+    </label>
   );
 }

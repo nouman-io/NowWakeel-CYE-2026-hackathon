@@ -1,16 +1,19 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { InputField, SelectField, TextField } from "./form-fields";
-import { PasswordField } from "./interactive-auth";
+import { AuthEmailField, PasswordField } from "./interactive-auth";
 import type { Identity } from "@/lib/auth/identity";
 import { PakistanLocationFields } from "./pakistan-location-fields";
 
-export function Credentials({ signup = false }: { signup?: boolean }) {
+export function Credentials({ signup = false, passwordAction }: { signup?: boolean; passwordAction?: ReactNode }) {
   return (
     <>
-      <InputField label="Email" name="email" type="email" autoComplete="email" required maxLength={254} />
+      <AuthEmailField />
       <PasswordField
         label="Password"
         name="password"
+        placeholder={signup ? "Create a password" : "Enter your password"}
+        labelAction={passwordAction}
         autoComplete={signup ? "new-password" : "current-password"}
         required
         minLength={signup ? 8 : undefined}

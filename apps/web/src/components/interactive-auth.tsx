@@ -1,7 +1,21 @@
 "use client";
 
-import { useId, useState, type ComponentPropsWithoutRef } from "react";
+import { useId, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { AuthIcon } from "./auth-icon";
 import styles from "./auth.module.css";
+
+export function AuthEmailField({ label = "Email address" }: { label?: string }) {
+  const id = useId();
+  return (
+    <div className={styles.credentialField}>
+      <label htmlFor={id}>{label}</label>
+      <div className={styles.inputWrap}>
+        <AuthIcon name="mail" />
+        <input id={id} name="email" type="email" autoComplete="email" placeholder="you@example.com" required maxLength={254} />
+      </div>
+    </div>
+  );
+}
 
 function scorePassword(value: string): { score: number; label: string } {
   if (!value) return { score: 0, label: "Use 8+ characters with letters and numbers" };
@@ -23,10 +37,12 @@ function scorePassword(value: string): { score: number; label: string } {
 export function PasswordField({
   label,
   showStrength = false,
+  labelAction,
   ...props
 }: Omit<ComponentPropsWithoutRef<"input">, "type"> & {
   label: string;
   showStrength?: boolean;
+  labelAction?: ReactNode;
 }) {
   const id = useId();
   const [visible, setVisible] = useState(false);
@@ -34,9 +50,13 @@ export function PasswordField({
   const strength = scorePassword(value);
 
   return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <div className={styles.passwordWrap}>
+    <div className={styles.credentialField}>
+      <div className={styles.fieldLabel}>
+        <label htmlFor={id}>{label}</label>
+        {labelAction}
+      </div>
+      <div className={`${styles.inputWrap} ${styles.passwordWrap}`}>
+        <AuthIcon name="lock" />
         <input
           {...props}
           id={id}

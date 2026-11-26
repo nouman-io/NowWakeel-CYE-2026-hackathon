@@ -13,7 +13,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
   const loginHref = next ? `/auth/login?${new URLSearchParams({ next })}` : "/auth/login";
 
   return (
-    <AuthCard title="Create an account" description="Choose how you want to use WakeelNow. Use an email address you can verify.">
+    <AuthCard title="Create an account" description="Choose how you want to use WakeelNow. Use an email address you can verify." label="Registration" loginHref={loginHref}>
       <div className={styles.roleGrid}>
         <Link href={clientHref} className={`${styles.roleCard} ${styles.roleCardPrimary}`}>
           <div className={styles.roleCardTop}>
@@ -36,7 +36,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
         </Link>
       </div>
       <div className={styles.authLinks}>
-        <Link href={loginHref}>Already have an account? Sign in</Link>
+        <p>Already have an account? <Link href={loginHref}>Sign in</Link></p>
       </div>
     </AuthCard>
   );

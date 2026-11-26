@@ -2,8 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { AuthForm } from "@/components/auth-form";
 import { AuthCard } from "@/components/auth-shell";
-import { InputField } from "@/components/form-fields";
-import { PasswordField } from "@/components/interactive-auth";
+import { AuthEmailField, PasswordField } from "@/components/interactive-auth";
 import { requestRecovery, updatePassword } from "@/lib/auth/actions";
 import styles from "@/components/auth.module.css";
 
@@ -11,6 +10,7 @@ export default async function Page() {
   const recovering = (await cookies()).has("wakeelnow-recovery");
   return (
     <AuthCard
+      label="Password recovery"
       title={recovering ? "Set a new password" : "Recover your account"}
       description={
         recovering ? "Choose a new password for your account." : "Request a password reset link using your email address."
@@ -22,7 +22,7 @@ export default async function Page() {
         </AuthForm>
       ) : (
         <AuthForm action={requestRecovery} label="Request password reset">
-          <InputField name="email" label="Email" type="email" autoComplete="email" required maxLength={254} />
+          <AuthEmailField />
         </AuthForm>
       )}
       <div className={styles.authLinks}>

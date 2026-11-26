@@ -18,6 +18,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
   return (
     <AuthCard
       title="Client registration"
+      label="Registration"
+      loginHref={`/auth/login${query}`}
       description="Create your account and confirm your email. Then submit your full legal name, CNIC number and both sides of your CNIC for admin review."
     >
       <GoogleSignIn next={next} />

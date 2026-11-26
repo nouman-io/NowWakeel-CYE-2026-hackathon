@@ -1,36 +1,27 @@
 .form {
   display: grid;
-  gap: .75rem;
-  margin-block: 1rem;
+  gap: 12px;
 }
 
 .form .button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .75rem;
+  gap: 10px;
   width: 100%;
-  min-height: 44px;
-  padding: .625rem 1rem;
-  border: 1px solid #aeb4bf;
-  border-radius: 8px;
-  background: #fff;
-  color: #172033;
-  font-weight: 600;
-  cursor: pointer;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 1px solid #e1e4e9;
+  border-radius: 9px;
+  background: white;
+  color: var(--brand-navy);
+  font-weight: 650;
+  transition: background-color .15s;
 }
 
-.form .button:hover:not(:disabled) {
-  background: #f5f7fb;
-  border-color: #68758a;
-}
+.form .button:hover:not(:disabled) { background: #f5f5f5; }
+.form .button:disabled { cursor: wait; }
 
-.form .button:focus-visible {
-  outline: 2px solid #315ab3;
-  outline-offset: 3px;
-}
-
-.form .button:disabled {
-  cursor: wait;
-  opacity: .75;
+@media (prefers-reduced-motion: reduce) {
+  .form .button { transition: none; }
 }
