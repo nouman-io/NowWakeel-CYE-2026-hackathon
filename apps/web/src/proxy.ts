@@ -1,0 +1,71 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextRequest, NextResponse } from "next/server";
+import { authConfig, sessionOptions } from "@/lib/auth/config";
+import { identityRequest, type Identity } from "@/lib/auth/identity";
+import { returnPath } from "@/lib/auth/return-path";
+
+export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const area = request.nextUrl.searchParams.get("area");
+  const destination = (path === "/client/non-emergency/intake" && area
+    ? returnPath(`${path}?area=${area}`) : null) ?? returnPath(path);
+  let response = NextResponse.next({ request });
+
+  function move(pathname: string, params: Record<string, string> = {}) {
+    const target = request.nextUrl.clone();
+    target.pathname = pathname;
+    target.search = new URLSearchParams(params).toString();
+    const redirect = NextResponse.redirect(target, 303);
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    redirect.headers.set("Cache-Control", "private, no-store");
+    return redirect;
+  }
+
+  const login = () => move("/auth/login", destination ? { next: destination } : {});
+  const config = authConfig();
+  if (!config) return login();
+  const auth = createServerClient(config.url, config.key, {
+    cookieOptions: sessionOptions(),
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (cookies) => {
+        for (const { name, value } of cookies) request.cookies.set(name, value);
+        const previous = response.cookies.getAll();
+        response = NextResponse.next({ request });
+        for (const cookie of previous) response.cookies.set(cookie);
+        for (const { name, value, options } of cookies) response.cookies.set(name, value, options);
+      },
+    },
+  });
+
+  const { data, error } = await auth.auth.getSession();
+  if (error || !data.session) return login();
+  // The cookie supplies a token only. FastAPI verifies it and reads current roles.
+  const identity = await identityRequest<Identity>("/me", data.session.access_token);
+  if (!identity.data) {
+    if (identity.status === 401) return login();
+    return move("/auth/verify", { error: identity.status === 403 ? "restricted" : "unavailable" });
+  }
+
+  const { roles, bookingsRestricted } = identity.data.permissions;
+  if (path.startsWith("/client/")) {
+    if (!identity.data.profileComplete) return move("/auth/complete-profile", destination ? { next: destination } : {});
+    if (bookingsRestricted && /^\/client\/(?:non-emergency|emergency)(?:\/|$)/.test(path)) {
+      return move("/client/dashboard", { error: "bookings" });
+    }
+  }
+  if (path.startsWith("/lawyer/") && !roles.includes("lawyer") &&
+      path !== "/lawyer/onboarding" && path !== "/lawyer/verification") {
+    return move("/lawyer/verification");
+  }
+  if (path.startsWith("/admin/") && !roles.includes("admin")) {
+    const reviewerPage = path === "/admin/dashboard" || /^\/admin\/verifications(?:\/|$)/.test(path);
+    if (!roles.includes("reviewer") || !reviewerPage) return move("/auth/verify", { error: "role" });
+  }
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
+}
+
+export const config = {
+  matcher: ["/client/:path*", "/lawyer/:path*", "/admin/:path*", "/auth/complete-profile"],
+};

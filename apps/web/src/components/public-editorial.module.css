@@ -1,0 +1,31 @@
+.page { font-family: Inter, system-ui, sans-serif; color: var(--brand-navy); background: white; }
+.wrap { max-width: 73.5rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3.25rem); }
+.hero { padding-block: clamp(3rem, 7.5vw, 6rem); }
+.split { display: grid; gap: clamp(1.75rem, 5vw, 4rem); grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+.hero h1 { max-width: 20ch; font: 800 clamp(2.5rem, 5vw, 4rem)/1.07 Manrope, Inter, sans-serif; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.label { margin: 0 0 1.25rem; font-size: .7rem; text-transform: uppercase; font-weight: 750; letter-spacing: .13em; }
+.label::before { content: ""; display: inline-block; margin-right: .55rem; width: .45rem; height: .45rem; border-radius: 50%; background: var(--brand-gold); vertical-align: .1em; }
+.description { max-width: 58ch; color: #4b5563; font-size: clamp(1rem, 2vw, 1.125rem); }
+.hero nav { margin-top: 1.75rem; }
+.hero nav ul { gap: .7rem; }
+.hero nav a { min-height: 1.5rem; padding: .7rem 1rem; border: 1px solid #dce3f3; border-radius: .35rem; color: var(--brand-navy); text-decoration: none; font-weight: 700; }
+.hero nav li:first-child a { background: var(--brand-gold); border-color: var(--brand-gold); }
+.hero nav a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.art { position: relative; aspect-ratio: 4/3; border-radius: .55rem; overflow: hidden; box-shadow: 0 .65rem 1.7rem #11182720; }
+.art img { object-fit: cover; }
+.dark { color: white; background: var(--brand-navy); }
+.dark .label { color: var(--brand-gold); }
+.dark .description { color: #ced5e4; }
+.dark .art { aspect-ratio: 1; }
+.centered .hero { text-align: center; }
+.centered .hero h1, .centered .description { margin-inline: auto; }
+.centered .hero nav ul { justify-content: center; }
+.dossier .hero { padding-bottom: 2rem; }
+.dossier .hero h1 { max-width: none; }
+.body { padding-bottom: 4rem; }
+.body > ul { list-style: none; padding: 0; display: grid; gap: .85rem; }
+.body > ul > li, .body > section { border: 1px solid #dce3f3; border-radius: .55rem; padding: 1rem; background: #f7f9ff; }
+@media (max-width: 45rem) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .art { max-height: 24rem; }
+}

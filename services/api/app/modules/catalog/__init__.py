@@ -1,0 +1,1 @@
+"""Reserved catalog domain boundary."""

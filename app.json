@@ -1,0 +1,81 @@
+{
+  "name": "WakeelNow V6",
+  "description": "WakeelNow V6 legal marketplace (Next.js web frontend + FastAPI backend)",
+  "stack": "heroku-24",
+  "buildpacks": [
+    {
+      "url": "heroku/nodejs"
+    },
+    {
+      "url": "heroku/python"
+    }
+  ],
+  "formation": {
+    "web": {
+      "quantity": 1
+    }
+  },
+  "env": {
+    "APP_ENVIRONMENT": {
+      "description": "Backend environment mode (production or development).",
+      "value": "production"
+    },
+    "WAKEELNOW_SITE_ORIGIN": {
+      "description": "Exact HTTPS origin of this Heroku app, e.g. https://your-app.herokuapp.com",
+      "required": false
+    },
+    "NEXT_PUBLIC_API_ORIGIN": {
+      "description": "Optional public API origin. Leave empty when running frontend and backend on one Heroku app.",
+      "required": false
+    },
+    "CORS_ORIGINS": {
+      "description": "Optional JSON array of trusted origins, e.g. [\"https://your-app.herokuapp.com\"].",
+      "required": false
+    },
+    "DATABASE_URL": {
+      "description": "PostgreSQL connection URI with verified TLS (e.g. Supabase PostgreSQL).",
+      "required": false
+    },
+    "SUPABASE_URL": {
+      "description": "Supabase HTTPS project origin (https://<ref>.supabase.co).",
+      "required": false
+    },
+    "SUPABASE_PUBLISHABLE_KEY": {
+      "description": "Supabase publishable key (sb_publishable_...).",
+      "required": false
+    },
+    "SUPABASE_STORAGE_SECRET": {
+      "description": "Supabase server secret key for private verification and case documents.",
+      "required": false
+    },
+    "NEXT_PUBLIC_MAPTILER_KEY": {
+      "description": "Optional MapTiler public browser key.",
+      "required": false
+    },
+    "MAPTILER_GEOCODING_KEY": {
+      "description": "Optional MapTiler server geocoding key.",
+      "required": false
+    },
+    "NEXT_PUBLIC_WEBRTC_STUN_URLS": {
+      "description": "Comma-separated STUN URLs for WebRTC media.",
+      "value": "stun:stun.l.google.com:19302",
+      "required": false
+    },
+    "OSRM_BASE_URL": {
+      "description": "Optional HTTPS OSRM routing endpoint.",
+      "required": false
+    },
+    "WEBRTC_TURN_URLS": {
+      "description": "Optional comma-separated TURN/TURNS URLs.",
+      "required": false
+    },
+    "WEBRTC_TURN_SECRET": {
+      "description": "Optional Coturn shared secret (required if WEBRTC_TURN_URLS is set).",
+      "required": false
+    },
+    "PLANNED_PREPAYMENT_REQUIRED": {
+      "description": "Require prepayment before case handoff.",
+      "value": "false"
+    }
+  }
+}

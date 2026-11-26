@@ -1,0 +1,67 @@
+.directory {
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--brand-navy);
+}
+
+.hero {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+  padding: clamp(2rem, 5vw, 4rem) 0;
+}
+
+.withArt { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.eyebrow { margin: 0 0 .9rem; font-size: .7rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.eyebrow::before { content: ""; display: inline-block; margin-right: .6rem; width: .5rem; height: .5rem; background: var(--brand-gold); }
+.directory h1 { font: 800 clamp(2.5rem, 5vw, 4rem)/1.08 Manrope, Inter, sans-serif; letter-spacing: -.035em; }
+.directory h2 { font: 750 clamp(1.5rem, 3vw, 2rem)/1.15 Manrope, Inter, sans-serif; }
+.description { max-width: 56ch; color: #4b5563; }
+.art { position: relative; aspect-ratio: .94; margin: 0; border: .65rem solid #e9eefb; box-shadow: 0 .25rem .75rem #11182718; }
+.art img { object-fit: cover; }
+.filter { padding: clamp(.85rem, 2vw, 1.4rem); border: 1px solid #dce3f3; border-radius: .55rem; background: #eef2fe; }
+.filter form { display: grid; gap: .75rem; align-items: end; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.filter form > p { margin: 0; }
+.filter label:not(:has(:is([type="checkbox"], [type="radio"]))) { display: grid; gap: .3rem; font-weight: 650; font-size: .82rem; }
+.filter input:not([type="checkbox"], [type="radio"]), .filter select {
+  min-width: 0; width: 100%; box-sizing: border-box; border: 1px solid #ced6e7; border-radius: .35rem;
+  min-height: 2.75rem; padding: .55rem; background: white; color: var(--brand-navy);
+}
+.filter button { background: var(--brand-gold); color: var(--brand-navy); border: 0; border-radius: .35rem; min-height: 2.75rem; font-weight: 750; }
+.filter button:hover { background: #ffd539; }
+.taxonomyForm form { grid-template-columns: minmax(0, 1fr) auto; }
+.results { padding-block: 2.5rem 4rem; }
+.results > ul { padding: 0; margin: 1rem 0; list-style: none; display: grid; gap: .85rem; }
+.results > ul > li { min-width: 0; border: 1px solid #dce3f3; border-radius: .55rem; padding: 1rem; background: white; }
+.results a { color: var(--brand-navy); font-weight: 750; text-underline-offset: .2em; }
+.results nav { display: flex; gap: 1rem; margin-block: 1rem; }
+
+@media (max-width: 60rem) {
+  .filter form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .taxonomyForm form { grid-template-columns: minmax(0, 1fr) auto; }
+}
+@media (max-width: 42rem) {
+  .withArt, .filter form { grid-template-columns: minmax(0, 1fr); }
+  .art { max-height: 20rem; }
+}
+
+.registry { display: grid; grid-template-columns: minmax(13rem, 1fr) minmax(0, 3fr); align-items: start; gap: clamp(1rem, 3vw, 2rem); }
+.registry .results { padding-top: 0; min-width: 0; }
+.registryFilters { background: white; }
+.registryFilters form { grid-template-columns: minmax(0, 1fr); }
+.registryFilters form > fieldset, .registryFilters form > div { margin: 0; }
+.filterHeading { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem; margin-bottom: 1rem; }
+.filterHeading h2 { font-size: 1.12rem; margin: 0; }
+.filterHeading a { color: #6e5300; font-weight: 700; font-size: .8rem; }
+.registry .results > ul > li { padding: clamp(1rem, 3vw, 1.75rem); }
+.registry .results > ul > li > a { font: 800 1.3rem/1.2 Manrope, Inter, sans-serif; }
+.registry .results > ul > li > ul { padding: 1rem; margin: 1rem 0 0; background: #f1f3fc; list-style: none; border-radius: .4rem; }
+.registry .results > ul > li > ul > li + li { margin-top: .8rem; }
+.areaList > ul { grid-template-columns: minmax(0, 1fr); }
+.areaList > ul > li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.areaList > ul > li a { flex-shrink: 0; display: inline-block; padding: .5rem .7rem; background: #141b2b; color: white; border-radius: .3rem; text-decoration: none; font-size: .85rem; }
+.directoryCallout { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: #eef1fc; border-radius: .65rem; padding: clamp(1.25rem, 4vw, 3rem); margin-bottom: 2rem; }
+.directoryCallout h2, .directoryCallout p { margin: 0 0 .35rem; }
+.directoryCallout a { color: #141b2b; background: #fdcc22; border-radius: .3rem; padding: .65rem .9rem; font-weight: 750; }
+@media (max-width: 45rem) { .registry { grid-template-columns: minmax(0, 1fr); } }
+
+.registry .results :global(.directory-profile-link) { display: inline-block; padding: .65rem .9rem; margin-top: 1rem; border-radius: .35rem; background: #fdcc22; font-size: .85rem; text-decoration: none; }

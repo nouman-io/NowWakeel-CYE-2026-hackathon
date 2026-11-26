@@ -1,0 +1,93 @@
+export type Coordinates = { latitude: number; longitude: number };
+export type Place = Coordinates & { label: string; city: string | null; district: string | null };
+export type Position = Coordinates & { expiresAt: string; observedAt: string; accuracyM: number; version: number };
+export type RoadRoute = {
+  distanceKm: number; durationSeconds: number;
+  geometry: { type: "LineString"; coordinates: [number, number][] };
+};
+
+export const locationErrors: Record<string, string> = {
+  MAPTILER_NOT_CONFIGURED: "Address search is unavailable. Enter the meeting address manually.",
+  OSRM_NOT_CONFIGURED: "Road routing is unavailable.",
+  LOCATION_PROVIDER_TIMEOUT: "The location provider took too long to respond. Try again.",
+  LOCATION_PROVIDER_RATE_LIMIT: "The location provider is busy. Wait a moment before trying again.",
+  LOCATION_PROVIDER_UNAVAILABLE: "The location provider is unavailable. Try again.",
+  ROAD_ROUTE_NOT_FOUND: "No road route was found for these locations.",
+  LAWYER_POSITION_UNAVAILABLE: "There is no fresh shared lawyer location.",
+  LAWYER_POSITION_CHANGED: "The lawyer location changed. Refresh the route.",
+  MEETING_COORDINATES_UNAVAILABLE: "Add a meeting point to calculate a road route.",
+  ONSITE_LOCATION_UNAVAILABLE: "On-site location sharing is unavailable for this request.",
+  ROUTING_CONSENT_REQUIRED: "Both participants must allow external road routing.",
+  GPS_SAMPLE_STALE: "Waiting for a fresh GPS fix.",
+  GPS_SHARING_ENDED: "Sharing expired. Start sharing again.",
+  GPS_CLIENT_CONSENT_REQUIRED: "The client must confirm live tracking after acceptance.",
+};
+
+export class LocationRequestError extends Error {
+  constructor(message: string, readonly status: number, readonly code?: string) { super(message) }
+}
+
+export async function locationRequest<T>(operation: string, query: URLSearchParams, options?: RequestInit): Promise<T> {
+  const response = await fetch(`/api/emergency-locations/${operation}?${query}`, { ...options, cache: "no-store" });
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new LocationRequestError(locationErrors[error?.code] ?? (response.status === 401
+      ? "Sign in again to use location features." : "This location action could not be completed."), response.status, error?.code);
+  }
+  return response.status === 204 ? undefined as T : await response.json() as T;
+}
+
+export async function geocodePlaces(operation: "search" | "reverse", query: URLSearchParams): Promise<Place[]> {
+  const response = await fetch(`/api/emergency-locations/${operation}?${query}`, { cache: "no-store" });
+  if (response.ok) return (await response.json() as { items: Place[] }).items;
+  const problem = await response.json().catch(() => null);
+  const key = process.env.NEXT_PUBLIC_MAPTILER_KEY;
+  if (problem?.code !== "MAPTILER_NOT_CONFIGURED" || !key) {
+    throw Error(locationErrors[problem?.code] ?? "Address lookup could not be completed.");
+  }
+  // An origin-restricted public key works in the browser. Server geocoding uses a separate key.
+  const value = operation === "reverse"
+    ? `${query.get("longitude")},${query.get("latitude")}` : query.get("q") ?? "";
+  const options = new URLSearchParams({ key, limit: "5", ...(operation === "search" ? { country: "pk" } : {}) });
+  let upstream: Response;
+  try {
+    upstream = await fetch(`https://api.maptiler.com/geocoding/${encodeURIComponent(value)}.json?${options}`, {
+      signal: AbortSignal.timeout(6000), cache: "no-store", redirect: "error",
+    });
+  } catch (error) {
+    throw Error(locationErrors[(error as Error).name === "TimeoutError"
+      ? "LOCATION_PROVIDER_TIMEOUT" : "LOCATION_PROVIDER_UNAVAILABLE"]);
+  }
+  if (!upstream.ok) throw Error(locationErrors[upstream.status === 429
+    ? "LOCATION_PROVIDER_RATE_LIMIT" : "LOCATION_PROVIDER_UNAVAILABLE"]);
+  const responseData: { features?: { place_name?: string; center?: number[];
+    id?: string; text?: string; context?: { id?: string; text?: string }[] }[] } = await upstream.json().catch(() => ({}));
+  if (!Array.isArray(responseData.features)) throw Error(locationErrors.LOCATION_PROVIDER_UNAVAILABLE);
+  const matches: Place[] = [];
+  for (const feature of responseData.features.slice(0, 5)) {
+    if (!feature || typeof feature.place_name !== "string" || !Array.isArray(feature.center)) continue;
+    const [longitude, latitude] = feature.center;
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) continue;
+    const fields = new Map<string, string>();
+    for (const entry of [feature, ...(Array.isArray(feature.context) ? feature.context : [])]) {
+      if (typeof entry?.id === "string" && typeof entry.text === "string") fields.set(entry.id.split(".")[0], entry.text.slice(0, 120));
+    }
+    matches.push({ label: feature.place_name.slice(0, 300), longitude, latitude,
+      city: fields.get("place") ?? fields.get("municipality") ?? null, district: fields.get("district") ?? null });
+  }
+  if (responseData.features.length && !matches.length) throw Error(locationErrors.LOCATION_PROVIDER_UNAVAILABLE);
+  return matches;
+}
+
+export function deviceLocation(): Promise<Coordinates> {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(Error("Device location is unavailable."));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(({ coords }) => resolve({
+      latitude: coords.latitude, longitude: coords.longitude,
+    }), (error) => reject(Error(error.code === 1 ? "Location permission was denied."
+      : "Device location could not be determined.")), { maximumAge: 0, timeout: 10000 });
+  });
+}
