@@ -227,29 +227,7 @@
   background: linear-gradient(0deg, #111827 2%, #111827dd 26%, transparent 85%);
 }
 
-.logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  width: fit-content;
-  font-size: 24px;
-  font-weight: 780;
-  letter-spacing: -1.2px;
-}
-
-.mark {
-  display: grid;
-  place-items: center;
-  width: 39px;
-  height: 39px;
-  border-radius: 10px;
-  background: var(--brand-gold);
-  color: var(--brand-navy);
-}
-
-.mark svg { width: 25px; height: 25px; }
-
-.mobileLogo { display: none; }
+.formPanel .mobileLogo { display: none; }
 
 .story {
   max-width: 510px;
@@ -517,7 +495,7 @@
   .authViewport { display: block; padding: 0; }
   .brandPanel { display: none; }
   .formPanel { min-height: 100svh; padding: 24px; }
-  .mobileLogo { display: inline-flex; margin-bottom: 28px; }
+  .formPanel .mobileLogo { display: inline-flex; margin-bottom: 28px; }
   .top { font-size: 12px; }
   .top a { flex-wrap: wrap; gap: 4px; }
   .top a:last-child { justify-content: flex-end; }

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/brand-logo";
 import { signOut } from "@/lib/auth/actions";
 import { MobileMenu, QuickJump } from "./dashboard-controls";
 import { WorkspaceIcon, type WorkspaceIconName } from "./icons";
@@ -52,10 +53,7 @@ function WorkspaceSidebar({ role }: { role: "client" | "lawyer" }) {
   const groups = role === "client" ? clientNav : lawyerNav;
   return (
     <aside className={styles.sidebar}>
-      <Link className={styles.brand} href="/">
-        <span className={styles.logo}><WorkspaceIcon name="scale" /></span>
-        <span>WakeelNow<span className={styles.dot}>.</span></span>
-      </Link>
+      <BrandLogo className={styles.brand} />
       <div className={styles.workspace}>
         <span className={styles.avatar}><WorkspaceIcon name="user" /></span>
         <div><strong>{role === "client" ? "Client" : "Lawyer"} workspace</strong>

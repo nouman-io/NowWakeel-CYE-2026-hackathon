@@ -30,7 +30,6 @@ main:has(.emergency-portal) > .portal-layout > .portal-content > form { display:
   margin-bottom: clamp(1rem, 3vw, 2rem);
 }
 .emergency-identity { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
-.emergency-identity .wordmark { font-size: 1.4rem; letter-spacing: -.06em; }
 .emergency-account { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .emergency-exit { display: inline-block; border: 1px solid #ced4df; border-radius: .25rem; padding: .48rem .78rem; text-decoration: none; font-weight: 700; font-size: .85rem; }
 .emergency-portal .emergency-account button[type="submit"] { background: #141b2b; color: white; font-size: .85rem; min-height: 0; }

@@ -9,6 +9,10 @@ import "./styles.css";
 export const metadata: Metadata = {
   title: "WakeelNow",
   description: "WakeelNow legal assistance platform",
+  icons: {
+    icon: { url: "/brand/wakeelnow-icon.png", type: "image/png", sizes: "512x512" },
+    apple: "/brand/wakeelnow-icon.png",
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

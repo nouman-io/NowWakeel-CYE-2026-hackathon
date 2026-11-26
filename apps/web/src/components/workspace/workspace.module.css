@@ -18,30 +18,6 @@
   z-index: 5;
 }
 
-.brand {
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: -1.3px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 8px;
-}
-
-.logo {
-  background: #111827;
-  color: #f5c518;
-  border-radius: 10px;
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-}
-
-.dot {
-  color: #d9ae00;
-}
-
 .workspace {
   margin: 34px 0 24px;
   padding: 12px;
@@ -100,7 +76,7 @@
   color: #f5c518;
 }
 
-.dashboard svg {
+.dashboard svg:not(.brand svg) {
   width: 19px;
   height: 19px;
   stroke-width: 1.7;
@@ -593,7 +569,6 @@
 .dashboard .gold { color: #111827; }
 .dashboard .muted { color: #646d7e; }
 .dashboard .iconButton { color: #111827; }
-.dashboard .logo { flex-shrink: 0; }
 .dashboard .art { object-fit: contain; }
 .dashboard .tabs { gap: clamp(8px, 2vw, 20px); }
 .tabs button { border-radius: 0; text-align: left; }
@@ -637,7 +612,7 @@
 .drawer::backdrop { background: #11182780; }
 .drawer .sidebar { position: relative; min-height: 100%; width: 100%; border: 0; }
 .closeMenu { position: absolute; z-index: 6; top: 28px; right: 12px; }
-.drawer .brand { padding-left: 0; padding-right: 42px; }
+.drawer .brand { --brand-logo-width: 160px; }
 
 @media (max-width: 760px) {
   .dashboard > .sidebar { display: none; }

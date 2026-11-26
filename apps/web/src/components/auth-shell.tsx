@@ -1,22 +1,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BrandLogo } from "./brand-logo";
 import { AuthIcon } from "./auth-icon";
 import styles from "./auth.module.css";
-
-function AuthLogo({ mobile = false }: { mobile?: boolean }) {
-  return (
-    <Link href="/" className={mobile ? `${styles.logo} ${styles.mobileLogo}` : styles.logo}>
-      <span className={styles.mark}><AuthIcon name="scale" /></span>
-      WakeelNow
-    </Link>
-  );
-}
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className={styles.authViewport} data-auth-viewport>
       <aside className={styles.brandPanel} aria-label="WakeelNow platform highlights">
-        <AuthLogo />
+        <BrandLogo onDark />
         <div className={styles.story}>
           <p className={styles.kicker}>Legal access, reimagined</p>
           <h2>Justice begins<br />with <span>access.</span></h2>
@@ -50,7 +42,7 @@ export function AuthCard({
 }) {
   return (
     <div className={styles.formPanel}>
-      <AuthLogo mobile />
+      <BrandLogo className={styles.mobileLogo} />
       <nav className={styles.top} aria-label="Account navigation">
         <Link href="/"><AuthIcon name="back" />Back to home</Link>
         {signupHref ? (

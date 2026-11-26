@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 import { ErrorState } from "@/components/shell";
 import { ActivationForm, ApplicationForm, DocumentLinks, DraftStart, EvidenceForms, SubmitForm } from "@/components/verification/forms";
 import { History, ProfessionalDetails } from "@/components/verification/detail";
@@ -20,7 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
     searchParams, getVerification<Application | null>("/lawyer/applications/me"),
   ]);
   return <div className="advocate-dossier">
-    <header className="dossier-header"><span>Wakeel<strong>Now</strong> · Advocate portal</span><Link href="/lawyer/verification">Verification status</Link></header>
+    <header className="dossier-header"><div className="dossier-brand"><BrandLogo /><span>Advocate portal</span></div><Link href="/lawyer/verification">Verification status</Link></header>
     {"error" in result ? <ErrorState>Application could not be loaded. Reload to try again.</ErrorState>
       : !result.data ? <div className="dossier-card">
         <p className="dossier-caption">Professional enrollment</p>

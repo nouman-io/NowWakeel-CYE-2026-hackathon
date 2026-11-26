@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+﻿import { BrandLogo } from "./brand-logo";
 import { getSignedInPortal } from "@/lib/auth/server";
 import { MobileHeaderControls } from "./mobile-header";
 import { Navigation } from "./navigation";
@@ -15,7 +15,7 @@ export async function Header() {
 
   return (
     <header className="site-header">
-      <Link className="wordmark" href="/">WakeelNow</Link>
+      <BrandLogo />
       <div className="desktop-nav">
         <Navigation label="Main navigation" matchSection links={HEADER_LINKS} />
       </div>
@@ -27,7 +27,7 @@ export async function Header() {
 export function Footer() {
   return <footer className="site-footer">
     <div className="site-footer-grid">
-      <div><Link className="wordmark" href="/">WakeelNow</Link><p>Find independent legal professionals and choose who to contact.</p></div>
+      <div><BrandLogo onDark /><p>Find independent legal professionals and choose who to contact.</p></div>
       <Navigation label="Explore" links={[
         { href: "/lawyers", label: "Find a lawyer" }, { href: "/practice-areas", label: "Practice areas" },
         { href: "/urgent-help", label: "Urgent help" }, { href: "/how-it-works", label: "How it works" },

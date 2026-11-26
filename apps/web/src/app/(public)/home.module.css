@@ -41,26 +41,6 @@
   gap: 24px;
 }
 
-.logo {
-  font-size: 25px;
-  font-weight: 850;
-  letter-spacing: -1.5px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.logoMark {
-  background: var(--gold);
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  font-style: normal;
-  font-size: 22px;
-}
-
 .links,.actions {
   display: flex;
   align-items: center;
@@ -478,10 +458,6 @@
     display: none;
   }
 
-  .logo {
-    font-size: 22px;
-  }
-
   .hero,.paths,.steps {
     grid-template-columns: 1fr;
   }
@@ -542,11 +518,6 @@
   padding: 0;
 }
 
-.logoSuffix {
-  color: #927000;
-  margin-left: -10px;
-}
-
 .urgent .eyebrow {
   color: var(--gold);
 }
@@ -572,4 +543,11 @@
   .home .sectionHead p {
     margin-top: 12px;
   }
+}
+
+.footer .wrap { align-items: center; }
+.footerLogo { --brand-logo-width: 130px; }
+
+@media (max-width: 650px) {
+  .logo { --brand-logo-width: 138px; }
 }

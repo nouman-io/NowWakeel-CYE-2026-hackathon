@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/brand-logo";
 import { SignOut } from "@/components/sign-out";
 import "./portal.css";
 
@@ -9,7 +10,7 @@ export function EmergencyPortal({ children, navigation, lawyer = false }: {
   return <section className="emergency-portal">
     <header className="emergency-bar">
       <div className="emergency-identity">
-        <Link className="wordmark" href="/">WakeelNow</Link>
+        <BrandLogo />
         <span className="emergency-tag">{lawyer ? "Lawyer emergency portal" : "Urgent legal assistance"}</span>
       </div>
       {navigation}

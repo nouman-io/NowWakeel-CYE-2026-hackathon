@@ -1,7 +1,8 @@
 ﻿.advocate-dossier { color: #151c2b; background: #f5f6fc; padding: clamp(1rem, 3vw, 2.5rem); border-radius: 12px; }
 .dossier-header, .dossier-steps, .dossier-pagination { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .dossier-header { border-bottom: 1px solid #dce0ee; padding-bottom: 1rem; margin-bottom: 1.5rem; font-weight: 700; }
-.dossier-header strong, .dossier-caption { color: #705700; }
+.dossier-brand { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.dossier-caption { color: #705700; }
 .dossier-caption { font-size: .76rem; letter-spacing: .09em; text-transform: uppercase; font-weight: 700; }
 .dossier-columns { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(13rem, 1fr); gap: 1.25rem; align-items: start; }
 .dossier-card, .dossier-steps { background: #fff; border: 1px solid #e2e6f2; border-radius: 10px; padding: clamp(1rem, 2vw, 1.75rem); margin-bottom: 1rem; }

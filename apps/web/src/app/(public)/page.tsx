@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BrandLogo } from "@/components/brand-logo";
 import Image from "next/image";
 import Link from "next/link";
 import { getSignedInPortal } from "@/lib/auth/server";
@@ -58,10 +59,7 @@ export default async function HomePage() {
     <div className={styles.home}>
       <header className={styles.header}>
         <nav className={`${styles.wrap} ${styles.nav}`} aria-label="Main navigation">
-          <Link className={styles.logo} href="/">
-            <span className={styles.logoMark} aria-hidden="true">⚖</span>
-            WakeelNow<span className={styles.logoSuffix} aria-hidden="true">.</span>
-          </Link>
+          <BrandLogo className={styles.logo} />
           <div className={styles.links}>
             <a href="#services">Legal services</a>
             <a href="#how">How it works</a>
@@ -178,7 +176,7 @@ export default async function HomePage() {
 
       <footer className={styles.footer}>
         <div className={styles.wrap}>
-          <strong>WakeelNow.</strong>
+          <BrandLogo className={styles.footerLogo} />
           <span>Legal services are provided by independent practitioners.</span>
           <span>Pakistan · © WakeelNow</span>
         </div>
