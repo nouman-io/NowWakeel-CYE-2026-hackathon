@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import Loading from "../loading";
 import { ActivityPanel, type ActivityTab } from "@/components/workspace/dashboard-controls";
 import { DashboardLower, DashboardMetrics, DashboardNotice, ServiceCards, WorkspaceDashboard } from "@/components/workspace/dashboard";
 import { identityRequest, type Dashboard, type DashboardRecord } from "@/lib/auth/identity";
@@ -24,6 +26,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const params = await searchParams;
   const token = await accessToken();
   if (!token) redirect("/auth/login?next=%2Fclient%2Fdashboard");
+  return (
+    <WorkspaceDashboard role="client" title="Welcome to WakeelNow." description="Take the next step with confidence.">
+      {params.error === "bookings" && <DashboardNotice error>New booking access is restricted for this account.</DashboardNotice>}
+      <ServiceCards items={[
+        { tag: "Planned legal help", title: <>The right expertise.<br />On your terms.</>, description: "Explore legal services and choose a verified advocate for your matter.", href: plannedStart, label: "Find a lawyer", icon: "briefcase", artwork: "planned" },
+        { tag: "Urgent legal help", title: <>When every<br />minute matters.</>, description: "Discover nearby available advocates and request immediate legal assistance.", href: urgentStart, label: "Get urgent help", icon: "siren", artwork: "urgent" },
+      ]} />
+      <Suspense fallback={<Loading />}>
+        <DashboardActivity token={token} />
+      </Suspense>
+    </WorkspaceDashboard>
+  );
+}
+
+async function DashboardActivity({ token }: { token: string }) {
   const result = await identityRequest<Dashboard>("/client/dashboard", token);
   if (result.status === 401) redirect("/auth/login?next=%2Fclient%2Fdashboard");
   if (result.status === 403) redirect("/auth/complete-profile");
@@ -43,13 +60,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   ];
 
   return (
-    <WorkspaceDashboard role="client" title="Welcome to WakeelNow." description="Take the next step with confidence.">
-      {params.error === "bookings" && <DashboardNotice error>New booking access is restricted for this account.</DashboardNotice>}
+    <>
       {!data && <DashboardNotice error>Dashboard activity is unavailable. Refresh to try again.</DashboardNotice>}
-      <ServiceCards items={[
-        { tag: "Planned legal help", title: <>The right expertise.<br />On your terms.</>, description: "Explore legal services and choose a verified advocate for your matter.", href: plannedStart, label: "Find a lawyer", icon: "briefcase", artwork: "planned" },
-        { tag: "Urgent legal help", title: <>When every<br />minute matters.</>, description: "Discover nearby available advocates and request immediate legal assistance.", href: urgentStart, label: "Get urgent help", icon: "siren", artwork: "urgent" },
-      ]} />
       <DashboardMetrics items={[
         { label: "Active cases", icon: "folder", value: countLabel(activeCases?.length, data?.cases.length === 51), href: caseList, action: "View cases" },
         { label: "Planned requests", icon: "clipboard", value: countLabel(data?.planned.length === 51 ? 50 : data?.planned.length, data?.planned.length === 51), href: plannedList, action: "View requests" },
@@ -64,6 +76,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
       ]}>
         <ActivityPanel title="Your legal activity" tabs={tabs} />
       </DashboardLower>
-    </WorkspaceDashboard>
+    </>
   );
 }

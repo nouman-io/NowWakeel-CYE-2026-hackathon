@@ -25,6 +25,10 @@ function activity(items: { id: string; state: string }[] | undefined, base: stri
 }
 
 export default async function Page() {
+  const requests = Promise.all([
+    getCatalog<Results<Booking>>(`${prefix}/requests?view=lawyer&offset=0`, true),
+    getCatalog<Results<Summary>>("/emergency/requests?view=lawyer&offset=0", true),
+  ]).catch(() => [{ data: null }, { data: null }] as const);
   const [result, services] = await Promise.all([
     getVerification<Pick<Application, "state"> | null>("/lawyer/verification-status?summary_only=true"),
     getCatalog<Results<Offering> & { demoPracticeAreas?: string[] | null }>("/lawyer/services", true),
@@ -40,20 +44,21 @@ export default async function Page() {
         { tag: "Urgent assistance", title: <>Be available when<br />it matters.</>, description: "Manage your emergency availability and review assigned urgent requests.", href: urgent, label: "Open urgent workspace", icon: "siren", artwork: "urgent" },
       ]} />
       <Suspense fallback={<Loading />}>
-        <PracticeActivity services={services.data} verificationLabel={demo ? "Demo" : "error" in result ? "—" : "Approved"} />
+        <PracticeActivity requests={requests} services={services.data} verificationLabel={demo ? "Demo" : "error" in result ? "—" : "Approved"} />
       </Suspense>
     </WorkspaceDashboard>
   );
 }
 
-async function PracticeActivity({ services, verificationLabel }: {
+async function PracticeActivity({ requests, services, verificationLabel }: {
+  requests: Promise<readonly [
+    { data: Results<Booking> | null },
+    { data: Results<Summary> | null },
+  ]>;
   services: Results<Offering> | null;
   verificationLabel: string;
 }) {
-  const [plannedRequests, urgentRequests] = await Promise.all([
-    getCatalog<Results<Booking>>(`${prefix}/requests?view=lawyer&offset=0`, true),
-    getCatalog<Results<Summary>>("/emergency/requests?view=lawyer&offset=0", true),
-  ]);
+  const [plannedRequests, urgentRequests] = await requests;
 
   return <>
       <DashboardMetrics items={[

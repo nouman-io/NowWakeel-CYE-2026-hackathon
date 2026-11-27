@@ -45,10 +45,14 @@ export async function proxy(request: NextRequest) {
     },
   });
 
+  const sessionStarted = performance.now();
   const { data, error } = await auth.auth.getSession();
+  const sessionDuration = performance.now() - sessionStarted;
   if (error || !data.session) return login();
   // The cookie supplies a token only. FastAPI verifies it and reads current roles.
+  const identityStarted = performance.now();
   const identity = await identityRequest<Identity>("/me", data.session.access_token);
+  const identityDuration = performance.now() - identityStarted;
   if (!identity.data) {
     if (identity.status === 401) return login();
     return move("/auth/verify", { error: identity.status === 403 ? "restricted" : "unavailable" });
@@ -79,6 +83,7 @@ export async function proxy(request: NextRequest) {
     for (const cookie of cookies) response.cookies.set(cookie);
   }
   response.headers.set("Cache-Control", "private, no-store");
+  response.headers.append("Server-Timing", `session;dur=${sessionDuration.toFixed(1)}, identity;dur=${identityDuration.toFixed(1)}`);
   return response;
 }
 
