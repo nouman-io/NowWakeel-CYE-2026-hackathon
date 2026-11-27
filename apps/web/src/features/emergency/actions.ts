@@ -32,7 +32,7 @@ export async function saveIntake(_state:AuthState,data:FormData):Promise<AuthSta
   const lat=field(data,"latitude"),lon=field(data,"longitude");
   const sLat=field(data,"searchLatitude"),sLon=field(data,"searchLongitude");
   const radiusRaw=Number(field(data,"radiusKm")||"10");
-  const radiusKm=radiusRaw===5?5:10;
+  const radiusKm=Number.isFinite(radiusRaw)?Math.min(400,Math.max(10,Math.round(radiusRaw))):10;
   const offerPkrRaw=field(data,"offerPkr");
   const offerPkr=offerPkrRaw?Number(offerPkrRaw):NaN;
   const offeredAmountMinor=Number.isFinite(offerPkr)&&offerPkr>0?Math.round(offerPkr*100):null;

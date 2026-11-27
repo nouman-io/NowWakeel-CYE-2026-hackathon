@@ -8,7 +8,7 @@ export type Intake = {
   city: string; district: string | null; address: string | null;
   latitude: number | null; longitude: number | null;
   searchLatitude: number | null; searchLongitude: number | null;
-  radiusKm: 5 | 10; offeredAmountMinor: number | null;
+  radiusKm: number; offeredAmountMinor: number | null;
   shareLocation: boolean; allowRouting: boolean;
   broadcastState?: BroadcastState; broadcastExpiresAt?: string | null;
 };

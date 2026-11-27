@@ -48,7 +48,7 @@ class Intake(Input):
     longitude: float | None = Field(default=None,ge=-180,le=180)
     searchLatitude: float | None = Field(default=None,ge=-90,le=90)
     searchLongitude: float | None = Field(default=None,ge=-180,le=180)
-    radiusKm: Literal[5, 10] = 10
+    radiusKm: int = Field(default=10, ge=5, le=400)
     offeredAmountMinor: int | None = Field(default=None,ge=0,le=100_000_000)
     shareLocation: bool = False
     allowRouting: bool = False
@@ -170,7 +170,7 @@ class SelectedLawyerView(BaseModel):
 class BroadcastStart(Input):
     intakeVersion: int = Field(ge=1, le=2_147_483_647)
     offeredAmountMinor: int | None = Field(default=None, ge=0, le=100_000_000)
-    radiusKm: Literal[5, 10] | None = None
+    radiusKm: int | None = Field(default=None, ge=10, le=400)
 
 
 OfferKind = Literal["ACCEPT", "COUNTER", "DECLINED"]

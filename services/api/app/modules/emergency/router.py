@@ -99,7 +99,7 @@ def online_lawyers(
     db: Db,
     latitude: float | None = Query(default=None, ge=-90, le=90),
     longitude: float | None = Query(default=None, ge=-180, le=180),
-    radiusKm: Literal[5, 10] = 10,
+    radiusKm: Annotated[int, Query(ge=10, le=400)] = 10,
     category: str | None = None,
     mode: str | None = None,
 ):

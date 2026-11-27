@@ -30,7 +30,9 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
       ? String(Math.round(initial.offeredAmountMinor / 100))
       : ""
   );
-  const [radiusKm, setRadiusKm] = useState<5 | 10>(initial?.radiusKm === 5 ? 5 : 10);
+  const [radiusKm, setRadiusKm] = useState<number>(
+    typeof initial?.radiusKm === "number" ? Math.min(400, Math.max(10, Math.round(initial.radiusKm))) : 10
+  );
 
   const initialCity = initial?.city ?? profile?.city ?? "";
   const savedLocation = punjabLocation(initialCity);
@@ -298,14 +300,33 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
           </section>
 
           <section className={styles.step} aria-labelledby="urgent-radius">
-            <h2 id="urgent-radius">Search radius</h2>
-            <p className={styles.sectionHint}>Choose how far from your pin to search.</p>
-            <div className="emergency-radius-group" role="group" aria-labelledby="urgent-radius">
-              {([5, 10] as const).map(radius => (
-                <label className="emergency-radius-option" key={radius}>
-                  <input type="radio" name="radiusKm" value={radius} checked={radiusKm === radius} onChange={() => setRadiusKm(radius)} />
-                  <span>{radius} km</span>
-                </label>
+            <h2 id="urgent-radius">Search radius ({radiusKm} km)</h2>
+            <p className={styles.sectionHint}>Choose how far from your pin to search (10 km – 400 km).</p>
+            <input type="hidden" name="radiusKm" value={radiusKm} />
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.65rem" }}>
+              <input
+                type="range"
+                aria-labelledby="urgent-radius"
+                min={10}
+                max={400}
+                step={5}
+                value={radiusKm}
+                onChange={(e) => setRadiusKm(Number(e.target.value))}
+                style={{ flex: 1 }}
+              />
+              <strong style={{ minWidth: "4.5rem", textAlign: "right" }}>{radiusKm} km</strong>
+            </div>
+            <div className="emergency-radius-group" role="group" aria-label="Quick radius presets">
+              {([10, 25, 50, 100, 200, 400] as const).map(radius => (
+                <button
+                  key={radius}
+                  type="button"
+                  data-no-loading
+                  className={radiusKm === radius ? "emergency-pill emergency-pill--active" : "emergency-pill"}
+                  onClick={() => setRadiusKm(radius)}
+                >
+                  {radius} km
+                </button>
               ))}
             </div>
             {!coords && <p>Without a pin, results use your service area.</p>}

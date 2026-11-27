@@ -34,7 +34,9 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
   const [offerPkr, setOfferPkr] = useState(
     initial.intake.offeredAmountMinor ? String(Math.round(initial.intake.offeredAmountMinor / 100)) : ""
   );
-  const [radiusKm, setRadiusKm] = useState<5 | 10>(initial.intake.radiusKm === 5 ? 5 : 10);
+  const [radiusKm, setRadiusKm] = useState<number>(
+    Math.min(400, Math.max(10, Math.round(initial.intake.radiusKm || 10)))
+  );
   const [busy, setBusy] = useState(false);
   const [choosingId, setChoosingId] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState("");
@@ -97,7 +99,7 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
     };
   }, [refreshDispatch]);
 
-  async function startOrUpdateBroadcast(nextRadius?: 5 | 10, nextOfferMinor?: number | null) {
+  async function startOrUpdateBroadcast(nextRadius?: number, nextOfferMinor?: number | null) {
     setBusy(true);
     setStatusMessage("");
     const parsedOffer = nextOfferMinor !== undefined
@@ -252,9 +254,22 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
           </div>
 
           <div className="emergency-dispatch-controls">
-            <div className="emergency-radius-bar">
-              <span>Radius:</span>
-              {([5, 10] as const).map((km) => (
+            <div className="emergency-radius-bar" style={{ flexWrap: "wrap" }}>
+              <span>Radius ({radiusKm} km):</span>
+              <input
+                type="range"
+                aria-label="Search radius in kilometers"
+                min={10}
+                max={400}
+                step={5}
+                disabled={busy}
+                value={radiusKm}
+                onChange={(e) => setRadiusKm(Number(e.target.value))}
+                onMouseUp={() => { if (isBroadcasting) void startOrUpdateBroadcast(radiusKm); }}
+                onTouchEnd={() => { if (isBroadcasting) void startOrUpdateBroadcast(radiusKm); }}
+                style={{ minWidth: "140px", flex: "1 1 140px" }}
+              />
+              {([10, 25, 50, 100, 200, 400] as const).map((km) => (
                 <button
                   key={km}
                   type="button"
@@ -384,17 +399,18 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
           {view.candidates.length === 0 ? (
             <p>
               No online advocate matches this category and mode {centerPoint ? `within ${intake.radiusKm} km` : "in your service area"}.{" "}
-              {centerPoint && radiusKm === 5 && (
+              {centerPoint && radiusKm < 400 && (
                 <button
                   type="button"
                   data-no-loading
                   className="emergency-pill"
                   onClick={() => {
-                    setRadiusKm(10);
-                    if (isBroadcasting) void startOrUpdateBroadcast(10);
+                    const nextKm = radiusKm < 50 ? 50 : radiusKm < 150 ? 150 : 400;
+                    setRadiusKm(nextKm);
+                    if (isBroadcasting) void startOrUpdateBroadcast(nextKm);
                   }}
                 >
-                  Expand to 10 km
+                  Expand to {radiusKm < 50 ? 50 : radiusKm < 150 ? 150 : 400} km
                 </button>
               )}
             </p>
