@@ -23,10 +23,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
 }
 
 async function DriverConsole({ offset }: { offset: number }) {
-  const [radar, result] = await Promise.all([
-    getCatalog<RadarView>("/emergency/radar", true),
-    getCatalog<Result<Summary>>(`/emergency/requests?view=lawyer&offset=${offset}`, true),
-  ]);
+  const radarRequest = getCatalog<RadarView>("/emergency/radar", true);
+  const assigned = getCatalog<Result<Summary>>(`/emergency/requests?view=lawyer&offset=${offset}`, true)
+    .then(({ data }) => data ?? { items: [], nextOffset: null })
+    .catch(() => ({ items: [], nextOffset: null }));
+  const radar = await radarRequest;
   return <>
     <UrgentLive />
     {!radar.data ? (
@@ -36,9 +37,8 @@ async function DriverConsole({ offset }: { offset: number }) {
     ) : (
       <LawyerDriverConsole
         initialRadar={radar.data}
-        assigned={result.data?.items ?? []}
+        assigned={assigned}
         offset={offset}
-        nextOffset={result.data?.nextOffset ?? null}
         incomingCalls={<IncomingCalls lawyer />}
       />
     )}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { fee } from "@/lib/catalog/format";
 import type { BroadcastFeedItem, Presence, RadarView, Summary } from "./api";
 import { categories, categoryLabel, modeLabel, urgentModes } from "./constants";
@@ -38,13 +38,11 @@ export function LawyerDriverConsole({
   initialRadar,
   assigned,
   offset,
-  nextOffset,
   incomingCalls,
 }: {
   initialRadar: RadarView;
-  assigned: Summary[];
+  assigned: Promise<AssignedPage>;
   offset: number;
-  nextOffset: number | null;
   incomingCalls?: ReactNode;
 }) {
   const router = useRouter();
@@ -71,7 +69,7 @@ export function LawyerDriverConsole({
   const [pinMode, setPinMode] = useState(false);
   const [radarRadiusKm, setRadarRadiusKm] = useState<number>(400);
   const [prefsOpen, setPrefsOpen] = useState(false);
-  const [tab, setTab] = useState<"radar" | "assigned">(initialRadar.items.length > 0 || assigned.length === 0 ? "radar" : "assigned");
+  const [tab, setTab] = useState<"radar" | "assigned">(offset > 0 ? "assigned" : "radar");
   const [selectedId, setSelectedId] = useState<string | null>(initialRadar.items[0]?.intakeId ?? null);
   const [togglingOnline, setTogglingOnline] = useState(false);
   const [counterOpen, setCounterOpen] = useState<string | null>(null);
@@ -357,8 +355,6 @@ export function LawyerDriverConsole({
     setSelectedModes((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]));
   }
 
-  const activeAssigned = assigned.filter((a) => a.state === "ACTIVE" || a.state === "PENDING_ACCEPTANCE");
-
   return (
     <div className={styles.driverShell}>
       <div className={styles.driverMapPane}>
@@ -517,7 +513,7 @@ export function LawyerDriverConsole({
             className={`${styles.driverTab} ${tab === "assigned" ? styles.driverTabActive : ""}`}
             onClick={() => setTab("assigned")}
           >
-            Assigned ({activeAssigned.length > 0 ? activeAssigned.length : assigned.length})
+            Assigned<Suspense fallback={null}><AssignedCount requests={assigned} /></Suspense>
           </button>
         </div>
 
@@ -708,38 +704,58 @@ export function LawyerDriverConsole({
           ) : (
             <>
               {incomingCalls}
-              {assigned.length === 0 ? (
-                <div className={styles.driverCard}>
-                  <p className="emergency-muted" style={{ margin: 0 }}>No urgent requests assigned to you yet.</p>
-                </div>
-              ) : (
-                assigned.map((item) => (
-                  <Link
-                    key={item.id}
-                    href={`/lawyer/urgent/${item.id}`}
-                    className={styles.driverCard}
-                    style={{ textDecoration: "none", color: "inherit" }}
-                  >
-                    <div className={styles.driverCardHead}>
-                      <strong>{categoryLabel(item.category)}</strong>
-                      <span className="emergency-tag">{item.state.replaceAll("_", " ")}</span>
-                    </div>
-                    <div className={styles.driverMetaRow}>
-                      <span>{modeLabel(item.mode)}</span>
-                      <span>{item.city}</span>
-                      <span>Open Trip →</span>
-                    </div>
-                  </Link>
-                ))
-              )}
-              <div className="emergency-actions">
-                {offset > 0 && <Link href={`/lawyer/urgent?offset=${Math.max(0, offset - 20)}`}>Previous</Link>}
-                {nextOffset !== null && <Link href={`/lawyer/urgent?offset=${nextOffset}`}>Next</Link>}
-              </div>
+              <Suspense fallback={<p role="status">Loading assigned requests…</p>}>
+                <AssignedRequests requests={assigned} offset={offset} />
+              </Suspense>
             </>
           )}
         </div>
       </aside>
     </div>
+  );
+}
+
+type AssignedPage = { items: Summary[]; nextOffset: number | null };
+
+function AssignedCount({ requests }: { requests: Promise<AssignedPage> }) {
+  const { items } = use(requests);
+  const active = items.filter(({ state }) => state === "ACTIVE" || state === "PENDING_ACCEPTANCE");
+  return <> ({active.length || items.length})</>;
+}
+
+function AssignedRequests({ requests, offset }: { requests: Promise<AssignedPage>; offset: number }) {
+  const { items: assigned, nextOffset } = use(requests);
+  return (
+    <>
+      {assigned.length === 0 ? (
+        <div className={styles.driverCard}>
+          <p className="emergency-muted" style={{ margin: 0 }}>No urgent requests assigned to you yet.</p>
+        </div>
+      ) : (
+        assigned.map((item) => (
+          <Link
+            key={item.id}
+            prefetch={false}
+            href={`/lawyer/urgent/${item.id}`}
+            className={styles.driverCard}
+            style={{ textDecoration: "none", color: "inherit" }}
+          >
+            <div className={styles.driverCardHead}>
+              <strong>{categoryLabel(item.category)}</strong>
+              <span className="emergency-tag">{item.state.replaceAll("_", " ")}</span>
+            </div>
+            <div className={styles.driverMetaRow}>
+              <span>{modeLabel(item.mode)}</span>
+              <span>{item.city}</span>
+              <span>Open Trip →</span>
+            </div>
+          </Link>
+        ))
+      )}
+      <div className="emergency-actions">
+        {offset > 0 && <Link href={`/lawyer/urgent?offset=${Math.max(0, offset - 20)}`}>Previous</Link>}
+        {nextOffset !== null && <Link href={`/lawyer/urgent?offset=${nextOffset}`}>Next</Link>}
+      </div>
+    </>
   );
 }
