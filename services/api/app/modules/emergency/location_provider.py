@@ -46,6 +46,8 @@ class LocationProviders:
             response = self.http.get(url, params=params)
             if response.status_code == 429:
                 raise HTTPException(429, "LOCATION_PROVIDER_RATE_LIMIT")
+            if not route and response.status_code in {401, 403}:
+                raise HTTPException(503, "MAPTILER_CREDENTIALS_REJECTED")
             if route and response.status_code == 400 and response.json().get("code") in {"NoRoute", "NoSegment"}:
                 raise HTTPException(404, "ROAD_ROUTE_NOT_FOUND")
             response.raise_for_status()
@@ -61,8 +63,9 @@ class LocationProviders:
     def geocode(self, value: str, *, reverse=False) -> Places:
         if not self.key:
             raise HTTPException(503, "MAPTILER_NOT_CONFIGURED")
-        params = {"key": self.key, "limit": 5}
+        params = {"key": self.key}
         if not reverse:
+            params["limit"] = 5
             params["country"] = "pk"
         data = self._get(f"https://api.maptiler.com/geocoding/{quote(value, safe=',')}.json", params)
         features = data.get("features")

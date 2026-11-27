@@ -7,7 +7,8 @@ export type RoadRoute = {
 };
 
 export const locationErrors: Record<string, string> = {
-  MAPTILER_NOT_CONFIGURED: "Address search is unavailable. Enter the meeting address manually.",
+  MAPTILER_NOT_CONFIGURED: "Address search is unavailable. Use GPS, a map pin, or your service area.",
+  MAPTILER_CREDENTIALS_REJECTED: "The configured MapTiler key was rejected. Use GPS, a map pin, or your service area.",
   OSRM_NOT_CONFIGURED: "Road routing is unavailable.",
   LOCATION_PROVIDER_TIMEOUT: "The location provider took too long to respond. Try again.",
   LOCATION_PROVIDER_RATE_LIMIT: "The location provider is busy. Wait a moment before trying again.",
@@ -41,17 +42,20 @@ export async function geocodePlaces(operation: "search" | "reverse", query: URLS
   const response = await fetch(`/api/emergency-locations/${operation}?${query}`, { cache: "no-store" });
   if (response.ok) return (await response.json() as { items: Place[] }).items;
   const problem = await response.json().catch(() => null);
-  const key = process.env.NEXT_PUBLIC_MAPTILER_KEY;
+  if (response.status === 401) throw Error("Sign in again to search for an address.");
+  const key = process.env.NEXT_PUBLIC_MAPTILER_KEY?.trim();
+  const browserFallback = problem?.code === "MAPTILER_NOT_CONFIGURED"
+    || problem?.code === "MAPTILER_CREDENTIALS_REJECTED";
   if (problem?.code === "MAPTILER_NOT_CONFIGURED" && !key) {
     return nominatimFallback(operation, query);
   }
-  if (problem?.code !== "MAPTILER_NOT_CONFIGURED" || !key) {
+  if (!browserFallback || !key) {
     throw Error(locationErrors[problem?.code] ?? "Address lookup could not be completed.");
   }
   // An origin-restricted public key works in the browser. Server geocoding uses a separate key.
   const value = operation === "reverse"
     ? `${query.get("longitude")},${query.get("latitude")}` : query.get("q") ?? "";
-  const options = new URLSearchParams({ key, limit: "5", ...(operation === "search" ? { country: "pk" } : {}) });
+  const options = new URLSearchParams({ key, ...(operation === "search" ? { limit: "5", country: "pk" } : {}) });
   let upstream: Response;
   try {
     upstream = await fetch(`https://api.maptiler.com/geocoding/${encodeURIComponent(value)}.json?${options}`, {
@@ -60,6 +64,9 @@ export async function geocodePlaces(operation: "search" | "reverse", query: URLS
   } catch (error) {
     throw Error(locationErrors[(error as Error).name === "TimeoutError"
       ? "LOCATION_PROVIDER_TIMEOUT" : "LOCATION_PROVIDER_UNAVAILABLE"]);
+  }
+  if (upstream.status === 401 || upstream.status === 403) {
+    throw Error("MapTiler rejected address search for this site. Use GPS, a map pin, or your service area.");
   }
   if (!upstream.ok) throw Error(locationErrors[upstream.status === 429
     ? "LOCATION_PROVIDER_RATE_LIMIT" : "LOCATION_PROVIDER_UNAVAILABLE"]);
