@@ -2,5 +2,5 @@
 import { AdminFinance } from "@/features/finance/demo";
 
 export default function Page(){
-  return <RoutePage title="Demo finance" description="Private administrative operations"><AdminFinance view="payments"/></RoutePage>;
+  return <RoutePage title="Demo finance" description="Track simulated payments, refunds, and lawyer payouts."><AdminFinance view="payments"/></RoutePage>;
 }

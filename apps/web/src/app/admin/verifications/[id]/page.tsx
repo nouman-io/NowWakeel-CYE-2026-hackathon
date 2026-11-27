@@ -1,32 +1,63 @@
-import { RoutePage } from "@/components/route-page";
+import Link from "next/link";
 import { ErrorState } from "@/components/shell";
+import { WorkspaceIcon } from "@/components/workspace/icons";
+import { AdminHeadingArt } from "@/components/workspace/admin-heading-art";
 import { ClaimForm, DecisionForm, DocumentLinks } from "@/components/verification/forms";
 import { History, ProfessionalDetails, VerificationStatus } from "@/components/verification/detail";
 import { getVerification } from "@/lib/verification/api";
 import type { Application, VerificationSummary } from "@/lib/verification/types";
 import { requireUuid } from "@/lib/route-params";
+import styles from "./review.module.css";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const id = requireUuid((await params).id);
   const result = await getVerification<Application | VerificationSummary>(`/admin/verifications/${id}`);
-  return <RoutePage title="Verification application" description="Check that each attachment is readable, complete, and belongs in its listed slot. Compare the applicant’s details with the uploaded evidence." links={[
-    { href: "/admin/verifications", label: "Back to verification queue" },
-  ]}>
-    {"error" in result ? <ErrorState>This application is unavailable or outside your assigned reviews.</ErrorState>
-      : <Review app={result.data} />}
-  </RoutePage>;
+  return (
+    <section className={styles.page} aria-labelledby="verification-title">
+      <Link className={styles.back} href="/admin/verifications">
+        <WorkspaceIcon name="arrow" /> Back to verification queue
+      </Link>
+      <header className={styles.heading} data-admin-heading>
+        <div>
+          <h1 id="verification-title">Verification application</h1>
+          <p>Compare the applicant’s details with the uploaded evidence.</p>
+        </div>
+        {"data" in result && <div className={styles.status} data-state={result.data.state}>
+          <WorkspaceIcon name="shield" />
+          <VerificationStatus state={result.data.state} />
+        </div>}
+        <AdminHeadingArt />
+      </header>
+      {"error" in result ? <ErrorState>This application is unavailable or outside your assigned reviews.</ErrorState>
+        : <Review app={result.data} />}
+    </section>
+  );
 }
 
 function Review({ app }: { app: Application | VerificationSummary }) {
   return <>
-    <VerificationStatus state={app.state} />
-    {app.state === "SUBMITTED" && <ClaimForm app={app} />}
-    {"profile" in app && <>
-      <ProfessionalDetails app={app} />
-      {app.state === "UNDER_REVIEW" && <><DocumentLinks app={app} />
-        <p>Request replacements for any attachments you cannot read or verify.</p>
-        <DecisionForm app={app} /></>}
-      <History app={app} />
-    </>}
+    {app.state === "SUBMITTED" && <section className={styles.card} aria-labelledby="claim-title">
+      <h2 id="claim-title">Review assignment</h2>
+      <ClaimForm app={app} />
+    </section>}
+    {"profile" in app && <div className={styles.columns}>
+      <section className={`${styles.card} ${styles.details}`} aria-labelledby="applicant-title">
+        <h2 id="applicant-title">Applicant details</h2>
+        <ProfessionalDetails app={app} />
+      </section>
+      <div className={styles.sidebar}>
+        {app.state === "UNDER_REVIEW" && <>
+          <section className={`${styles.card} ${styles.evidence}`} aria-label="Uploaded evidence">
+            <DocumentLinks app={app} />
+          </section>
+          <section className={styles.card} aria-labelledby="decision-title">
+            <h2 id="decision-title">Review decision</h2>
+            <p>Check that each document is readable, complete, and in the correct slot. Request a replacement for any document you cannot verify.</p>
+            <DecisionForm app={app} />
+          </section>
+        </>}
+        <div className={`${styles.card} ${styles.history}`}><History app={app} /></div>
+      </div>
+    </div>}
   </>;
 }

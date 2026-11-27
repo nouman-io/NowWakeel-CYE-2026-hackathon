@@ -1,5 +1,7 @@
 ﻿import Link from "next/link";
 
+import { AdminHeadingArt } from "./workspace/admin-heading-art";
+
 type SettingsGroup = {
   title: string;
   items: readonly { title: string; description: string; href: string }[];
@@ -10,9 +12,10 @@ export function PortalSettings({ title, description, groups }: {
 }) {
   return (
     <section className="portal-settings">
-      <header className="portal-settings-heading">
+      <header className="portal-settings-heading" data-admin-heading>
         <h1>{title}</h1>
         <p>{description}</p>
+        <AdminHeadingArt />
       </header>
       {groups.map((group) => (
         <section className="panel settings-group" key={group.title}>

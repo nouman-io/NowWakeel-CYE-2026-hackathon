@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import {useRouter} from "next/navigation";
-import {useCallback,useEffect,useRef,useState,type FormEvent} from "react";
+import {useCallback,useEffect,useRef,useState,type FormEvent,type ReactNode} from "react";
+import styles from "./restrictions.module.css";
 
 export const DEMO="DEMO — NO REAL MONEY";
 const pkr=(amount:number|string)=>`PKR ${(Number(amount)/100).toLocaleString("en-PK",{minimumFractionDigits:2,maximumFractionDigits:2})}`;
@@ -58,9 +59,9 @@ function useResource<T>(path:string){
   }
   return {data,error,busy,load,send};
 }
-function Status({error,loading,retry}:{error:string;loading:boolean;retry:()=>void}){
+function Status({error,loading,retry,loadingLabel="Loading…"}:{error:string;loading:boolean;retry:()=>void;loadingLabel?:string}){
   return <>{error&&<p role="alert">{error} <button type="button" onClick={retry}>Retry</button></p>}
-    {!error&&loading&&<p role="status">Loading…</p>}</>;
+    {!error&&loading&&<p role="status">{loadingLabel}</p>}</>;
 }
 function Disclosure(){return <p><strong>{DEMO}</strong></p>}
 function Breakdown({amount,share}:{amount:number;share:number}){
@@ -209,22 +210,12 @@ function AdminAction({label,disabled,onAction,alternative}:{label:string;disable
 }
 export function AdminFinance({view}:{view:"payments"|"reviews"|"disputes"|"accounts"|"audit"}){
   const state=useResource<Overview>("admin/demo-finance"),data=state.data;
+  if (view === "accounts") return <AccountRestrictions state={state} />;
+  if (view === "payments") return <AdminPayments state={state} />;
   return <><Disclosure/><Status error={state.error} loading={!data} retry={state.load}/>
     <nav aria-label="Demo operations"><Link href="/admin/payments">Payments</Link>{" · "}
       <Link href="/admin/content">Reviews</Link>{" · "}<Link href="/admin/disputes">Disputes</Link>{" · "}
       <Link href="/admin/users">Restrictions</Link>{" · "}<Link href="/admin/audit">Audit</Link></nav>
-    {data&&view==="payments"&&<>
-      <p>Platform simulated revenue {pkr(data.totals.platform_minor)} · Lawyer simulated earnings {pkr(data.totals.lawyer_minor)}</p>
-      <h2>Transactions</h2>{!data.payments.length&&<p>No demo transactions.</p>}
-      <ul>{data.payments.map(row=><li key={row.id}>{row.id} · {row.service_name} · {pkr(row.amount_minor)} · {row.state}</li>)}</ul>
-      <h2>Refund requests</h2>{!data.refunds.length&&<p>No demo refund requests.</p>}
-      <ul>{data.refunds.map(item=><li key={item.id}>{item.payment_id} · {pkr(item.amount_minor)} · {item.state} · {item.reason}
-        {item.state==="REQUESTED"&&<AdminAction label="Approve demo refund" alternative="Reject refund"
-          disabled={state.busy} onAction={(reason,approve)=>void state.send(`admin/demo-refunds/${item.id}/decision`,{reason,approve})}/>}</li>)}</ul>
-      <h2>Lawyer earnings</h2><ul>{data.lawyers.map(row=><li key={row.lawyer_id}>{row.name} · {pkr(row.lawyer_minor)}</li>)}</ul>
-      <h2>Ledger</h2><ul>{data.ledger.map(row=><li key={row.id}>{row.payment_id} · {row.refund_id?"Refund":"Demo payment"}
-        {" · "}Platform {pkr(row.platform_minor)} · Lawyer {pkr(row.lawyer_minor)} · {stamp(row.created_at)}</li>)}</ul>
-    </>}
     {data&&view==="reviews"&&<>
       {!data.reviews.length&&<p>No reviews to moderate.</p>}
       <ul>{data.reviews.map(row=><li key={row.id}>{row.rating}/5 · {row.body} · {row.hidden?"Hidden":"Visible"} · {row.reports} reports
@@ -238,27 +229,118 @@ export function AdminFinance({view}:{view:"payments"|"reviews"|"disputes"|"accou
         {!row.resolution&&<AdminAction label="Resolve dispute" disabled={state.busy}
           onAction={reason=>void state.send(`admin/demo-disputes/${row.id}/resolve`,{reason})}/>}</li>)}</ul>
     </>}
-    {data&&view==="accounts"&&<>
-      <form onSubmit={event=>{
-        event.preventDefault();const fields=new FormData(event.currentTarget);
-        void state.send("admin/demo-restrictions",{userId:fields.get("userId"),scope:fields.get("scope"),reason:fields.get("reason")});
-      }}><label>Account <input name="userId" required list="demo-restriction-accounts"/></label>
-        <datalist id="demo-restriction-accounts">{data.accounts.map(account=><option key={account.id} value={account.id}>
-          {account.display_name??"Account"} · {account.status} · {account.roles.join(", ")}
-        </option>)}</datalist>
-        <label>Restriction <select name="scope"><option value="ACCOUNT">Suspend account access</option>
-          <option value="BOOKINGS">Restrict booking activity</option></select></label>
-        <label>Reason <input name="reason" required maxLength={500}/></label>
-        <button type="submit" disabled={state.busy}>Apply restriction</button></form>
-      {!data.restrictions.length&&<p>No active restrictions.</p>}
-      <ul>{data.restrictions.map(row=><li key={row.id}>{row.user_id} · {row.scope} · {row.reason}
-        <AdminAction label="Revoke restriction" disabled={state.busy}
-          onAction={reason=>void state.send(`admin/demo-restrictions/${row.id}/revoke`,{reason})}/></li>)}</ul>
-    </>}
     {data&&view==="audit"&&<>
       {!data.audit.length&&<p>No demo operations recorded.</p>}
       <ul>{data.audit.map(row=><li key={row.id}>{row.action} · {row.subject_id} · Actor {row.actor_id}
         {" · "}{stamp(row.created_at)} {row.detail.reason}</li>)}</ul>
     </>}
   </>;
+}
+
+function FinanceToolbar({ active }: { active: string }) {
+  return <div className={styles.toolbar}>
+    <strong className={styles.badge}>{DEMO}</strong>
+    <nav aria-label="Demo operations">
+      {[
+        ["/admin/payments", "Payments"], ["/admin/content", "Reviews"], ["/admin/disputes", "Disputes"],
+        ["/admin/users", "Restrictions"], ["/admin/audit", "Audit"],
+      ].map(([href, label]) => <Link key={href} href={href} aria-current={active === href ? "page" : undefined}>{label}</Link>)}
+    </nav>
+  </div>;
+}
+
+function FinanceRecords({ id, title, empty, rows }: { id: string; title: string; empty: string; rows: ReactNode[] }) {
+  return <section className={styles.card} aria-labelledby={id}>
+    <h2 id={id}>{title} <span className={styles.count}>{rows.length}</span></h2>
+    {rows.length ? <ul className={styles.records}>{rows}</ul> : <p className={styles.empty}>{empty}</p>}
+  </section>;
+}
+
+function AdminPayments({ state }: { state: ReturnType<typeof useResource<Overview>> }) {
+  const { data, error, busy, load, send } = state;
+  return <div className={styles.workspace}>
+    <FinanceToolbar active="/admin/payments" />
+    <Status error={error} loading={!data} retry={load} loadingLabel="Loading demo payments…" />
+    {data && <>
+      <dl className={styles.metrics}>
+        <div><dt>Simulated platform revenue</dt><dd>{pkr(data.totals.platform_minor)}</dd></div>
+        <div><dt>Simulated lawyer earnings</dt><dd>{pkr(data.totals.lawyer_minor)}</dd></div>
+      </dl>
+      <div className={styles.paymentSections}>
+        <FinanceRecords id="transactions" title="Transactions" empty="No demo transactions." rows={data.payments.map(row => (
+          <li key={row.id}><strong>{row.service_name} · {pkr(row.amount_minor)}</strong>
+            <p>{row.state.replaceAll("_", " ")}</p><code>{row.id}</code></li>
+        ))} />
+        <FinanceRecords id="refunds" title="Refund requests" empty="No demo refund requests." rows={data.refunds.map(item => (
+          <li key={item.id}><strong>{pkr(item.amount_minor)} · {item.state.replaceAll("_", " ")}</strong>
+            <p>Payment <code>{item.payment_id}</code></p><p>{item.reason}</p>
+            {item.state === "REQUESTED" && <AdminAction label="Approve demo refund" alternative="Reject refund"
+              disabled={busy} onAction={(reason, approve) => void send(`admin/demo-refunds/${item.id}/decision`, { reason, approve })} />}
+          </li>
+        ))} />
+        <FinanceRecords id="lawyer-earnings" title="Lawyer earnings" empty="No simulated earnings recorded." rows={data.lawyers.map(row => (
+          <li key={row.lawyer_id}><strong>{row.name}</strong><p>{pkr(row.lawyer_minor)}</p></li>
+        ))} />
+        <FinanceRecords id="ledger" title="Ledger" empty="No ledger entries recorded." rows={data.ledger.map(row => (
+          <li key={row.id}><strong>{row.refund_id ? "Refund" : "Demo payment"}</strong> · <time dateTime={row.created_at}>{stamp(row.created_at)}</time>
+            <p>Platform {pkr(row.platform_minor)} · Lawyer {pkr(row.lawyer_minor)}</p><code>{row.payment_id}</code>
+          </li>
+        ))} />
+      </div>
+    </>}
+  </div>;
+}
+
+function AccountRestrictions({ state }: { state: ReturnType<typeof useResource<Overview>> }) {
+  const { data, error, busy, load, send } = state;
+
+  function applyRestriction(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    void send("admin/demo-restrictions", {
+      userId: fields.get("userId"),
+      scope: fields.get("scope"),
+      reason: fields.get("reason"),
+    });
+  }
+
+  return (
+    <div className={styles.workspace}>
+      <FinanceToolbar active="/admin/users" />
+      <Status error={error} loading={!data} retry={load} loadingLabel="Loading account restrictions…" />
+      {data && <>
+        <section className={styles.card} aria-labelledby="apply-restriction">
+          <h2 id="apply-restriction">Apply a restriction</h2>
+          <form className={styles.form} onSubmit={applyRestriction}>
+            <label>Account <input name="userId" required list="demo-restriction-accounts" placeholder="Search or enter an account ID" /></label>
+            <datalist id="demo-restriction-accounts">{data.accounts.map(account => (
+              <option key={account.id} value={account.id}>
+                {account.display_name ?? "Account"} · {account.status} · {account.roles.join(", ")}
+              </option>
+            ))}</datalist>
+            <label>Restriction <select name="scope">
+              <option value="ACCOUNT">Suspend account access</option>
+              <option value="BOOKINGS">Restrict booking activity</option>
+            </select></label>
+            <label>Reason <input name="reason" required maxLength={500} placeholder="Why is this restriction needed?" /></label>
+            <button type="submit" disabled={busy}>Apply restriction</button>
+          </form>
+        </section>
+        <section className={styles.card} aria-labelledby="active-restrictions">
+          <h2 id="active-restrictions">Active restrictions <span className={styles.count}>{data.restrictions.length}</span></h2>
+          {data.restrictions.length === 0 ? <p className={styles.empty}>No active restrictions.</p> : (
+            <ul className={styles.records}>{data.restrictions.map(row => (
+              <li key={row.id}>
+                <strong>{row.user_id}</strong>
+                <p>{row.scope === "ACCOUNT" ? "Account access suspended" : row.scope === "BOOKINGS" ? "Booking activity restricted" : row.scope}</p>
+                <p>{row.reason}</p>
+                <AdminAction label="Revoke restriction" disabled={busy}
+                  onAction={reason => void send(`admin/demo-restrictions/${row.id}/revoke`, { reason })} />
+              </li>
+            ))}</ul>
+          )}
+        </section>
+      </>}
+    </div>
+  );
 }

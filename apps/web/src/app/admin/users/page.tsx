@@ -2,5 +2,5 @@
 import { AdminFinance } from "@/features/finance/demo";
 
 export default function Page(){
-  return <RoutePage title="Account restrictions" description="Private administrative operations"><AdminFinance view="accounts"/></RoutePage>;
+  return <RoutePage title="Account restrictions" description="Manage account access and booking restrictions in the demo workspace."><AdminFinance view="accounts"/></RoutePage>;
 }

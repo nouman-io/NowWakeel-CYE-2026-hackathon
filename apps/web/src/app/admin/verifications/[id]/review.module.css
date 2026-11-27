@@ -1,0 +1,97 @@
+.page {
+  display: grid;
+  gap: 20px;
+}
+
+.page .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.back svg { transform: rotate(180deg); }
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  padding: clamp(20px, 3vw, 32px);
+  border-left: 4px solid var(--brand-gold);
+  background: var(--brand-navy);
+  color: #fff;
+}
+
+.heading h1 { color: inherit; }
+.page .heading > div:first-child p { color: #cbd5e1; }
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #e8eef7;
+  color: #29374d;
+  font-size: .8125rem;
+}
+
+.page .status p { color: inherit; }
+.status[data-state="APPROVED"] { background: #dff4e6; color: #165b37; }
+.status[data-state="REJECTED"] { background: #ffe5e5; color: #8a2630; }
+.status:is([data-state="UNDER_REVIEW"], [data-state="CHANGES_REQUESTED"]) {
+  background: #fff2c5;
+  color: #684700;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.sidebar { display: grid; gap: 20px; min-width: 0; }
+
+.card {
+  min-width: 0;
+  padding: clamp(18px, 2.2vw, 26px);
+  border: 1px solid #e1e6ed;
+  background: #fff;
+}
+
+.page .card h2 { margin: 0 0 14px; }
+.card form { margin-top: 14px; }
+
+.details dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  margin: 0;
+}
+
+.details dl > div {
+  min-width: 0;
+  border-top: 1px solid #e9edf2;
+  padding: 12px 0;
+}
+
+.details dt { color: #596477; font-size: .8125rem; }
+.details dd { margin: 4px 0 0; color: var(--brand-navy); font-weight: 600; }
+
+.card :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+.card li { border-top: 1px solid #e9edf2; padding: 10px 0; overflow-wrap: anywhere; }
+.page .evidence a { text-decoration: underline; text-underline-offset: 3px; }
+.history time { color: #596477; font-size: .8125rem; }
+.history li p { margin-top: 4px; }
+
+@media (max-width: 1100px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 540px) {
+  .details dl { grid-template-columns: minmax(0, 1fr); }
+}

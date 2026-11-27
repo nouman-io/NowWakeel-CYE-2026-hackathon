@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AccountPicture, ProfilePicture } from "./picture";
 import { WorkspaceIcon, type WorkspaceIconName } from "../workspace/icons";
+import { AdminHeadingArt } from "../workspace/admin-heading-art";
 import styles from "./profile.module.css";
 
 export function ProfileSection({ title, description, icon, children }: {
@@ -24,10 +25,11 @@ export function AccountProfile({ role, name, children }: {
   const title = { client: "Client", lawyer: "Lawyer", admin: "Admin" }[role];
   return (
     <div className={styles.profile}>
-      <header className={styles.heading}>
+      <header className={styles.heading} data-admin-heading={role === "admin" || undefined}>
         <div className="workspace-eyebrow">Account settings</div>
         <h1>Your profile</h1>
         <p>{role === "client" ? "Manage your personal details and legal service preferences." : "Review your account details and manage your workspace preferences."}</p>
+        {role === "admin" && <AdminHeadingArt />}
       </header>
       <section className={styles.banner} aria-label="Account overview">
         <div className={styles.bannerIdentity}>

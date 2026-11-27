@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Card, EmptyTable } from "./shell";
 import { Navigation, type NavigationLink } from "./navigation";
+import { AdminHeadingArt } from "./workspace/admin-heading-art";
 
 export function RoutePage({ title, description, links, columns, children }: {
   title: string;
@@ -11,9 +12,10 @@ export function RoutePage({ title, description, links, columns, children }: {
 }) {
   return (
     <section className="route-page">
-      <header className="workspace-route-heading">
+      <header className="workspace-route-heading" data-admin-heading>
         <h1>{title}</h1>
         {!columns && <p className="description">{description}</p>}
+        <AdminHeadingArt />
       </header>
       {columns && <EmptyTable columns={columns} caption={title} message={description} />}
       {children && <Card>{children}</Card>}

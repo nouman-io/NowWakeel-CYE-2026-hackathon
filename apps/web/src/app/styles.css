@@ -49,10 +49,29 @@ main {
 }
 main:has(> [data-public-editorial]), main:has(> [data-auth-viewport]), main:has(> [data-workspace-dashboard]) { max-width: none; padding: 0; }
 
-/* Keep the portal shape consistent across shared components and feature stylesheets. */
-[data-workspace-dashboard],
-[data-workspace-dashboard] :not(.loading-spinner, input[type="radio"]) {
+/* Apply square corners across public pages, auth screens, and workspaces. */
+:where(:not(.loading-spinner, input[type="radio"])),
+:where(:not(button:disabled, button[data-loading="true"]))::before,
+*::after {
   border-radius: 0 !important;
+}
+
+svg rect {
+  rx: 0;
+  ry: 0;
+}
+
+[data-workspace-dashboard] [data-admin-heading]:has(> [data-admin-heading-art]) {
+  position: relative;
+  min-height: 124px;
+  padding-inline-end: calc(clamp(20px, 3vw, 32px) + 140px);
+}
+
+@media (max-width: 600px) {
+  [data-workspace-dashboard] [data-admin-heading]:has(> [data-admin-heading-art]) {
+    min-height: 96px;
+    padding-inline-end: calc(clamp(16px, 3vw, 24px) + 66px);
+  }
 }
 
 a { color: #0b543c; }
