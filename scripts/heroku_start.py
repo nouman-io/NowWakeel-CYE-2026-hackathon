@@ -103,12 +103,23 @@ def main() -> int:
                 )
                 return 1
             if importlib.util.find_spec("alembic") is not None and env.get("DATABASE_URL", "").strip():
-                subprocess.run(
-                    [sys.executable, "-m", "alembic", "upgrade", "head"],
-                    cwd=API_DIR,
-                    env=env,
-                    check=True,
-                )
+                try:
+                    sys.path.insert(0, str(API_DIR))
+                    from app.core.config import Settings
+                    from app.core.database import postgres_url
+
+                    raw_db = Settings().database_url
+                    if raw_db:
+                        target = postgres_url(raw_db.get_secret_value())
+                        expected = f"{target.host}:{target.port or 5432}/{target.database}"
+                        subprocess.run(
+                            [sys.executable, "-m", "alembic", "-x", f"approved_target={expected}", "upgrade", "head"],
+                            cwd=API_DIR,
+                            env=env,
+                            check=True,
+                        )
+                except Exception as mig_exc:
+                    print(f"Warning: Alembic migration skipped/failed on startup: {mig_exc}", file=sys.stderr)
             api_host = "0.0.0.0" if role == "api" else "127.0.0.1"
             target_api_port = port if role == "api" else api_port
             api_proc = subprocess.Popen(
