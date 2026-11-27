@@ -123,7 +123,7 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
         </button>
         <div className={styles.mapLegend}><span />{coords ? `${radiusKm} km search radius` : "Click the map to place your pin"}</div>
       </section>
-      <AuthForm action={saveIntake} label="Find nearby advocates →">
+      <AuthForm action={saveIntake} label="Find nearby lawyers">
         {initial && <>
           <input type="hidden" name="id" value={initial.id} />
           <input type="hidden" name="version" value={initial.version} />
@@ -138,13 +138,14 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
         </>}
         <div className={styles.controlPanel}>
           <header className={styles.hero}>
-            <span>Urgent legal assistance</span>
-            <h1>Every minute matters.</h1>
-            <p>Find legal assistance near your location.</p>
+            <span>Emergency assistance</span>
+            <h1>Find legal help near you</h1>
+            <p>Tell us where you are and what kind of help you need.</p>
           </header>
 
           <section className={`${styles.step} ${styles.locationStep}`} aria-labelledby="urgent-location">
             <h2 id="urgent-location">Your location</h2>
+            <p className={styles.sectionHint}>Search for an address, use your current location, or select a point on the map.</p>
             <div className={styles.addressSearch} id="urgent-address-search" data-expanded={showAddressSearch}>
               <WorkspaceIcon name="search" />
               <input type="search" aria-label="Search area or address" placeholder="Search area or address" value={query}
@@ -175,11 +176,11 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
             </div>
             {gps && <p role="status">{gps}</p>}
             {lookupStatus && <p role="status">{lookupStatus}</p>}
-            {places.length > 0 && <ul className="emergency-roster">{places.map((place, index) => (
-              <li key={`${place.label}-${index}`}><button type="button" data-no-loading className={styles.secondary} onClick={() => choose(place)}>{place.label}</button></li>
+            {places.length > 0 && <ul className={styles.placeResults}>{places.map((place, index) => (
+              <li key={`${place.label}-${index}`}><button type="button" data-no-loading onClick={() => choose(place)}><WorkspaceIcon name="pin" /><span>{place.label}</span></button></li>
             ))}</ul>}
             <details open={!area || undefined} onInvalidCapture={event => { event.currentTarget.open = true; }}>
-              <summary>Service area and pin options</summary>
+              <summary>Review city, district and pin</summary>
               <div className={styles.locationFields}>
                 <PakistanLocationFields initialCity={initialCity} value={location} onChange={setLocation} required />
               </div>
@@ -196,6 +197,7 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
 
           <section className={styles.step} aria-labelledby="urgent-problem">
             <h2 id="urgent-problem">What happened?</h2>
+            <p className={styles.sectionHint}>Choose the option that best describes your situation.</p>
             <fieldset className={styles.categories} aria-labelledby="urgent-problem">
               {quickCategories.map(([value, label, icon]) => (
                 <label key={value}>
@@ -214,8 +216,7 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
             </details>
             <TextField name="situation" label="Describe your legal problem" placeholder="What help do you need?"
               value={situation} onChange={e => setSituation(e.target.value)} required maxLength={1500} />
-            <details open={mode !== "PHONE" || Boolean(offerPkr) || undefined} onInvalidCapture={event => { event.currentTarget.open = true; }}>
-              <summary>Assistance mode and optional fee</summary>
+            <div className={styles.assistance}>
               <SelectField name="mode" label="Assistance mode" value={mode} required onChange={e => setMode(e.target.value)}
                 options={urgentModes.map(([value, label]) => ({ value, label }))} />
               {mode === "ON_SITE" && <>
@@ -225,11 +226,12 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
               </>}
               <InputField name="offerPkr" label="Optional consultation offer (PKR)" type="number" min={500} max={1000000} step={1}
                 value={offerPkr} onChange={e => setOfferPkr(e.target.value)} />
-            </details>
+            </div>
           </section>
 
           <section className={styles.step} aria-labelledby="urgent-radius">
             <h2 id="urgent-radius">Search radius</h2>
+            <p className={styles.sectionHint}>Choose how far from your pin to search.</p>
             <div className="emergency-radius-group" role="group" aria-labelledby="urgent-radius">
               {([5, 10] as const).map(radius => (
                 <label className="emergency-radius-option" key={radius}>

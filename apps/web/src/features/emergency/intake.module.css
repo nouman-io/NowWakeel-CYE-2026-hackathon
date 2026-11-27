@@ -187,3 +187,52 @@
 }
 
 .step :is(.categories, .extraCategories) { background: transparent; border: 0; padding: 0; }
+
+/* Emergency intake */
+.intake { display: grid; grid-template-columns: minmax(380px, 490px) minmax(0, 1fr); align-items: start; min-height: calc(100svh - 58px); background: #f4f6f8; --urgent-map-height: 100%; }
+.intake > form { grid-column: 1; grid-row: 1; top: auto; left: auto; width: 100%; max-height: none; overflow: visible; border: 0; border-radius: 0; box-shadow: none; }
+.controlPanel { overflow: visible; }
+.mapCard { position: sticky; grid-column: 2; grid-row: 1; top: 0; height: calc(100svh - 58px); min-height: 480px; }
+.mapHeader { top: 20px; left: 20px; max-width: calc(100% - 100px); }
+.hero { padding: 30px 28px 24px; }
+.hero > span { color: #7a610e; letter-spacing: .08em; }
+.hero > span::before, .hero::after { display: none; }
+.hero h1 { margin-top: 9px; font-size: 27px; line-height: 1.2; letter-spacing: -.025em; }
+.hero p { margin: 8px 0 0; color: #5d6b7d; line-height: 1.5; }
+.step { padding: 24px 28px; border-bottom: 1px solid #e8edf1; }
+.step h2 { margin-bottom: 5px; font-size: 17px; }
+.step .sectionHint { margin: 0 0 16px; color: #647286; font-size: 13px; line-height: 1.5; }
+.addressSearch { min-height: 48px; background: #fff; }
+.addressSearch input { font-size: 14px; }
+.addressSearch button { min-width: 38px; min-height: 38px; }
+.step .gps { display: flex; align-items: center; gap: 8px; min-height: 42px; color: #30445f; font-size: 13px; }
+.locationSummary { min-height: 60px; padding: 12px; }
+.locationSummary strong { font-size: 13px; line-height: 1.4; }
+.step details { margin-top: 16px; font-size: 13px; }
+.step summary { padding: 8px 0; }
+.categories { gap: 9px; margin-bottom: 14px; }
+.categories span { min-height: 76px; padding: 12px; font-size: 13px; }
+.placeResults { list-style: none; margin: 8px 0 0; padding: 0; border: 1px solid #dce2eb; border-radius: 8px; overflow: hidden; }
+.placeResults li + li { border-top: 1px solid #e8edf1; }
+.placeResults button { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 11px 12px; border: 0; border-radius: 0; background: #fff; color: #18283b; text-align: left; line-height: 1.4; font-size: 13px; }
+.placeResults button:hover { background: #f4f6f8; }
+.placeResults svg { flex: 0 0 auto; }
+.help { padding: 20px 28px; }
+.intake > form > button[type="submit"] { position: static; min-height: 50px; margin: 16px 28px 24px; }
+@media (max-width: 950px) {
+  .intake { display: flex; flex-direction: column; min-height: 0; --urgent-map-height: clamp(240px, 35svh, 360px); }
+  .mapCard { position: relative; order: 0; width: 100%; min-height: 0; height: var(--urgent-map-height); }
+  .intake > form { order: 1; margin: 0; border-radius: 0; }
+  .hero { padding: 24px 20px 20px; }
+  .step { padding: 22px 20px; }
+  .help { padding: 20px; }
+  .intake > form > button[type="submit"] { position: static; margin: 16px 20px 24px; box-shadow: none; }
+  .mapHeader { max-width: calc(100% - 90px); }
+}
+@media (max-width: 760px) {
+  .locationStep > h2, .locationStep .gps { display: flex; }
+  .locationSummary small { display: block; }
+  .locationStep .addressSearch[data-expanded="false"] { display: flex; }
+  .locationSummary { padding: 12px; }
+  .locationSummary .mobileLocation { display: none; }
+}
