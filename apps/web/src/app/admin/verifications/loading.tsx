@@ -1,5 +1,1 @@
-import { LoadingState } from "@/components/shell";
-
-export default function Loading() {
-  return <LoadingState>Loading verification…</LoadingState>;
-}
+export { default } from "../../loading";

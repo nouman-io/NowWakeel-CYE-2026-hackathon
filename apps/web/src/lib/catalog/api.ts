@@ -24,9 +24,10 @@ export async function catalogRequest(path: string, { authenticated = false, meth
   const token = authenticated ? await accessToken() : null;
   if (authenticated && !token) return new Response(null, { status: 401 });
   const origin = parseApiOrigin(process.env.WAKEELNOW_INTERNAL_API_ORIGIN || process.env.NEXT_PUBLIC_API_ORIGIN);
+  const publicTaxonomy = !authenticated && method === "GET" && path === "/practice-areas";
   try {
     return await fetch(`${origin}/api/v1${path}`, {
-      method, cache: "no-store", signal: AbortSignal.timeout(6500),
+      method, ...(publicTaxonomy ? { next: { revalidate: 60 } } : { cache: "no-store" }), signal: AbortSignal.timeout(6500),
       headers: { Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
         ...(body ? { "Content-Type": "application/json" } : {}) },

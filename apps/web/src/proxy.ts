@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { authConfig, SESSION_MAX_AGE_SECONDS, sessionOptions } from "@/lib/auth/config";
 import { identityRequest, type Identity } from "@/lib/auth/identity";
 import { returnPath } from "@/lib/auth/return-path";
+import { emergencyDefaultsHeader, encodeEmergencyDefaults } from "@/lib/auth/emergency-defaults";
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -67,6 +68,15 @@ export async function proxy(request: NextRequest) {
   if (path.startsWith("/admin/") && !roles.includes("admin")) {
     const reviewerPage = path === "/admin/dashboard" || path === "/admin/profile" || /^\/admin\/verifications(?:\/|$)/.test(path);
     if (!roles.includes("reviewer") || !reviewerPage) return move("/auth/verify", { error: "role" });
+  }
+  if (path === "/client/emergency/start") {
+    // Forward only display defaults from the identity already verified by the guard.
+    // Always replace the incoming header and preserve any refreshed session cookies.
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set(emergencyDefaultsHeader, encodeEmergencyDefaults(identity.data));
+    const cookies = response.cookies.getAll();
+    response = NextResponse.next({ request: { headers: requestHeaders } });
+    for (const cookie of cookies) response.cookies.set(cookie);
   }
   response.headers.set("Cache-Control", "private, no-store");
   return response;

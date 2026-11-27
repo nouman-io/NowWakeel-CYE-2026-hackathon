@@ -39,10 +39,19 @@ def create(user: CurrentUser, db: Db):
 
 
 @router.get("/lawyer/applications/me")
-@router.get("/lawyer/verification-status")
 def mine(user: CurrentUser, db: Db):
     row = service.find(db, owner=user.id)
     return service.detail(db, row) if row else None
+
+
+@router.get("/lawyer/verification-status")
+def verification_status(user: CurrentUser, db: Db, summary_only: bool = False):
+    row = service.find(db, owner=user.id)
+    if row is None:
+        return None
+    if summary_only:
+        return {**service.summary(row), "history": service.review_history(db, row.id)}
+    return service.detail(db, row)
 
 
 @router.patch("/lawyer/applications/{app_id}")

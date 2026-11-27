@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { authConfig, SESSION_MAX_AGE_SECONDS, sessionOptions } from "./config";
 import { homeFor, identityRequest, type Identity } from "./identity";
 
@@ -27,13 +28,13 @@ export async function authClient(writable = false) {
   });
 }
 
-export async function accessToken(): Promise<string | null> {
+export const accessToken = cache(async (): Promise<string | null> => {
   const auth = await authClient();
   const result = await auth?.auth.getSession();
   return result?.data.session?.access_token ?? null;
-}
+});
 
-export async function getSignedInPortal(): Promise<{ href: string; label: string } | null> {
+export const getSignedInPortal = cache(async (): Promise<{ href: string; label: string } | null> => {
   const token = await accessToken();
   if (!token) return null;
   const identity = await identityRequest<Identity>("/me", token);
@@ -43,4 +44,4 @@ export async function getSignedInPortal(): Promise<{ href: string; label: string
   if (href.startsWith("/admin")) return { href, label: "Admin Portal" };
   if (href === "/auth/complete-profile") return { href, label: "Complete Profile" };
   return { href, label: "Client Portal" };
-}
+});

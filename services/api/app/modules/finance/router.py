@@ -371,8 +371,10 @@ def raise_dispute(key:UUID,data:Explanation,user:CurrentUser,db:Db):
 
 
 @router.get("/admin/demo-finance")
-def admin_overview(user:Admin,db:Db):
-    return {
+def admin_overview(user:Admin,db:Db,view:Literal["payments","reviews","disputes","accounts","audit"]|None=None):
+    result = {}
+    if view in (None, "payments"):
+        result.update({
         "payments":query(db,"SELECT * FROM wakeelnow.demo_payments ORDER BY created_at DESC LIMIT 100"),
         "refunds":query(db,"SELECT * FROM wakeelnow.demo_refunds ORDER BY created_at DESC LIMIT 100"),
         "ledger":query(db,"SELECT * FROM wakeelnow.demo_ledger ORDER BY id DESC LIMIT 100"),
@@ -381,17 +383,24 @@ def admin_overview(user:Admin,db:Db):
           sum(l.lawyer_minor) AS lawyer_minor FROM wakeelnow.demo_ledger l
           JOIN wakeelnow.demo_payments p ON p.id=l.payment_id LEFT JOIN wakeelnow.lawyer_profiles lp ON lp.user_id=p.lawyer_id
           GROUP BY p.lawyer_id,lp.full_name ORDER BY 3 DESC"""),
-        "reviews":query(db,"""SELECT r.*,(SELECT count(*) FROM wakeelnow.review_reports p WHERE p.review_id=r.id) AS reports,
+        })
+    if view in (None, "reviews"):
+        result["reviews"] = query(db,"""SELECT r.*,(SELECT count(*) FROM wakeelnow.review_reports p WHERE p.review_id=r.id) AS reports,
           (SELECT jsonb_agg(p.reason ORDER BY p.created_at) FROM wakeelnow.review_reports p WHERE p.review_id=r.id) AS report_reasons
-          FROM wakeelnow.engagement_reviews r ORDER BY r.created_at DESC LIMIT 100"""),
-        "disputes":query(db,"SELECT * FROM wakeelnow.case_disputes ORDER BY created_at DESC LIMIT 100"),
+          FROM wakeelnow.engagement_reviews r ORDER BY r.created_at DESC LIMIT 100""")
+    if view in (None, "disputes"):
+        result["disputes"] = query(db,"SELECT * FROM wakeelnow.case_disputes ORDER BY created_at DESC LIMIT 100")
+    if view in (None, "accounts"):
+        result.update({
         "restrictions":query(db,"SELECT * FROM wakeelnow.account_restrictions WHERE revoked_at IS NULL ORDER BY created_at DESC LIMIT 100"),
         "accounts":query(db,"""SELECT u.id,u.display_name,u.status,
           ARRAY(SELECT DISTINCT r.role FROM wakeelnow.user_roles r WHERE r.user_id=u.id AND r.revoked_at IS NULL
             AND r.effective_at<=now()) AS roles
           FROM wakeelnow.user_profiles u ORDER BY u.updated_at DESC LIMIT 100"""),
-        "audit":query(db,"SELECT * FROM wakeelnow.demo_audit ORDER BY id DESC LIMIT 100"),
-    }
+        })
+    if view in (None, "audit"):
+        result["audit"] = query(db,"SELECT * FROM wakeelnow.demo_audit ORDER BY id DESC LIMIT 100")
+    return result
 
 
 @router.post("/admin/demo-reviews/{key}/moderate",status_code=204)

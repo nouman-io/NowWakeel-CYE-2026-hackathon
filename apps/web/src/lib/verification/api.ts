@@ -1,9 +1,8 @@
-import { authClient } from "@/lib/auth/server";
+import { accessToken } from "@/lib/auth/server";
 import { parseApiOrigin } from "@/lib/config";
 
 export async function verificationRequest(path: string, options: RequestInit = {}) {
-  const provider = await authClient();
-  const token = (await provider?.auth.getSession())?.data.session?.access_token;
+  const token = await accessToken();
   if (!token) return new Response(null, { status: 401 });
   const origin = parseApiOrigin(process.env.WAKEELNOW_INTERNAL_API_ORIGIN || process.env.NEXT_PUBLIC_API_ORIGIN);
   try {
@@ -11,7 +10,9 @@ export async function verificationRequest(path: string, options: RequestInit = {
       ...options,
       headers: { ...options.headers, Authorization: `Bearer ${token}` },
       cache: "no-store",
-      signal: AbortSignal.timeout(options.method === "PUT" ? 185_000 : 75_000),
+      signal: AbortSignal.timeout(
+        options.method === "PUT" ? 185_000 : !options.method || options.method === "GET" ? 12_000 : 75_000,
+      ),
     });
   } catch {
     return null;

@@ -32,14 +32,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ i
     );
   }
 
-  const offerCount = result.data.offers.filter((o) => o.state === "PENDING").length;
-  return (
-    <>
-      <EmergencyHeading
-        title={offerCount > 0 ? `${offerCount} lawyer ${offerCount === 1 ? "response" : "responses"} received` : "Nearby urgent lawyers & live offers"}
-        description="Broadcast your problem and PKR offer. Registered lawyers with active location within 5–10 km can accept or counter-offer in real time."
-      />
-      <LiveDispatchClient initial={result.data} />
-    </>
-  );
+  return <LiveDispatchClient key={id} initial={result.data} />;
 }

@@ -6,9 +6,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fee, localTime } from "@/lib/catalog/format";
 import type { BroadcastOffer, DispatchView } from "./api";
 import { categoryLabel, modeLabel, urgentRoot } from "./constants";
-import { urgentRefreshEvent } from "./events";
+import { urgentConnectedEvent, urgentRefreshEvent } from "./events";
 import { UrgentLive } from "./live";
 import { LocationMap, type NearbyLawyerPin } from "./location-map";
+import { EmergencyHeading } from "./portal";
 
 function formatRemaining(expiresAt: string | null | undefined, nowMs: number) {
   if (!expiresAt) return "";
@@ -16,6 +17,15 @@ function formatRemaining(expiresAt: string | null | undefined, nowMs: number) {
   const mins = Math.floor(diff / 60);
   const secs = diff % 60;
   return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+
+function BroadcastCountdown({ expiresAt }: { expiresAt: string | null | undefined }) {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const tick = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(tick);
+  }, []);
+  return <>{formatRemaining(expiresAt, nowMs)}</>;
 }
 
 export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
@@ -28,24 +38,33 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
   const [busy, setBusy] = useState(false);
   const [choosingId, setChoosingId] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState("");
-  const [nowMs, setNowMs] = useState(() => Date.now());
 
   const refreshing = useRef(false);
+  const refreshAgain = useRef(false);
   const intake = view.intake;
   const advocateCount = new Set(view.candidates.map(candidate => candidate.lawyerId)).size;
   const isBroadcasting = intake.broadcastState === "BROADCASTING";
   const editUrl = `${urgentRoot}/location?id=${intake.id}`;
 
-  const refreshDispatch = useCallback(async () => {
-    if (refreshing.current) return;
+  const refreshDispatch = useCallback(async (critical = false) => {
+    if (refreshing.current) {
+      if (critical) refreshAgain.current = true;
+      return;
+    }
     refreshing.current = true;
     try {
-      const res = await fetch(`/api/emergency-dispatch/dispatch?intakeId=${intake.id}`, { cache: "no-store" });
-      if (!res.ok) return;
-      const next = (await res.json()) as DispatchView;
-      setView(current => next.intake.version >= current.intake.version ? next : current);
-    } catch {
-      // Periodic poll retries silently.
+      do {
+        refreshAgain.current = false;
+        try {
+          const res = await fetch(`/api/emergency-dispatch/dispatch?intakeId=${intake.id}`, { cache: "no-store" });
+          if (res.ok) {
+            const next = (await res.json()) as DispatchView;
+            setView(current => next.intake.version >= current.intake.version ? next : current);
+          }
+        } catch {
+          // Periodic poll retries silently.
+        }
+      } while (refreshAgain.current && document.visibilityState === "visible");
     } finally {
       refreshing.current = false;
     }
@@ -61,21 +80,22 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
     const refreshVisible = () => {
       if (document.visibilityState === "visible") void refreshDispatch();
     };
+    const refreshLive = () => {
+      if (document.visibilityState === "visible") void refreshDispatch(true);
+    };
     const timer = window.setInterval(refreshVisible, 3000);
-    window.addEventListener(urgentRefreshEvent, refreshVisible);
+    window.addEventListener(urgentRefreshEvent, refreshLive);
+    window.addEventListener(urgentConnectedEvent, refreshLive);
+    window.addEventListener("online", refreshVisible);
     document.addEventListener("visibilitychange", refreshVisible);
     return () => {
       window.clearInterval(timer);
-      window.removeEventListener(urgentRefreshEvent, refreshVisible);
+      window.removeEventListener(urgentRefreshEvent, refreshLive);
+      window.removeEventListener(urgentConnectedEvent, refreshLive);
+      window.removeEventListener("online", refreshVisible);
       document.removeEventListener("visibilitychange", refreshVisible);
     };
   }, [refreshDispatch]);
-
-  useEffect(() => {
-    if (!isBroadcasting) return;
-    const tick = window.setInterval(() => setNowMs(Date.now()), 1000);
-    return () => window.clearInterval(tick);
-  }, [isBroadcasting]);
 
   async function startOrUpdateBroadcast(nextRadius?: 5 | 10, nextOfferMinor?: number | null) {
     setBusy(true);
@@ -211,12 +231,15 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
   }, [view.candidates, view.offers]);
 
   const pendingOffers = view.offers.filter((o) => o.state === "PENDING");
-  const remaining = formatRemaining(intake.broadcastExpiresAt, nowMs);
 
-  return (
+  return (<>
+    <EmergencyHeading
+      title={pendingOffers.length ? `${pendingOffers.length} lawyer ${pendingOffers.length === 1 ? "response" : "responses"} received` : "Nearby urgent lawyers & live offers"}
+      description="Broadcast your problem and PKR offer. Registered lawyers with active location within 5–10 km can accept or counter-offer in real time."
+    />
     <div className="emergency-columns emergency-discovery">
       <div className="emergency-stack">
-        <UrgentLive />
+        <UrgentLive refreshRoute={false} />
         <section className="emergency-card">
           <div className="emergency-inset">
             <span className="emergency-tag">{categoryLabel(intake.category)}</span>
@@ -299,7 +322,7 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
 
             {isBroadcasting && (
               <div className="emergency-status" role="status">
-                <strong>Broadcasting live · {remaining} remaining</strong>
+                <strong>Broadcasting live · <BroadcastCountdown expiresAt={intake.broadcastExpiresAt} /> remaining</strong>
                 <p>
                   Showing {advocateCount} matching online {advocateCount === 1 ? "lawyer" : "lawyers"}{centerPoint ? ` within ${intake.radiusKm} km` : " in your service area"}. Incoming lawyer acceptances appear below automatically.
                 </p>
@@ -421,5 +444,5 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
         )}
       </section>
     </div>
-  );
+  </>);
 }

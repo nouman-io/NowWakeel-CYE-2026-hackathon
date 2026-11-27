@@ -208,8 +208,14 @@ function AdminAction({label,disabled,onAction,alternative}:{label:string;disable
     {alternative&&<button type="submit" value="no" disabled={disabled}>{alternative}</button>}
   </form>;
 }
-export function AdminFinance({view}:{view:"payments"|"reviews"|"disputes"|"accounts"|"audit"}){
-  const state=useResource<Overview>("admin/demo-finance"),data=state.data;
+type AdminFinanceView = "payments" | "reviews" | "disputes" | "accounts" | "audit";
+
+export function AdminFinance({ view }: { view: AdminFinanceView }) {
+  return <AdminFinanceContent key={view} view={view} />;
+}
+
+function AdminFinanceContent({ view }: { view: AdminFinanceView }) {
+  const state=useResource<Overview>(`admin/demo-finance?view=${view}`),data=state.data;
   if (view === "accounts") return <AccountRestrictions state={state} />;
   if (view === "payments") return <AdminPayments state={state} />;
   const section = {

@@ -9,7 +9,7 @@ export function VerificationStatus({ state }: { state: VerificationState }) {
   return <p><strong>Status:</strong> {labels[state]}</p>;
 }
 
-export function History({ app }: { app: Application }) {
+export function History({ app }: { app: Pick<Application, "history"> }) {
   return (
     <section>
       <h2>Review history</h2>

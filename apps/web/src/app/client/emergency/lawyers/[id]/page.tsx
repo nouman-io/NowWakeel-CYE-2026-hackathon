@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ErrorState } from "@/components/shell";
 import { fee, getCatalog, uuid } from "@/lib/catalog/api";
 import { requireUuid } from "@/lib/route-params";
-import { categoryLabel, intakeLookup, modeLabel, urgentRoot, type Quote } from "@/features/emergency/api";
+import { categoryLabel, modeLabel, urgentRoot, type Intake, type Quote } from "@/features/emergency/api";
 import { ConfirmUrgent } from "@/features/emergency/panels";
 import { EmergencyHeading } from "@/features/emergency/portal";
 import { LocationMap } from "@/features/emergency/location-map";
@@ -10,14 +10,14 @@ import { LocationMap } from "@/features/emergency/location-map";
 export default async function Page({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ intakeId?: string; serviceId?: string }>;
 }) {
-  const lawyer = requireUuid((await params).id);
-  const { intakeId, serviceId } = await searchParams;
+  const [{ id }, { intakeId, serviceId }] = await Promise.all([params, searchParams]);
+  const lawyer = requireUuid(id);
   const valid = typeof intakeId === "string" && uuid.test(intakeId) && typeof serviceId === "string" && uuid.test(serviceId);
-  const [intake, result] = valid ? await Promise.all([intakeLookup(intakeId), getCatalog<Quote[]>(
-    `/emergency/available-lawyers?intakeId=${intakeId}&lawyerId=${lawyer}&serviceId=${serviceId}`, true),
-  ]) : [null, null];
-  const quote = result?.data?.[0];
-  const brief = intake?.data;
+  const result = valid ? await getCatalog<{ intake: Intake; quote: Quote | null }>(
+    `/emergency/intakes/${intakeId}/selected-lawyer?lawyerId=${lawyer}&serviceId=${serviceId}`, true,
+  ) : null;
+  const quote = result?.data?.quote;
+  const brief = result?.data?.intake;
   const meeting = brief?.mode === "ON_SITE" && brief.latitude !== null && brief.longitude !== null
     ? { latitude: brief.latitude, longitude: brief.longitude } : null;
   return <>

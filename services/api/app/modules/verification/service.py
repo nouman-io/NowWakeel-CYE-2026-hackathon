@@ -57,6 +57,14 @@ def summary(row):
     return {"id": row.id, "state": row.state, "version": row.version, "submittedAt": row.submitted_at}
 
 
+def review_history(db, application_id):
+    rows = db.execute(text("""
+        SELECT decision,reason,created_at AS "createdAt" FROM wakeelnow.verification_decisions
+        WHERE application_id=:id ORDER BY application_version
+    """), {"id": application_id}).mappings().all()
+    return [dict(decision) for decision in rows]
+
+
 def detail(db, row):
     profile = db.execute(text("""
         SELECT full_name AS "fullName", contact_phone AS "contactPhone", city, jurisdiction,
@@ -76,12 +84,8 @@ def detail(db, row):
         SELECT id,kind,mime,byte_count AS size,state FROM wakeelnow.verification_documents
         WHERE application_id=:id AND state='READY' ORDER BY kind
     """), {"id": row.id}).mappings().all()
-    history = db.execute(text("""
-        SELECT decision,reason,created_at AS "createdAt" FROM wakeelnow.verification_decisions
-        WHERE application_id=:id ORDER BY application_version
-    """), {"id": row.id}).mappings().all()
     return {**summary(row), "profile": dict(profile), "credential": dict(credential) if credential else None,
-            "documents": [dict(doc) for doc in docs], "history": [dict(decision) for decision in history]}
+            "documents": [dict(doc) for doc in docs], "history": review_history(db, row.id)}
 
 
 def change(db, row, state, reviewer):

@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy import text
+from sqlalchemy.exc import NoResultFound
 from sqlalchemy.orm import Session
 
 from app.core.auth import Principal, require_principal
@@ -16,8 +17,11 @@ Db = Annotated[Session, Depends(get_session)]
 
 
 def current_user(principal: Annotated[Principal, Depends(require_principal)], db: Db) -> Me:
-    bootstrap_profile(db, principal.subject)
-    identity = read_identity(db, principal.subject)
+    try:
+        identity = read_identity(db, principal.subject)
+    except NoResultFound:
+        bootstrap_profile(db, principal.subject)
+        identity = read_identity(db, principal.subject)
     db.commit()
     return identity
 

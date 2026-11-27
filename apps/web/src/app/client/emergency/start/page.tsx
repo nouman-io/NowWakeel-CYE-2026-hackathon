@@ -1,9 +1,8 @@
+import { headers } from "next/headers";
 import { UrgentWizard } from "@/features/emergency/wizard";
-import { identityRequest, type Identity } from "@/lib/auth/identity";
-import { accessToken } from "@/lib/auth/server";
+import { emergencyDefaultsHeader, readEmergencyDefaults } from "@/lib/auth/emergency-defaults";
 
 export default async function Page() {
-  const token = await accessToken();
-  const profile = token ? (await identityRequest<Identity>("/me", token)).data : null;
-  return <UrgentWizard profile={profile ?? undefined} />;
+  const profile = readEmergencyDefaults((await headers()).get(emergencyDefaultsHeader));
+  return <UrgentWizard profile={profile} />;
 }

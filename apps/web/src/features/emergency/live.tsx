@@ -4,8 +4,8 @@ import { useEffect,useRef,useState } from "react";
 import { useRouter } from "next/navigation";
 import { urgentSignal,urgentRefreshEvent,urgentPositionEvent,urgentCallEvent,urgentConnectedEvent,caseEvent,type UrgentSignal } from "./events";
 
-export function UrgentLive({heartbeat=false,request,expiresAt}:{
-  heartbeat?:boolean;request?:UrgentSignal;expiresAt?:string;
+export function UrgentLive({heartbeat=false,request,expiresAt,refreshRoute=true}:{
+  heartbeat?:boolean;request?:UrgentSignal;expiresAt?:string;refreshRoute?:boolean;
 }){
   const router=useRouter();
   const current=useRef(request);
@@ -17,10 +17,10 @@ export function UrgentLive({heartbeat=false,request,expiresAt}:{
     const deadline=Date.parse(expiresAt);
     if(!Number.isFinite(deadline))return;
     const timer=window.setTimeout(()=>{
-      if(document.visibilityState==="visible")router.refresh();
+      if(refreshRoute&&document.visibilityState==="visible")router.refresh();
     },Math.max(0,deadline-Date.now())+250);
     return ()=>window.clearTimeout(timer);
-  },[expiresAt,router]);
+  },[expiresAt,refreshRoute,router]);
   useEffect(()=>{
     const versions=new Map<string,number>();
     let scheduled:number|undefined;
@@ -28,7 +28,7 @@ export function UrgentLive({heartbeat=false,request,expiresAt}:{
     let channel:EventSource|undefined;
     let retryDelay=2500;
     const refresh=()=>{
-      if(!navigator.onLine||document.visibilityState!=="visible"||scheduled!==undefined)return;
+      if(!refreshRoute||!navigator.onLine||document.visibilityState!=="visible"||scheduled!==undefined)return;
       scheduled=window.setTimeout(()=>{scheduled=undefined;router.refresh()},100);
     };
     const receive=(event:MessageEvent<string>)=>{
@@ -110,7 +110,7 @@ export function UrgentLive({heartbeat=false,request,expiresAt}:{
       window.removeEventListener("offline",offline);
       document.removeEventListener("visibilitychange",refresh);
     };
-  },[router]);
+  },[refreshRoute,router]);
   useEffect(()=>{
     if(!heartbeat)return;
     let active=true;

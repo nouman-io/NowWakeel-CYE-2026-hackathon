@@ -2,6 +2,7 @@ import asyncio
 import json
 import logging
 from contextlib import asynccontextmanager
+from time import perf_counter
 from typing import Annotated, Literal
 from uuid import uuid4
 
@@ -151,6 +152,7 @@ def create_app(settings: Settings | None = None, database: Database | None = Non
 
     @application.middleware("http")
     async def request_context(request: Request, call_next):
+        started = perf_counter()
         request.state.request_id = str(uuid4())
         try:
             response = await call_next(request)
@@ -158,13 +160,21 @@ def create_app(settings: Settings | None = None, database: Database | None = Non
             log_event("internal_error", request)
             response = problem(request, 500, "INTERNAL_ERROR")
         response.headers["X-Request-Id"] = request.state.request_id
+        duration_ms = round((perf_counter() - started) * 1000, 1)
+        auth_ms = getattr(request.state, "auth_duration_ms", None)
+        timing = f"api;dur={duration_ms}"
+        if auth_ms is not None:
+            timing += f", auth;dur={auth_ms}"
+        response.headers["Server-Timing"] = timing
         if request.url.path.startswith(("/api/v1/me", "/api/v1/client/", "/api/v1/lawyer/",
                                         "/api/v1/admin/", "/api/v1/verification/", "/api/v1/intakes",
                                         "/api/v1/search/", "/api/v1/non-emergency/", "/api/v1/emergency/",
                                         "/api/v1/locations/","/api/v1/cases","/api/v1/case-notifications",
                                         "/api/v1/demo-", "/api/v1/lawyer-reviews/")):
             response.headers["Cache-Control"] = "no-store"
-        log_event("request", request, method=request.method, status=response.status_code)
+        route = getattr(request.scope.get("route"), "path", None)
+        log_event("request", request, method=request.method, route=route, status=response.status_code,
+                  duration_ms=duration_ms, auth_duration_ms=auth_ms)
         return response
 
     application.add_middleware(

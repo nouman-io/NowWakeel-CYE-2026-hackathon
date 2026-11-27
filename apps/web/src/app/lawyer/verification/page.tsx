@@ -5,7 +5,9 @@ import { getVerification } from "@/lib/verification/api";
 import type { Application } from "@/lib/verification/types";
 
 export default async function Page() {
-  const result = await getVerification<Application | null>("/lawyer/verification-status");
+  const result = await getVerification<Pick<Application, "state" | "history"> | null>(
+    "/lawyer/verification-status?summary_only=true",
+  );
   const approved = "data" in result && result.data?.state === "APPROVED";
   return <RoutePage title="Verification status" description="Check your submission and review decisions." links={[
     { href: "/lawyer/onboarding", label: "Open application" },

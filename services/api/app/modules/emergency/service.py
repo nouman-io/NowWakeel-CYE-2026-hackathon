@@ -332,37 +332,45 @@ def save_progress(db,row,lawyer,step):
     """), {"id":row.id,"step":step,"lawyer":lawyer})
 
 
-def current_progress(db,key):
-    return db.scalar(text("""
+CURRENT_PROGRESS = """
         SELECT step FROM wakeelnow.urgent_progress WHERE request_id=:id
         ORDER BY array_position(ARRAY['PREPARING','EN_ROUTE','ARRIVED','IN_SESSION'],step) DESC LIMIT 1
-    """), {"id":key})
+"""
+
+
+def current_progress(db,key):
+    return db.scalar(text(CURRENT_PROGRESS), {"id":key})
 
 
 def detail(db,row,owner):
     viewer = "client" if row.client_id == owner else "lawyer"
-    data = db.execute(text("""
-        SELECT address,latitude,longitude,revoked_at FROM wakeelnow.urgent_meetings WHERE request_id=:id
-    """), {"id":row.id}).mappings().one_or_none()
+    data = db.execute(text(f"""
+        SELECT m.request_id IS NOT NULL AS has_meeting,
+            m.address,m.latitude,m.longitude,m.revoked_at,
+            (SELECT full_name FROM wakeelnow.lawyer_profiles WHERE user_id=:lawyer) AS lawyer_name,
+            ({CURRENT_PROGRESS}) AS progress,
+            COALESCE((
+                SELECT json_agg(json_build_object('event',event,'occurredAt',occurred_at) ORDER BY id)
+                FROM wakeelnow.urgent_history WHERE request_id=:id
+            ), '[]'::json) AS history
+        FROM (SELECT CAST(:id AS uuid) AS request_id) AS request
+        LEFT JOIN wakeelnow.urgent_meetings m USING (request_id)
+    """), {"id":row.id,"lawyer":row.lawyer_id}).mappings().one()
     meeting = None
-    if data and rules.meeting_visible(row.state,row.mode,data.revoked_at is None,viewer):
+    if data.has_meeting and rules.meeting_visible(row.state,row.mode,data.revoked_at is None,viewer):
         meeting=dict(address=data.address,latitude=data.latitude,longitude=data.longitude)
-    history=db.execute(text("""
-        SELECT event,occurred_at AS "occurredAt" FROM wakeelnow.urgent_history WHERE request_id=:id ORDER BY id
-    """), {"id":row.id}).mappings().all()
-    name=db.scalar(text("SELECT full_name FROM wakeelnow.lawyer_profiles WHERE user_id=:id"), {"id":row.lawyer_id})
     return RequestView(
         id=row.id,intakeId=row.intake_id,viewer=viewer,state=row.state,version=row.version,mode=row.mode,
         category=row.category,city=row.city,district=row.district,
         situation=row.situation if viewer=="client" or row.state in {"PENDING_ACCEPTANCE","ACTIVE","COMPLETED"} else None,
-        expiresAt=row.expires_at,quote=dict(lawyerId=row.lawyer_id,displayName=name,serviceId=row.service_id,
+        expiresAt=row.expires_at,quote=dict(lawyerId=row.lawyer_id,displayName=data.lawyer_name,serviceId=row.service_id,
           feeVersionId=row.fee_version_id,serviceName=row.service_name,scope=row.scope,amountMinor=row.amount_minor,
           currency=row.currency,durationMinutes=row.duration_minutes),
-        progress=current_progress(db,row.id),meeting=meeting,
+        progress=data.progress,meeting=meeting,
         phone="AVAILABLE" if row.state=="ACTIVE" and row.mode=="PHONE" else "UNAVAILABLE",
         video="AVAILABLE" if row.state=="ACTIVE" and row.mode=="VIDEO" else "UNAVAILABLE",
         handoff="READY" if row.state in {"ACTIVE","COMPLETED"} else "UNAVAILABLE",
-        history=[dict(item) for item in history],
+        history=data.history,
     )
 
 
@@ -487,7 +495,7 @@ def _offers_for_intake(db, intake_id):
     return [_offer_view(r) for r in rows]
 
 
-def dispatch_view(db, intake_row):
+def dispatch_view(db, intake_row, *, matched=None):
     intake_row = reconcile_broadcast(db, intake_row)
     active_req = db.scalar(text("""
         SELECT id FROM wakeelnow.urgent_requests
@@ -496,7 +504,7 @@ def dispatch_view(db, intake_row):
     """), {"id": intake_row.id})
     return {
         "intake": intake_view(intake_row),
-        "candidates": candidates(db, intake_row),
+        "candidates": candidates(db, intake_row) if matched is None else matched,
         "offers": _offers_for_intake(db, intake_row.id),
         "activeRequestId": active_req,
     }
@@ -537,7 +545,7 @@ def start_broadcast(db, user, intake_id, data):
     lawyer_ids = list({item["lawyerId"] for item in matched})
     if lawyer_ids:
         notify_users(db, lawyer_ids, row.id, row.version)
-    return dispatch_view(db, row)
+    return dispatch_view(db, row, matched=matched)
 
 
 def cancel_broadcast(db, user, intake_id, data):

@@ -27,7 +27,8 @@ async function forward(request:Request,{params}:{params:Promise<{path:string[]}>
       }
       body=Buffer.concat(chunks).toString("utf8");
     }
-    const response=await fetch(`${origin}/api/v1/${path}`,{
+    const search=path==="admin/demo-finance"?new URL(request.url).search:"";
+    const response=await fetch(`${origin}/api/v1/${path}${search}`,{
       method:request.method,body,cache:"no-store",signal:AbortSignal.timeout(10000),
       headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},
     });

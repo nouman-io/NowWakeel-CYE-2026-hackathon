@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 const SAFETY_TIMEOUT_MS = 10000;
 const SUBMIT_TIMEOUT_MS = 6000;
-const ACTION_TIMEOUT_MS = 2500;
+const SHOW_DELAY_MS = 220;
 const CLICK_PULSE_MS = 450;
 
 function RouteChangeWatcher({ onRouteChange }: { onRouteChange: () => void }) {
@@ -24,9 +24,14 @@ export function GlobalLoadingIndicator() {
   const [active, setActive] = useState(false);
   const [label, setLabel] = useState("Loading…");
   const timerRef = useRef<number | null>(null);
+  const showTimerRef = useRef<number | null>(null);
   const activeElementRef = useRef<HTMLElement | null>(null);
 
   const stopLoading = useCallback(() => {
+    if (showTimerRef.current !== null) {
+      window.clearTimeout(showTimerRef.current);
+      showTimerRef.current = null;
+    }
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
@@ -40,18 +45,16 @@ export function GlobalLoadingIndicator() {
 
   const startLoading = useCallback(
     (nextLabel: string, target?: HTMLElement | null, timeoutMs = SAFETY_TIMEOUT_MS) => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-      if (activeElementRef.current && activeElementRef.current !== target) {
-        activeElementRef.current.removeAttribute("data-loading");
-      }
-      if (target) {
-        target.setAttribute("data-loading", "true");
-        activeElementRef.current = target;
-      }
-      setLabel(nextLabel);
-      setActive(true);
+      stopLoading();
+      showTimerRef.current = window.setTimeout(() => {
+        showTimerRef.current = null;
+        if (target?.isConnected) {
+          target.setAttribute("data-loading", "true");
+          activeElementRef.current = target;
+        }
+        setLabel(nextLabel);
+        setActive(true);
+      }, SHOW_DELAY_MS);
       timerRef.current = window.setTimeout(() => {
         stopLoading();
       }, timeoutMs);
@@ -86,7 +89,8 @@ export function GlobalLoadingIndicator() {
           const nextRoute = `${url.pathname}${url.search}`;
           const currentRoute = `${window.location.pathname}${window.location.search}`;
           if (nextRoute === currentRoute) return;
-          startLoading("Loading…", anchor);
+          anchor.setAttribute("data-click-pulse", "true");
+          window.setTimeout(() => anchor.removeAttribute("data-click-pulse"), CLICK_PULSE_MS);
         } catch {
           // Ignore malformed URLs
         }
@@ -99,19 +103,6 @@ export function GlobalLoadingIndicator() {
         window.setTimeout(() => {
           button.removeAttribute("data-click-pulse");
         }, CLICK_PULSE_MS);
-
-        const isLocalUiToggle =
-          button.type === "submit" ||
-          button.hasAttribute("data-no-loading") ||
-          button.getAttribute("role") === "tab" ||
-          button.hasAttribute("aria-expanded") ||
-          button.classList.contains("cmd-trigger") ||
-          button.classList.contains("wakeel-back-top") ||
-          Boolean(button.closest("[role='dialog']"));
-
-        if (!isLocalUiToggle) {
-          startLoading("Working…", button, ACTION_TIMEOUT_MS);
-        }
       }
     }
 

@@ -25,6 +25,7 @@ from app.modules.emergency.types import (
     RadarView,
     RequestList,
     RequestView,
+    SelectedLawyerView,
     Target,
     Version,
 )
@@ -91,15 +92,31 @@ def change_intake(key: UUID,data: IntakeEdit,user: Client,db: Db):
     return service.intake_view(row)
 
 
-@router.get("/available-lawyers",response_model=list[Quote])
-def available_lawyers(intakeId: UUID,user: Client,db: Db,lawyerId: UUID | None=None,serviceId: UUID | None=None):
-    row=service.intake(db,user.id,intakeId,True)
+def searchable_intake(db, user, intake_id):
+    row=service.intake(db,user.id,intake_id,True)
     if row.state=="DRAFT":
         rules.transition(row.state,"SEARCHING")
         db.execute(text("UPDATE wakeelnow.urgent_intakes SET state='SEARCHING' WHERE id=:id"),{"id":row.id})
+    return row
+
+
+@router.get("/available-lawyers",response_model=list[Quote])
+def available_lawyers(intakeId: UUID,user: Client,db: Db,lawyerId: UUID | None=None,serviceId: UUID | None=None):
+    row=searchable_intake(db,user,intakeId)
     choices=service.candidates(db,row,lawyerId,serviceId)
     db.commit()
     return choices
+
+
+@router.get("/intakes/{key}/selected-lawyer", response_model=SelectedLawyerView)
+def selected_lawyer(key: UUID, lawyerId: UUID, serviceId: UUID, user: Client, db: Db):
+    row = searchable_intake(db, user, key)
+    choices = service.candidates(db, row, lawyerId, serviceId)
+    intake = service.intake_view(row)
+    if intake.state == "DRAFT":
+        intake = intake.model_copy(update={"state": "SEARCHING"})
+    db.commit()
+    return {"intake": intake, "quote": choices[0] if choices else None}
 
 
 @router.post("/requests",response_model=RequestView,status_code=201)

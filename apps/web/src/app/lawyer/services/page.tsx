@@ -8,6 +8,7 @@ import type { Application } from "@/lib/verification/types";
 import { getCatalog, type Area, type Offering, type Page as Results } from "@/lib/catalog/api";
 
 export default async function Page() {
+  const catalogRequest = getCatalog<Results<Area>>("/practice-areas");
   const [verification, services] = await Promise.all([
     getVerification<Application | null>("/lawyer/verification-status"),
     getCatalog<Results<Offering> & { demoPracticeAreas?: string[] }>("/lawyer/services", true),
@@ -20,7 +21,7 @@ export default async function Page() {
       {app?.state === "APPROVED" ? <ActivationForm /> : <p>Your application must be approved before you can publish.</p>}
     </RoutePage>;
   }
-  const catalog = await getCatalog<Results<Area>>("/practice-areas");
+  const catalog = await catalogRequest;
   const approved = new Set((demoAreas ?? app?.profile.practiceAreas ?? []).map((name) => name.toLowerCase()));
   const areas = catalog.data?.items.filter((area) => approved.has(area.name.toLowerCase())) ?? [];
   return <RoutePage title="Lawyer services" description={demoAreas ? "DEMO / TEST ACCOUNT · Development services only." : "Manage published scopes, coverage, modes and fees."}>

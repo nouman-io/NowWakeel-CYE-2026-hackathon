@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { AccountPicture } from "@/components/profile/picture";
 import { BrandLogo } from "@/components/brand-logo";
 import { signOut } from "@/lib/auth/actions";
 import { MobileMenu, QuickJump } from "./dashboard-controls";
 import { WorkspaceIcon } from "./icons";
-import { workspaceDestination, workspaceNav, type WorkspaceRole } from "./navigation";
+import { workspaceDestination, workspaceNav, type Destination, type WorkspaceRole } from "./navigation";
 import styles from "./workspace.module.css";
 
 const accounts = {
@@ -17,10 +17,26 @@ const accounts = {
   admin: { title: "Admin", description: "Platform administration", href: "/admin/profile", label: "Profile" },
 };
 
+function NavigationPending() {
+  const { pending } = useLinkStatus();
+  return pending ? <span className={styles.navPending} role="status" aria-label="Opening page">
+    <span className="loading-spinner" aria-hidden="true" />
+  </span> : null;
+}
+
+function WorkspaceNavLink({ item, current }: { item: Destination; current?: "page" | "location" }) {
+  const [intent, setIntent] = useState(false);
+  const prefetch = () => setIntent(true);
+  return <Link href={item.href} className={current ? styles.active : undefined} aria-current={current}
+    prefetch={intent && !current ? null : false} onMouseEnter={prefetch} onFocus={prefetch}>
+    <WorkspaceIcon name={item.icon} />{item.label}<NavigationPending />
+  </Link>;
+}
+
 function WorkspaceSidebar({ role, activeHref, pathname }: { role: WorkspaceRole; activeHref?: string; pathname: string }) {
   const account = accounts[role];
   return (
-    <aside className={styles.sidebar}>
+    <aside className={styles.sidebar} data-workspace-role={role}>
       <BrandLogo className={styles.brand} />
       <div className={styles.workspace}>
         <span className={styles.avatar}><WorkspaceIcon name={role === "admin" ? "shield" : "user"} /></span>
@@ -30,11 +46,9 @@ function WorkspaceSidebar({ role, activeHref, pathname }: { role: WorkspaceRole;
         {workspaceNav[role].map(group => (
           <div key={group.label}>
             <div className={styles.navLabel}>{group.label}</div>
-            {group.links.map(({ href, label, icon }) => (
-              <Link href={href} key={href} className={href === activeHref ? styles.active : undefined}
-                aria-current={href === activeHref ? (href === pathname ? "page" : "location") : undefined}>
-                <WorkspaceIcon name={icon} />{label}
-              </Link>
+            {group.links.map(item => (
+              <WorkspaceNavLink key={item.href} item={item}
+                current={item.href === activeHref ? (item.href === pathname ? "page" : "location") : undefined} />
             ))}
           </div>
         ))}
@@ -52,6 +66,7 @@ export function WorkspaceShell({ role, children }: { role: WorkspaceRole; childr
   const sidebar = <WorkspaceSidebar role={role} activeHref={current?.href} pathname={pathname} />;
 
   return (
+    <main id="main" tabIndex={-1}>
     <div className={styles.dashboard} data-workspace-dashboard data-emergency-entry={emergencyEntry || undefined}>
       {sidebar}
       <div className={styles.workspaceMain}>
@@ -81,5 +96,6 @@ export function WorkspaceShell({ role, children }: { role: WorkspaceRole; childr
         </div>
       </div>
     </div>
+    </main>
   );
 }

@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import Loading from "../loading";
 import { ActivityPanel } from "@/components/workspace/dashboard-controls";
 import { DashboardLower, DashboardMetrics, DashboardNotice, ServiceCards, WorkspaceDashboard } from "@/components/workspace/dashboard";
 import { prefix, type Booking } from "@/features/non-emergency/booking";
@@ -24,16 +26,11 @@ function activity(items: { id: string; state: string }[] | undefined, base: stri
 
 export default async function Page() {
   const [result, services] = await Promise.all([
-    getVerification<Application | null>("/lawyer/verification-status"),
+    getVerification<Pick<Application, "state"> | null>("/lawyer/verification-status?summary_only=true"),
     getCatalog<Results<Offering> & { demoPracticeAreas?: string[] | null }>("/lawyer/services", true),
   ]);
   const demo = Boolean(services.data?.demoPracticeAreas);
   if (!demo && "data" in result && result.data?.state !== "APPROVED") redirect(verification);
-  const [plannedRequests, urgentRequests] = await Promise.all([
-    getCatalog<Results<Booking>>(`${prefix}/requests?view=lawyer&offset=0`, true),
-    getCatalog<Results<Summary>>("/emergency/requests?view=lawyer&offset=0", true),
-  ]);
-
   return (
     <WorkspaceDashboard role="lawyer" title="Welcome to your practice." description="Manage your legal services, client requests, and availability from one workspace.">
       {demo ? <DashboardNotice>Demo account · Professional verification is unverified.</DashboardNotice>
@@ -42,11 +39,28 @@ export default async function Page() {
         { tag: "Planned consultations", title: <>Manage your<br />legal practice.</>, description: "Publish your services and manage your consultation availability.", href: servicesHref, label: "Manage services", icon: "briefcase", artwork: "planned" },
         { tag: "Urgent assistance", title: <>Be available when<br />it matters.</>, description: "Manage your emergency availability and review assigned urgent requests.", href: urgent, label: "Open urgent workspace", icon: "siren", artwork: "urgent" },
       ]} />
+      <Suspense fallback={<Loading />}>
+        <PracticeActivity services={services.data} verificationLabel={demo ? "Demo" : "error" in result ? "—" : "Approved"} />
+      </Suspense>
+    </WorkspaceDashboard>
+  );
+}
+
+async function PracticeActivity({ services, verificationLabel }: {
+  services: Results<Offering> | null;
+  verificationLabel: string;
+}) {
+  const [plannedRequests, urgentRequests] = await Promise.all([
+    getCatalog<Results<Booking>>(`${prefix}/requests?view=lawyer&offset=0`, true),
+    getCatalog<Results<Summary>>("/emergency/requests?view=lawyer&offset=0", true),
+  ]);
+
+  return <>
       <DashboardMetrics items={[
-        { label: "Services", icon: "briefcase", value: pageCount(services.data), href: servicesHref, action: "View services" },
+        { label: "Services", icon: "briefcase", value: pageCount(services), href: servicesHref, action: "View services" },
         { label: "Planned requests", icon: "clipboard", value: pageCount(plannedRequests.data), href: planned, action: "View requests" },
         { label: "Urgent requests", icon: "siren", value: pageCount(urgentRequests.data), href: urgent, action: "View requests" },
-        { label: "Verification", icon: "shield", value: demo ? "Demo" : "error" in result ? "—" : "Approved", href: verification, action: "View status" },
+        { label: "Verification", icon: "shield", value: verificationLabel, href: verification, action: "View status" },
       ]} />
       <DashboardLower actions={[
         { href: "/lawyer/calendar", label: "Manage availability", description: "Set your consultation schedule", icon: "calendar" },
@@ -63,6 +77,5 @@ export default async function Page() {
             entries: activity(urgentRequests.data?.items, urgent, "Urgent request") },
         ]} />
       </DashboardLower>
-    </WorkspaceDashboard>
-  );
+  </>;
 }

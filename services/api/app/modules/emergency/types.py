@@ -146,6 +146,11 @@ class Quote(BaseModel):
     locationFresh: bool = False
 
 
+class SelectedLawyerView(BaseModel):
+    intake: IntakeView
+    quote: Quote | None
+
+
 class BroadcastStart(Input):
     intakeVersion: int = Field(ge=1, le=2_147_483_647)
     offeredAmountMinor: int | None = Field(default=None, ge=0, le=100_000_000)

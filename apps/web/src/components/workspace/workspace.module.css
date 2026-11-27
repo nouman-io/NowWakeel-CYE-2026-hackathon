@@ -67,6 +67,10 @@
   background: #f3f4f6;
 }
 
+.sidebar nav a:active { background: #e7edf5; color: #111827; }
+.navPending { display: inline-flex; margin-inline-start: auto; }
+.navPending :global(.loading-spinner) { width: 12px; height: 12px; }
+
 .sidebar nav a.active {
   background: #111827;
   color: white;
@@ -613,6 +617,48 @@
 .drawer .sidebar { position: relative; min-height: 100%; width: 100%; border: 0; }
 .closeMenu { position: absolute; z-index: 6; top: 28px; right: 12px; }
 .drawer .brand { --brand-logo-width: 160px; }
+
+.sidebar[data-workspace-role="admin"] {
+  padding: 20px 16px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #aeb8c7 transparent;
+}
+
+.sidebar[data-workspace-role="admin"] .workspace {
+  margin: 22px 0 12px;
+  border-inline-start: 3px solid var(--brand-gold);
+  background: #f5f7fa;
+}
+
+.sidebar[data-workspace-role="admin"] .workspace .avatar {
+  flex-shrink: 0;
+  background: var(--brand-navy);
+  color: var(--brand-gold);
+}
+
+.sidebar[data-workspace-role="admin"] .navLabel {
+  margin: 14px 10px 5px;
+  color: #596171;
+}
+
+.sidebar[data-workspace-role="admin"] nav > div + div {
+  margin-top: 10px;
+  border-top: 1px solid #e7e9ed;
+}
+
+.sidebar[data-workspace-role="admin"] nav a {
+  min-height: 38px;
+  margin: 2px 0;
+  gap: 9px;
+  padding: 8px 10px;
+  border-inline-start: 3px solid transparent;
+}
+
+.sidebar[data-workspace-role="admin"] nav a:hover { text-decoration: none; }
+.sidebar[data-workspace-role="admin"] nav a.active { border-inline-start-color: var(--brand-gold); }
+.sidebar[data-workspace-role="admin"] .bottom {
+  border-top: 1px solid #e7e9ed;
+}
 
 @media (max-width: 760px) {
   .dashboard > .sidebar { display: none; }
