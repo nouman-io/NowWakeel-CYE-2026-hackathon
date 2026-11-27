@@ -54,7 +54,7 @@ export function Coordination({row}:{row:UrgentRequest}){
     </p>:<p>Meeting details are unavailable to this view or location sharing ended.</p>}
     {row.meeting&&<CoordinationMap requestId={row.id} viewer={row.viewer}
       meeting={row.meeting.latitude!==null&&row.meeting.longitude!==null
-        ?{latitude:row.meeting.latitude,longitude:row.meeting.longitude}:null}/>}
+        ?{latitude:row.meeting.latitude,longitude:row.meeting.longitude}:null} tracking/>}
   </>;
 }
 

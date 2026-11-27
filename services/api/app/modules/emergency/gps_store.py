@@ -88,7 +88,7 @@ def sample(db, row, data):
     if last is None or now-last.captured_at >= timedelta(minutes=5):
         raise HTTPException(409, "GPS_SHARING_ENDED")
     if last.observed_at is not None and (
-        data.observedAt <= last.observed_at or now-last.captured_at < timedelta(seconds=5)
+        data.observedAt <= last.observed_at or now-last.captured_at < timedelta(seconds=3)
     ):
         return
     version = db.scalar(text("""

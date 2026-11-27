@@ -9,16 +9,53 @@ import { UrgentLive } from "./live";
 import { LocationMap } from "./location-map";
 import { deviceLocation, type Coordinates } from "./locations";
 
+const PRESENCE_LOC_STORAGE = "wakeelnow:lawyer-presence-loc";
+
+type StoredLocation = { source: "gps" | "pin"; coords?: Coordinates | null };
+
+function readStoredLocation(): StoredLocation | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(PRESENCE_LOC_STORAGE);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredLocation;
+    if (parsed.source === "gps" || parsed.source === "pin") return parsed;
+  } catch {
+    // Ignore storage access errors.
+  }
+  return null;
+}
+
 export function PresencePanel({ presence }: { presence: Presence }) {
-  const [coords, setCoords] = useState<Coordinates | null>(
-    presence.latitude !== null && presence.longitude !== null
+  const [coords, setCoords] = useState<Coordinates | null>(() => {
+    const saved = readStoredLocation();
+    if (saved?.source === "pin" && saved.coords) return saved.coords;
+    return presence.latitude !== null && presence.longitude !== null
       ? { latitude: presence.latitude, longitude: presence.longitude }
-      : null
-  );
+      : null;
+  });
   const [locationFresh, setLocationFresh] = useState(presence.locationFresh);
   const [locStatus, setLocStatus] = useState("");
   const [showPicker, setShowPicker] = useState(false);
-  const [locationSource, setLocationSource] = useState<"gps" | "pin" | null>(null);
+  const [locationSource, setLocationSource] = useState<"gps" | "pin" | null>(() => {
+    if (!presence.accepting) return null;
+    return readStoredLocation()?.source ?? null;
+  });
+
+  useEffect(() => {
+    try {
+      if (!presence.accepting || !locationSource) {
+        if (!presence.accepting) window.sessionStorage.removeItem(PRESENCE_LOC_STORAGE);
+        return;
+      }
+      window.sessionStorage.setItem(
+        PRESENCE_LOC_STORAGE,
+        JSON.stringify({ source: locationSource, coords: locationSource === "pin" ? coords : null })
+      );
+    } catch {
+      // Ignore storage access errors.
+    }
+  }, [presence.accepting, locationSource, coords]);
 
   const sendHeartbeatWithLocation = useCallback(async (point: Coordinates, accuracyM: number | null, source: "gps" | "pin") => {
     try {

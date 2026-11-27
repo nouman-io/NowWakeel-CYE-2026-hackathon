@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fee, localTime } from "@/lib/catalog/format";
 import type { BroadcastFeedItem, RadarView } from "./api";
 import { categoryLabel, modeLabel } from "./constants";
 import { urgentRefreshEvent } from "./events";
+import { LocationMap, type ClientRequestPin } from "./location-map";
 
 export function LawyerRadar({ initial }: { initial: RadarView }) {
   const router = useRouter();
@@ -110,9 +111,42 @@ export function LawyerRadar({ initial }: { initial: RadarView }) {
     }
   }
 
+  const lawyerCoords = useMemo(() => (
+    typeof radar.presence.latitude === "number" && typeof radar.presence.longitude === "number"
+      ? { latitude: radar.presence.latitude, longitude: radar.presence.longitude }
+      : null
+  ), [radar.presence.latitude, radar.presence.longitude]);
+
+  const clientPins = useMemo<ClientRequestPin[]>(() => (
+    radar.items
+      .filter((item) => typeof item.clientLatitude === "number" && typeof item.clientLongitude === "number")
+      .map((item) => ({
+        id: item.intakeId,
+        label: `${categoryLabel(item.category)} · ${modeLabel(item.mode)}${typeof item.distanceKm === "number" ? ` · ${item.distanceKm.toFixed(1)} km` : ""}`,
+        latitude: item.clientLatitude as number,
+        longitude: item.clientLongitude as number,
+        radiusKm: item.radiusKm,
+        amountMinor: item.offeredAmountMinor ?? item.publishedAmountMinor,
+        responded: Boolean(item.myOffer),
+      }))
+  ), [radar.items]);
+
   return (
     <section className="emergency-card" aria-live="polite">
       <h2>Live request inbox</h2>
+      {radar.presence.accepting && radar.presence.fresh && (lawyerCoords || clientPins.length > 0) && (
+        <div style={{ marginBottom: "1rem" }}>
+          <div className="emergency-tracking-legend" style={{ marginBottom: ".5rem" }}>
+            <span>● Your location</span>
+            <span>● Nearby client broadcasts ({clientPins.length})</span>
+          </div>
+          <LocationMap
+            appearance="dispatch"
+            meeting={lawyerCoords}
+            clientRequests={clientPins}
+          />
+        </div>
+      )}
       {feedUnavailable && <p role="status">Live refresh is temporarily unavailable. The inbox will retry automatically.</p>}
       {errorMsg && <p role="alert">{errorMsg}</p>}
       {!radar.presence.accepting || !radar.presence.fresh ? (

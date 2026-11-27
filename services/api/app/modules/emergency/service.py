@@ -221,8 +221,8 @@ def candidates(db, intake_row, lawyer=None, service=None, exclude=None):
                o.id AS "serviceId",s.lawyer_id AS "lawyerId",p.full_name AS "displayName",
                o.name AS "serviceName",o."feeVersionId",o.scope,o."amountMinor",o.currency,o."durationMinutes",
                {distance_col} AS "distanceKm",
-               CASE WHEN h.location_updated_at>clock_timestamp()-interval '90 seconds' THEN round(h.latitude, 2)::double precision ELSE NULL END AS "latitude",
-               CASE WHEN h.location_updated_at>clock_timestamp()-interval '90 seconds' THEN round(h.longitude, 2)::double precision ELSE NULL END AS "longitude",
+               CASE WHEN h.location_updated_at>clock_timestamp()-interval '90 seconds' THEN round(h.latitude, 4)::double precision ELSE NULL END AS "latitude",
+               CASE WHEN h.location_updated_at>clock_timestamp()-interval '90 seconds' THEN round(h.longitude, 4)::double precision ELSE NULL END AS "longitude",
                COALESCE(h.location_updated_at>clock_timestamp()-interval '90 seconds' AND h.latitude IS NOT NULL, false) AS "locationFresh"
         FROM offerings o JOIN wakeelnow.service_offerings s ON s.id=o.id
         JOIN eligible p ON p.user_id=s.lawyer_id
@@ -286,10 +286,10 @@ def create_request(db,user,key,data):
         raise HTTPException(409,"URGENT_RETRY_IDEMPOTENCY_CONFLICT")
     if row.mode=="ON_SITE":
         db.execute(text("""
-            INSERT INTO wakeelnow.urgent_meetings(request_id,address,latitude,longitude,allow_routing)
-            VALUES (:id,:address,:latitude,:longitude,:allow_routing)
+            INSERT INTO wakeelnow.urgent_meetings(request_id,address,latitude,longitude,allow_routing,tracking_confirmed_at)
+            VALUES (:id,:address,:latitude,:longitude,:allow_routing,CASE WHEN :share_location THEN clock_timestamp() ELSE NULL END)
         """), {"id":result.id,"address":row.address,"latitude":row.latitude,"longitude":row.longitude,
-               "allow_routing":row.allow_routing})
+               "allow_routing":row.allow_routing,"share_location":bool(row.share_location)})
     db.execute(text("UPDATE wakeelnow.urgent_intakes SET state='LAWYER_SELECTED' WHERE id=:id"), {"id":row.id})
     for index,state in enumerate(("DRAFT","SEARCHING","LAWYER_SELECTED","PENDING_ACCEPTANCE"),1):
         record(db,result,state,user.id,index)
@@ -472,9 +472,9 @@ def _offers_for_intake(db, intake_id):
     rows = db.execute(text(f"""
         SELECT o.*, {DISPLAY_NAME} AS display_name,
                CASE WHEN h.location_updated_at>clock_timestamp()-interval '90 seconds'
-                    THEN round(h.latitude, 2)::double precision ELSE NULL END AS lawyer_latitude,
+                    THEN round(h.latitude, 4)::double precision ELSE NULL END AS lawyer_latitude,
                CASE WHEN h.location_updated_at>clock_timestamp()-interval '90 seconds'
-                    THEN round(h.longitude, 2)::double precision ELSE NULL END AS lawyer_longitude
+                    THEN round(h.longitude, 4)::double precision ELSE NULL END AS lawyer_longitude
         FROM wakeelnow.urgent_broadcast_offers o
         JOIN wakeelnow.lawyer_profiles p ON p.user_id=o.lawyer_id
         LEFT JOIN wakeelnow.demo_lawyers demo ON demo.user_id=p.user_id
@@ -681,8 +681,8 @@ def lawyer_radar(db, user):
             "offeredAmountMinor": r.offered_amount_minor,
             "radiusKm": r.radius_km,
             "distanceKm": float(r.distance_km) if r.distance_km is not None else None,
-            "clientLatitude": None,
-            "clientLongitude": None,
+            "clientLatitude": round(float(r.search_latitude), 4) if r.search_latitude is not None else None,
+            "clientLongitude": round(float(r.search_longitude), 4) if r.search_longitude is not None else None,
             "broadcastExpiresAt": r.broadcast_expires_at,
             "matchedServiceId": r.matched_service_id,
             "publishedAmountMinor": r.published_amount_minor,
@@ -855,8 +855,8 @@ def choose_offer(db, user, intake_id, offer_id, data):
 
     if intake_row.mode == "ON_SITE":
         db.execute(text("""
-            INSERT INTO wakeelnow.urgent_meetings(request_id,address,latitude,longitude,allow_routing)
-            VALUES (:id,:address,:latitude,:longitude,:allow_routing)
+            INSERT INTO wakeelnow.urgent_meetings(request_id,address,latitude,longitude,allow_routing,tracking_confirmed_at)
+            VALUES (:id,:address,:latitude,:longitude,:allow_routing,clock_timestamp())
         """), {
             "id": req_row.id,
             "address": intake_row.address,

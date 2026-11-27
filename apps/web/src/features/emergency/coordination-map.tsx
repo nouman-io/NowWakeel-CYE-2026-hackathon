@@ -21,10 +21,11 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
   const [needsConsent, setNeedsConsent] = useState(false);
   const [routeStatus, setRouteStatus] = useState("");
   const [sharingStatus, setSharingStatus] = useState("");
-  const [requested, setRequested] = useState(false);
+  const [requested, setRequested] = useState(Boolean(tracking));
   const [refresh, setRefresh] = useState(0);
-  const [allowRouting, setAllowRouting] = useState(false);
+  const [allowRouting, setAllowRouting] = useState(Boolean(meeting));
   const [busy, setBusy] = useState(false);
+  const autoStarted = useRef(false);
   useEffect(()=>{
     const stop=()=>{generation.current++;stopWatch.current?.();stopWatch.current=null};
     const leave=()=>{stop();setSharing(false);setBusy(false)};
@@ -145,6 +146,14 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
     finally { if(generation.current===attempt)setBusy(false) }
   }
 
+  useEffect(() => {
+    if (viewer !== "lawyer" || !meeting || needsConsent || offline || sharing || busy || autoStarted.current) return;
+    if (typeof navigator === "undefined" || !navigator.geolocation) return;
+    autoStarted.current = true;
+    void share(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewer, meeting, needsConsent, offline, sharing, busy]);
+
   const displayedRoute = canRoute && position?.lawyer && !offline ? route : null;
   return <div className="emergency-map-layout">
     {tracking && <div className="emergency-tracking-legend" aria-label="Map legend">
@@ -173,8 +182,12 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
       setRequested(true);setRouteStatus("Calculating the road route…");setRefresh(value=>value+1);
     }}>{routeEnabled?"Recalculate road route":"Calculate road route"}</button>}
     {canRoute && routeStatus && <p role="status">{routeStatus}</p>}
-    {displayedRoute && <p>Road distance {displayedRoute.distanceKm.toFixed(1)} km. Estimated driving time{" "}
-      {Math.round(displayedRoute.durationSeconds / 60)} minutes.</p>}
+    {displayedRoute && (
+      <div className="emergency-trip-metrics" role="status">
+        <span>Road distance: <strong>{displayedRoute.distanceKm.toFixed(1)} km</strong></span>
+        <span>Estimated ETA: <strong>{Math.max(1, Math.round(displayedRoute.durationSeconds / 60))} min</strong></span>
+      </div>
+    )}
     {position?.lawyer && !canRoute && <p>Road routing requires a meeting pin and consent from both participants.</p>}
     </div>
   </div>;

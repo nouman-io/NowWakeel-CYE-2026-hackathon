@@ -12,7 +12,7 @@ export function watchSharing(query: URLSearchParams, sharingId: string,
   let stopped = false;
   let pending = false;
   let last: { point: Coordinates; timestamp: number } | undefined;
-  const options={enableHighAccuracy:false,maximumAge:5000,timeout:20000};
+  const options={enableHighAccuracy:true,maximumAge:3000,timeout:15000};
   const onFix: PositionCallback = async ({coords, timestamp}) => {
     if (stopped || pending || document.hidden || !navigator.onLine) return;
     const point={latitude:coords.latitude,longitude:coords.longitude};
@@ -20,8 +20,8 @@ export function watchSharing(query: URLSearchParams, sharingId: string,
       status("Waiting for an accurate, fresh GPS fix.");
       return;
     }
-    if (last && (timestamp-last.timestamp<8000 ||
-        (movement(last.point,point)<10 && timestamp-last.timestamp<30_000))) return;
+    if (last && (timestamp-last.timestamp<4000 ||
+        (movement(last.point,point)<5 && timestamp-last.timestamp<15_000))) return;
     pending=true;
     try {
       const result=await locationRequest<PositionView>("position",query,{
@@ -43,11 +43,11 @@ export function watchSharing(query: URLSearchParams, sharingId: string,
   const watch=navigator.geolocation.watchPosition(onFix,onError,options);
   const refresh=()=>{
     if (!stopped && !pending && !document.hidden && navigator.onLine &&
-        (!last || Date.now()-last.timestamp>=30_000)) {
+        (!last || Date.now()-last.timestamp>=15_000)) {
       navigator.geolocation.getCurrentPosition(onFix,onError,options);
     }
   };
-  const timer=window.setInterval(refresh,30_000);
+  const timer=window.setInterval(refresh,15_000);
   window.addEventListener("online",refresh);
   document.addEventListener("visibilitychange",refresh);
   return ()=>{
