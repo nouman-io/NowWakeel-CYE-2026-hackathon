@@ -102,6 +102,13 @@ def main() -> int:
                     file=sys.stderr,
                 )
                 return 1
+            if importlib.util.find_spec("alembic") is not None and env.get("DATABASE_URL", "").strip():
+                subprocess.run(
+                    [sys.executable, "-m", "alembic", "upgrade", "head"],
+                    cwd=API_DIR,
+                    env=env,
+                    check=True,
+                )
             api_host = "0.0.0.0" if role == "api" else "127.0.0.1"
             target_api_port = port if role == "api" else api_port
             api_proc = subprocess.Popen(

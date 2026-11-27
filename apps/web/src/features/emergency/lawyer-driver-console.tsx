@@ -69,6 +69,7 @@ export function LawyerDriverConsole({
   });
   const [locStatus, setLocStatus] = useState("");
   const [pinMode, setPinMode] = useState(false);
+  const [radarRadiusKm, setRadarRadiusKm] = useState<number>(400);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [tab, setTab] = useState<"radar" | "assigned">(initialRadar.items.length > 0 || assigned.length === 0 ? "radar" : "assigned");
   const [selectedId, setSelectedId] = useState<string | null>(initialRadar.items[0]?.intakeId ?? null);
@@ -384,6 +385,21 @@ export function LawyerDriverConsole({
           </div>
           {presence.accepting && (
             <div className={styles.driverTopGroup}>
+              <label className={styles.driverPillBtn} style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                <span>Range</span>
+                <select
+                  aria-label="Radar display range"
+                  value={radarRadiusKm}
+                  onChange={(e) => setRadarRadiusKm(Number(e.target.value))}
+                  style={{ background: "transparent", border: 0, color: "inherit", font: "inherit", fontWeight: 700 }}
+                >
+                  {[10, 25, 50, 100, 200, 400].map((km) => (
+                    <option key={km} value={km} style={{ color: "#141b2b" }}>
+                      {km} km
+                    </option>
+                  ))}
+                </select>
+              </label>
               <button
                 type="button"
                 data-no-loading
@@ -454,7 +470,7 @@ export function LawyerDriverConsole({
         <LocationMap
           appearance="dispatch"
           meeting={lawyerCoords}
-          radiusKm={presence.accepting && lawyerCoords ? 10 : null}
+          radiusKm={presence.accepting && lawyerCoords ? radarRadiusKm : null}
           clientRequests={presence.accepting ? clientPins : []}
           selectedClientRequestId={selectedId}
           onSelectClientRequest={(id) => {
