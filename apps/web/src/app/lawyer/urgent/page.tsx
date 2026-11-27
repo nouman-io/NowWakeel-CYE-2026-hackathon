@@ -5,7 +5,6 @@ import { getCatalog, type Page as Result } from "@/lib/catalog/api";
 import type { RadarView, Summary } from "@/features/emergency/api";
 import { LawyerDriverConsole } from "@/features/emergency/lawyer-driver-console";
 import { IncomingCalls } from "@/features/emergency/incoming-calls";
-import { UrgentLive } from "@/features/emergency/live";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ offset?: string }> }) {
   const raw = (await searchParams).offset;
@@ -29,7 +28,6 @@ async function DriverConsole({ offset }: { offset: number }) {
     .catch(() => ({ items: [], nextOffset: null }));
   const radar = await radarRequest;
   return <>
-    <UrgentLive />
     {!radar.data ? (
       <section className="emergency-card">
         <ErrorState>Approved, active professional access is required to use the emergency driver console.</ErrorState>

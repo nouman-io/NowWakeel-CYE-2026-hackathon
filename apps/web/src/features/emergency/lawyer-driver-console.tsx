@@ -6,7 +6,8 @@ import { Suspense, use, useCallback, useEffect, useMemo, useRef, useState, type 
 import { fee } from "@/lib/catalog/format";
 import type { BroadcastFeedItem, Presence, RadarView, Summary } from "./api";
 import { categories, categoryLabel, modeLabel, urgentModes } from "./constants";
-import { urgentRefreshEvent } from "./events";
+import { urgentConnectedEvent, urgentRefreshEvent } from "./events";
+import { UrgentLive } from "./live";
 import { LocationMap, type ClientRequestPin } from "./location-map";
 import { deviceLocation, type Coordinates } from "./locations";
 import styles from "./driver.module.css";
@@ -225,11 +226,13 @@ export function LawyerDriverConsole({
     const timer = window.setInterval(refreshVisible, 3000);
     const tick = window.setInterval(() => setNowMs(Date.now()), 1000);
     window.addEventListener(urgentRefreshEvent, refreshVisible);
+    window.addEventListener(urgentConnectedEvent, refreshVisible);
     document.addEventListener("visibilitychange", refreshVisible);
     return () => {
       window.clearInterval(timer);
       window.clearInterval(tick);
       window.removeEventListener(urgentRefreshEvent, refreshVisible);
+      window.removeEventListener(urgentConnectedEvent, refreshVisible);
       document.removeEventListener("visibilitychange", refreshVisible);
     };
   }, [refreshRadar]);
@@ -356,6 +359,8 @@ export function LawyerDriverConsole({
   }
 
   return (
+    <>
+    <UrgentLive refreshRoute={tab === "assigned"} />
     <div className={styles.driverShell}>
       <div className={styles.driverMapPane}>
         <div className={styles.driverTopBar}>
@@ -712,6 +717,7 @@ export function LawyerDriverConsole({
         </div>
       </aside>
     </div>
+    </>
   );
 }
 
