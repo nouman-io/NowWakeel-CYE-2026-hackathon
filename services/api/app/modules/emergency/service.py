@@ -187,7 +187,8 @@ def candidates(db, intake_row, lawyer=None, service=None, exclude=None):
     use_geo = s_lat is not None and s_lon is not None
     area_match = (
         "(EXISTS(SELECT 1 FROM unnest(o.coverage) x WHERE lower(x) IN (lower(:city), lower(COALESCE(:district, :city)))) "
-        "OR lower(p.jurisdiction) = lower(COALESCE(:district, :city)))"
+        "OR lower(p.jurisdiction) IN (lower(:city), lower(COALESCE(:district, :city))) "
+        "OR lower(p.city) IN (lower(:city), lower(COALESCE(:district, :city))))"
     )
     geo_filter = (
         f"AND ("
@@ -207,19 +208,18 @@ def candidates(db, intake_row, lawyer=None, service=None, exclude=None):
         if use_geo else "CAST(NULL AS double precision)"
     )
     rows = db.execute(text(f"""
-        WITH eligible AS (SELECT p.user_id,{DISPLAY_NAME} AS full_name,p.jurisdiction,p.practice_areas
+        WITH eligible AS (SELECT p.user_id,{DISPLAY_NAME} AS full_name,p.city,p.jurisdiction,p.practice_areas
     """ + eligibility_sql(db) + f"""), offerings AS (
     """ + OFFERING_FIELDS + f"""
           JOIN eligible p ON p.user_id=o.lawyer_id
-          JOIN wakeelnow.urgent_category_areas c ON c.area_id=a.id AND c.category=:category
+          LEFT JOIN wakeelnow.urgent_category_areas c ON c.area_id=a.id AND c.category=:category
           JOIN wakeelnow.urgent_preferences u ON u.lawyer_id=p.user_id AND u.accepting
           JOIN wakeelnow.urgent_presence h ON h.lawyer_id=p.user_id
           WHERE o.published AND p.user_id<>:client
           AND p.user_id=COALESCE(CAST(:lawyer AS uuid),p.user_id)
           AND o.id=COALESCE(CAST(:service AS uuid),o.id)
-          AND :mode=ANY(o.modes) AND :mode=ANY(u.modes) AND :category=ANY(u.categories)
+          AND :mode=ANY(u.modes) AND :category=ANY(u.categories)
           AND h.heartbeat_at>clock_timestamp()-interval '5 minutes'
-          AND EXISTS(SELECT 1 FROM unnest(p.practice_areas) x WHERE lower(x)=lower(a.name))
           {geo_filter}
           AND NOT EXISTS (
               SELECT 1 FROM wakeelnow.urgent_requests r WHERE r.lawyer_id=p.user_id
@@ -233,7 +233,7 @@ def candidates(db, intake_row, lawyer=None, service=None, exclude=None):
                  AND (v.state='BOOKED' OR (v.state='HELD' AND v.expires_at>clock_timestamp()))
           )
         )
-        SELECT DISTINCT ON (s.lawyer_id, o.id)
+        SELECT DISTINCT ON (s.lawyer_id)
                o.id AS "serviceId",s.lawyer_id AS "lawyerId",p.full_name AS "displayName",
                o.name AS "serviceName",o."feeVersionId",o.scope,o."amountMinor",o.currency,o."durationMinutes",
                {distance_col} AS "distanceKm",
@@ -243,7 +243,8 @@ def candidates(db, intake_row, lawyer=None, service=None, exclude=None):
         FROM offerings o JOIN wakeelnow.service_offerings s ON s.id=o.id
         JOIN eligible p ON p.user_id=s.lawyer_id
         JOIN wakeelnow.urgent_presence h ON h.lawyer_id=s.lawyer_id
-        ORDER BY s.lawyer_id, o.id, o."amountMinor"
+        LEFT JOIN wakeelnow.urgent_category_areas cat ON cat.area_id=s.area_id AND cat.category=:category
+        ORDER BY s.lawyer_id, (cat.area_id IS NOT NULL) DESC, (:mode=ANY(o.modes)) DESC, o."amountMinor" ASC, o.id
     """), {"category":intake_row.category,"client":intake_row.client_id,"mode":intake_row.mode,
            "city":intake_row.city,"district":intake_row.district,"lawyer":lawyer,"service":service,
            "exclude":exclude,"searchLat":float(s_lat) if s_lat is not None else None,
@@ -257,11 +258,13 @@ def online_lawyers(db, client_id, *, latitude=None, longitude=None, radius_km=10
     use_geo = latitude is not None and longitude is not None
     distance_col = (
         f"CASE WHEN h.latitude IS NOT NULL AND h.longitude IS NOT NULL "
+        f"AND h.location_updated_at>clock_timestamp()-interval '5 minutes' "
         f"THEN {HAVERSINE_KM} ELSE NULL END"
         if use_geo else "CAST(NULL AS double precision)"
     )
     geo_filter = (
-        f"AND ({HAVERSINE_KM} <= :radiusKm)"
+        f"AND ((h.latitude IS NULL OR h.location_updated_at IS NULL OR h.location_updated_at<=clock_timestamp()-interval '5 minutes') "
+        f"OR ({HAVERSINE_KM} <= :radiusKm))"
         if use_geo else ""
     )
     rows = db.execute(text(f"""
@@ -271,14 +274,12 @@ def online_lawyers(db, client_id, *, latitude=None, longitude=None, radius_km=10
           JOIN eligible p ON p.user_id=o.lawyer_id
           JOIN wakeelnow.urgent_preferences u ON u.lawyer_id=p.user_id AND u.accepting
           JOIN wakeelnow.urgent_presence h ON h.lawyer_id=p.user_id
-          LEFT JOIN wakeelnow.urgent_category_areas c ON c.area_id=a.id
           WHERE o.published AND p.user_id<>:client
             AND h.heartbeat_at>clock_timestamp()-interval '5 minutes'
             AND h.latitude IS NOT NULL AND h.longitude IS NOT NULL
             AND h.location_updated_at>clock_timestamp()-interval '5 minutes'
-            AND (CAST(:mode AS text) IS NULL OR (:mode=ANY(o.modes) AND :mode=ANY(u.modes)))
-            AND (CAST(:category AS text) IS NULL OR (c.category=:category AND :category=ANY(u.categories)))
-            AND EXISTS(SELECT 1 FROM unnest(p.practice_areas) x WHERE lower(x)=lower(a.name))
+            AND (CAST(:mode AS text) IS NULL OR :mode=ANY(u.modes))
+            AND (CAST(:category AS text) IS NULL OR :category=ANY(u.categories))
             {geo_filter}
             AND NOT EXISTS (
                 SELECT 1 FROM wakeelnow.urgent_requests r WHERE r.lawyer_id=p.user_id
@@ -670,10 +671,7 @@ def lawyer_radar(db, user):
     rows = db.execute(text(f"""
         WITH my_offerings AS (
             {OFFERING_FIELDS}
-            JOIN wakeelnow.urgent_category_areas c ON c.area_id=a.id
-            JOIN wakeelnow.lawyer_profiles p ON p.user_id=o.lawyer_id
             WHERE o.lawyer_id=:lawyer AND o.published
-              AND EXISTS(SELECT 1 FROM unnest(p.practice_areas) x WHERE lower(x)=lower(a.name))
         ), open_intakes AS (
             SELECT i.*,
                    mo.id AS matched_service_id,
@@ -682,7 +680,11 @@ def lawyer_radar(db, user):
                    mo.scope AS matched_scope,
                    mo."amountMinor" AS published_amount_minor,
                    mo."durationMinutes" AS matched_duration_minutes,
-                   c.category AS mapped_category,
+                   i.category AS mapped_category,
+                   (EXISTS(SELECT 1 FROM wakeelnow.urgent_category_areas c
+                           JOIN wakeelnow.practice_areas pa ON pa.id=c.area_id
+                           WHERE c.category=i.category AND pa.slug=mo."areaSlug")) AS area_exact,
+                   (i.mode=ANY(mo.modes)) AS mode_exact,
                    CASE WHEN i.search_latitude IS NOT NULL AND i.search_longitude IS NOT NULL
                              AND h.latitude IS NOT NULL AND h.longitude IS NOT NULL
                              AND h.location_updated_at>clock_timestamp()-interval '5 minutes'
@@ -695,15 +697,13 @@ def lawyer_radar(db, user):
             FROM wakeelnow.urgent_intakes i
             JOIN wakeelnow.urgent_preferences u ON u.lawyer_id=:lawyer AND u.accepting
             JOIN wakeelnow.urgent_presence h ON h.lawyer_id=:lawyer
-            JOIN wakeelnow.urgent_category_areas c ON c.category=i.category
-            JOIN my_offerings mo ON mo."areaSlug"=(SELECT slug FROM wakeelnow.practice_areas WHERE id=c.area_id)
+            JOIN my_offerings mo ON true
             JOIN wakeelnow.lawyer_profiles lp ON lp.user_id=:lawyer
             WHERE i.client_id<>:lawyer
               AND i.broadcast_state='BROADCASTING'
               AND i.broadcast_expires_at>clock_timestamp()
               AND i.category=ANY(u.categories)
               AND i.mode=ANY(u.modes)
-              AND i.mode=ANY(mo.modes)
               AND (
                   (i.search_latitude IS NOT NULL AND i.search_longitude IS NOT NULL
                    AND h.latitude IS NOT NULL AND h.longitude IS NOT NULL
@@ -712,7 +712,8 @@ def lawyer_radar(db, user):
                   ((i.search_latitude IS NULL OR h.latitude IS NULL OR h.location_updated_at IS NULL
                     OR h.location_updated_at<=clock_timestamp()-interval '5 minutes')
                    AND (EXISTS(SELECT 1 FROM unnest(mo.coverage) x WHERE lower(x) IN (lower(i.city), lower(COALESCE(i.district, i.city))))
-                        OR lower(lp.jurisdiction) = lower(COALESCE(i.district, i.city))))
+                        OR lower(lp.jurisdiction) IN (lower(i.city), lower(COALESCE(i.district, i.city)))
+                        OR lower(lp.city) IN (lower(i.city), lower(COALESCE(i.district, i.city)))))
               )
               AND NOT EXISTS (
                   SELECT 1 FROM wakeelnow.urgent_requests r WHERE r.lawyer_id=:lawyer
@@ -735,7 +736,7 @@ def lawyer_radar(db, user):
         LEFT JOIN wakeelnow.urgent_broadcast_offers off ON off.intake_id=oi.id AND off.lawyer_id=:lawyer
         WHERE (oi.distance_km IS NULL OR oi.distance_km <= oi.radius_km)
           AND (off.kind IS NULL OR off.kind <> 'DECLINED')
-        ORDER BY oi.id, oi.distance_km ASC NULLS LAST, oi.published_amount_minor ASC, oi.matched_service_id
+        ORDER BY oi.id, oi.area_exact DESC, oi.mode_exact DESC, oi.distance_km ASC NULLS LAST, oi.published_amount_minor ASC, oi.matched_service_id
         )
         SELECT * FROM per_intake
         ORDER BY distance_km ASC NULLS LAST, broadcast_expires_at ASC, id

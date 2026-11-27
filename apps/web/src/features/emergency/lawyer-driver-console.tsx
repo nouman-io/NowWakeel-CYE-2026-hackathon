@@ -178,7 +178,7 @@ export function LawyerDriverConsole({
       }
     }
 
-    if (locationSource === "pin") void publish();
+    void publish();
     const timer = window.setInterval(() => void publish(), 20000);
     const onVisibility = () => {
       if (document.visibilityState === "visible") void publish();
