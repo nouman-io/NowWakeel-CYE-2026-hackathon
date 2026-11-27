@@ -7,6 +7,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -66,6 +67,33 @@ def terminate_all(procs: list[subprocess.Popen[bytes]]) -> None:
                 proc.kill()
 
 
+def run_migrations_async(api_dir: Path, env: dict[str, str]) -> None:
+    """Run Alembic migrations in the background without delaying web port binding."""
+    if importlib.util.find_spec("alembic") is None or not env.get("DATABASE_URL", "").strip():
+        return
+
+    def _worker() -> None:
+        try:
+            cmd = [
+                sys.executable,
+                "-c",
+                (
+                    "import subprocess, sys; "
+                    "from app.core.config import Settings; "
+                    "from app.core.database import postgres_url; "
+                    "raw = Settings().database_url; "
+                    "t = postgres_url(raw.get_secret_value()); "
+                    "exp = f'{t.host}:{t.port or 5432}/{t.database}'; "
+                    "sys.exit(subprocess.call([sys.executable, '-m', 'alembic', '-x', f'approved_target={exp}', 'upgrade', 'head']))"
+                ),
+            ]
+            subprocess.run(cmd, cwd=api_dir, env=env, timeout=30, check=True)
+        except Exception as mig_exc:
+            print(f"Warning: Alembic migration skipped/failed on startup: {mig_exc}", file=sys.stderr)
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
 def main() -> int:
     role = os.environ.get("WAKEELNOW_HEROKU_ROLE", "all").strip().lower()
     if role not in {"all", "api", "web"}:
@@ -102,24 +130,6 @@ def main() -> int:
                     file=sys.stderr,
                 )
                 return 1
-            if importlib.util.find_spec("alembic") is not None and env.get("DATABASE_URL", "").strip():
-                try:
-                    sys.path.insert(0, str(API_DIR))
-                    from app.core.config import Settings
-                    from app.core.database import postgres_url
-
-                    raw_db = Settings().database_url
-                    if raw_db:
-                        target = postgres_url(raw_db.get_secret_value())
-                        expected = f"{target.host}:{target.port or 5432}/{target.database}"
-                        subprocess.run(
-                            [sys.executable, "-m", "alembic", "-x", f"approved_target={expected}", "upgrade", "head"],
-                            cwd=API_DIR,
-                            env=env,
-                            check=True,
-                        )
-                except Exception as mig_exc:
-                    print(f"Warning: Alembic migration skipped/failed on startup: {mig_exc}", file=sys.stderr)
             api_host = "0.0.0.0" if role == "api" else "127.0.0.1"
             target_api_port = port if role == "api" else api_port
             api_proc = subprocess.Popen(
@@ -143,6 +153,7 @@ def main() -> int:
             procs.append(api_proc)
             if role == "all":
                 wait_for_api(target_api_port, api_proc)
+            run_migrations_async(API_DIR, env)
 
         if role in {"all", "web"}:
             npm = shutil.which("npm")
