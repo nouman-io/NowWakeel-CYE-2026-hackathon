@@ -148,7 +148,7 @@ export function LawyerDriverConsole({
 
   const pin = locationSource === "pin" ? coords : null;
   useEffect(() => {
-    if (!presence.accepting || !locationSource) return;
+    if (!presence.accepting) return;
     let active = true;
 
     async function publish() {
@@ -157,12 +157,24 @@ export function LawyerDriverConsole({
         await sendHeartbeatWithLocation(pin, null, "pin");
         return;
       }
+      if (locationSource === "gps") {
+        try {
+          const fix = await deviceLocation();
+          if (!active || document.visibilityState !== "visible") return;
+          await sendHeartbeatWithLocation({ latitude: fix.latitude, longitude: fix.longitude }, fix.accuracyM, "gps");
+          return;
+        } catch {
+          if (active) setLocStatus("GPS unavailable — tap the map to set your location pin.");
+        }
+      }
       try {
-        const fix = await deviceLocation();
-        if (!active || document.visibilityState !== "visible") return;
-        await sendHeartbeatWithLocation({ latitude: fix.latitude, longitude: fix.longitude }, fix.accuracyM, "gps");
+        const res = await fetch("/api/urgent-heartbeat", { method: "POST", cache: "no-store" });
+        if (res.ok && active) {
+          const updated = (await res.json()) as Presence;
+          setPresence(updated);
+        }
       } catch {
-        if (active) setLocStatus("GPS unavailable — tap Move pin to set location manually.");
+        // Retry on next interval.
       }
     }
 
@@ -239,6 +251,7 @@ export function LawyerDriverConsole({
           accepting: nextAccepting,
           categories: cats,
           modes,
+          ...(nextAccepting && coords ? { latitude: coords.latitude, longitude: coords.longitude } : {}),
         }),
       });
       if (!res.ok) {
@@ -449,7 +462,7 @@ export function LawyerDriverConsole({
             setTab("radar");
           }}
           onPick={
-            presence.accepting && pinMode
+            presence.accepting && (pinMode || !lawyerCoords)
               ? (point) => {
                   setCoords(point);
                   setLocationSource("pin");
@@ -500,24 +513,32 @@ export function LawyerDriverConsole({
           )}
 
           {tab === "radar" ? (
-            !presence.accepting || !presence.locationFresh ? (
+            !presence.accepting ? (
               <div className={styles.driverCard}>
-                <strong>{presence.accepting ? "Turn on your location" : "Ready to take urgent cases?"}</strong>
+                <strong>Ready to take urgent cases?</strong>
                 <p className="emergency-muted" style={{ margin: 0 }}>
-                  {presence.accepting
-                    ? "Tap Use GPS or Move pin on the map so nearby clients within 5–10 km can see you."
-                    : "Tap Online · Taking Requests on the map to start receiving live client offers."}
-                </p>
-              </div>
-            ) : radar.items.length === 0 ? (
-              <div className={styles.driverCard}>
-                <strong>Scanning nearby area…</strong>
-                <p className="emergency-muted" style={{ margin: 0 }}>
-                  No matching client broadcasts right now. New requests appear here automatically with live soundless alerts.
+                  Tap Online · Taking Requests on the map to start receiving live client offers.
                 </p>
               </div>
             ) : (
-              radar.items.map((item) => {
+              <>
+                {!presence.locationFresh && (
+                  <div className={styles.driverCard}>
+                    <strong>Share your location for 5–10 km radar</strong>
+                    <p className="emergency-muted" style={{ margin: 0 }}>
+                      Tap Use GPS or click anywhere on the map to place your pin so clients within 5–10 km can see you and your exact distance.
+                    </p>
+                  </div>
+                )}
+                {radar.items.length === 0 ? (
+                  <div className={styles.driverCard}>
+                    <strong>Scanning nearby area…</strong>
+                    <p className="emergency-muted" style={{ margin: 0 }}>
+                      No matching client broadcasts right now. New requests appear here automatically.
+                    </p>
+                  </div>
+                ) : (
+                  radar.items.map((item) => {
                 const clientOffer = item.offeredAmountMinor ?? item.publishedAmountMinor;
                 const sent = item.myOffer;
                 const basePkr = Math.round(clientOffer / 100);
@@ -665,6 +686,8 @@ export function LawyerDriverConsole({
                   </article>
                 );
               })
+                )}
+              </>
             )
           ) : (
             <>

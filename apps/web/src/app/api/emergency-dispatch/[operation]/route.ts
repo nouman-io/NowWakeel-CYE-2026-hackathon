@@ -30,6 +30,14 @@ async function forward(request: Request, { params }: { params: Promise<{ operati
     path = `/emergency/radar/${intakeId}/respond`;
   } else if (operation === "availability" && request.method === "POST") {
     path = "/emergency/availability";
+  } else if (operation === "online-lawyers" && request.method === "GET") {
+    const qs = new URLSearchParams();
+    for (const key of ["latitude", "longitude", "radiusKm", "category", "mode"]) {
+      const val = query.get(key);
+      if (val) qs.set(key, val);
+    }
+    const suffix = qs.toString();
+    path = suffix ? `/emergency/online-lawyers?${suffix}` : "/emergency/online-lawyers";
   } else {
     return new Response(null, { status: 404 });
   }

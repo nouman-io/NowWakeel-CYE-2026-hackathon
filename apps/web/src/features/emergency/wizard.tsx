@@ -1,17 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { InputField, SelectField, TextField } from "@/components/form-fields";
 import { PakistanLocationFields } from "@/components/pakistan-location-fields";
 import { punjabLocation } from "@/lib/pakistan-cities";
 import { saveIntake } from "./actions";
-import type { Intake } from "./api";
+import type { Intake, OnlineLawyerPin } from "./api";
 import { categories, urgentModes } from "./constants";
 import { WorkspaceIcon, type WorkspaceIconName } from "@/components/workspace/icons";
 import styles from "./intake.module.css";
-import { LocationMap } from "./location-map";
+import { LocationMap, type NearbyLawyerPin } from "./location-map";
 import { deviceLocation, geocodePlaces, type Coordinates, type Place } from "./locations";
 
 const quickCategories = [
@@ -58,6 +58,66 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
       : null
   );
   const [gps, setGps] = useState("");
+  const [onlineLawyers, setOnlineLawyers] = useState<OnlineLawyerPin[]>([]);
+
+  useEffect(() => {
+    if (coords) return;
+    let active = true;
+    deviceLocation()
+      .then((point) => {
+        if (!active) return;
+        setCoords({ latitude: point.latitude, longitude: point.longitude });
+        setPlaceLabel((prev) => prev || "Current location");
+      })
+      .catch(() => {
+        // Silent fallback: user can still pick a pin on the map or choose a city.
+      });
+    return () => { active = false; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    let active = true;
+    const run = async () => {
+      if (!active) return;
+      try {
+        const qs = new URLSearchParams({ radiusKm: String(radiusKm) });
+        if (coords) {
+          qs.set("latitude", String(coords.latitude));
+          qs.set("longitude", String(coords.longitude));
+        }
+        if (category) qs.set("category", category);
+        if (mode) qs.set("mode", mode);
+        const res = await fetch(`/api/emergency-dispatch/online-lawyers?${qs}`, { cache: "no-store" });
+        if (!res.ok || !active) return;
+        const items = (await res.json()) as OnlineLawyerPin[];
+        if (active) setOnlineLawyers(items);
+      } catch {
+        // Ignore transient network errors while polling online lawyers.
+      }
+    };
+    const initialTimer = window.setTimeout(() => void run(), 0);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void run();
+    }, 5000);
+    return () => {
+      active = false;
+      window.clearTimeout(initialTimer);
+      window.clearInterval(timer);
+    };
+  }, [coords, radiusKm, category, mode]);
+
+  const nearbyPins = useMemo<NearbyLawyerPin[]>(() => (
+    onlineLawyers
+      .filter((item) => typeof item.latitude === "number" && typeof item.longitude === "number")
+      .map((item) => ({
+        id: item.lawyerId,
+        name: item.displayName,
+        latitude: item.latitude as number,
+        longitude: item.longitude as number,
+        distanceKm: item.distanceKm,
+        amountMinor: item.amountMinor ?? undefined,
+      }))
+  ), [onlineLawyers]);
 
   async function locate() {
     setLocating(true);
@@ -116,12 +176,20 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
   return (
     <div className={styles.intake}>
       <section className={styles.mapCard} aria-label="Search location map">
-        <div className={styles.mapHeader}><WorkspaceIcon name="search" />{locationLabel}</div>
-        <LocationMap meeting={coords} radiusKm={coords ? radiusKm : null} onPick={pickFromMap} appearance="dispatch" overlayPanel />
+        <div className={styles.mapHeader}>
+          <WorkspaceIcon name="search" />
+          {locationLabel}
+          {nearbyPins.length > 0 && ` · ${nearbyPins.length} online`}
+        </div>
+        <LocationMap meeting={coords} radiusKm={coords ? radiusKm : null} nearbyLawyers={nearbyPins} onPick={pickFromMap} appearance="dispatch" overlayPanel />
         <button type="button" data-no-loading className={styles.recenter} aria-label="Use my current location on the map" disabled={locating} onClick={() => void locate()}>
           <WorkspaceIcon name="target" />
         </button>
-        <div className={styles.mapLegend}><span />{coords ? `${radiusKm} km search radius` : "Click the map to place your pin"}</div>
+        <div className={styles.mapLegend}>
+          <span />
+          {coords ? `${radiusKm} km search radius` : "Click the map to place your pin"}
+          {nearbyPins.length > 0 ? ` · ${nearbyPins.length} online ${nearbyPins.length === 1 ? "lawyer" : "lawyers"}` : ""}
+        </div>
       </section>
       <AuthForm action={saveIntake} label="Find nearby lawyers">
         {initial && <>

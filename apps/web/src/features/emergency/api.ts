@@ -17,6 +17,12 @@ export type Quote = {
   scope: string; amountMinor: number; currency: "PKR"; durationMinutes: number;
   distanceKm?: number | null; latitude?: number | null; longitude?: number | null; locationFresh?: boolean;
 };
+export type OnlineLawyerPin = {
+  lawyerId: string; displayName: string;
+  latitude: number | null; longitude: number | null;
+  distanceKm: number | null; locationFresh: boolean;
+  amountMinor: number | null; serviceName: string | null;
+};
 export type BroadcastOffer = {
   id: string; intakeId: string; lawyerId: string; displayName: string;
   serviceId: string; serviceName: string; publishedAmountMinor: number; offeredAmountMinor: number;

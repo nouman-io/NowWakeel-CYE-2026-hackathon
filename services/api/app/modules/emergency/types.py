@@ -104,14 +104,30 @@ class Presence(Input):
     accepting: bool
     categories: list[Category] = Field(max_length=8)
     modes: list[Mode] = Field(max_length=3)
+    latitude: float | None = Field(default=None, ge=-90, le=90, allow_inf_nan=False)
+    longitude: float | None = Field(default=None, ge=-180, le=180, allow_inf_nan=False)
+    accuracyM: int | None = Field(default=None, ge=0, le=1000)
 
     @model_validator(mode="after")
     def document_preferences(self) -> Self:
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("Supply both coordinates or neither")
         if self.accepting and (not self.categories or not self.modes):
             raise ValueError("Choose categories and modes before accepting")
         if len(set(self.categories)) != len(self.categories) or len(set(self.modes)) != len(self.modes):
             raise ValueError("Choose each option at most once")
         return self
+
+
+class OnlineLawyerPin(BaseModel):
+    lawyerId: UUID
+    displayName: str
+    latitude: float | None = None
+    longitude: float | None = None
+    distanceKm: float | None = None
+    locationFresh: bool = False
+    amountMinor: int | None = None
+    serviceName: str | None = None
 
 
 class PresenceHeartbeat(Input):

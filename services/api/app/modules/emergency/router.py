@@ -17,6 +17,7 @@ from app.modules.emergency.types import (
     Intake,
     IntakeEdit,
     IntakeView,
+    OnlineLawyerPin,
     Presence,
     PresenceHeartbeat,
     PresenceView,
@@ -90,6 +91,19 @@ def change_intake(key: UUID,data: IntakeEdit,user: Client,db: Db):
     row=service.save_intake(db,user.id,data,key)
     db.commit()
     return service.intake_view(row)
+
+
+@router.get("/online-lawyers", response_model=list[OnlineLawyerPin])
+def online_lawyers(
+    user: Client,
+    db: Db,
+    latitude: float | None = Query(default=None, ge=-90, le=90),
+    longitude: float | None = Query(default=None, ge=-180, le=180),
+    radiusKm: Literal[5, 10] = 10,
+    category: str | None = None,
+    mode: str | None = None,
+):
+    return service.online_lawyers(db, user.id, latitude=latitude, longitude=longitude, radius_km=radiusKm, category=category, mode=mode)
 
 
 def searchable_intake(db, user, intake_id):
