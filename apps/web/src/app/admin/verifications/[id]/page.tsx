@@ -42,7 +42,7 @@ function Review({ app }: { app: Application | VerificationSummary }) {
     </section>}
     {"profile" in app && <div className={styles.columns}>
       <section className={`${styles.card} ${styles.details}`} aria-labelledby="applicant-title">
-        <h2 id="applicant-title">Applicant details</h2>
+        <h2 id="applicant-title"><WorkspaceIcon name="user" /> Applicant details</h2>
         <ProfessionalDetails app={app} />
       </section>
       <div className={styles.sidebar}>

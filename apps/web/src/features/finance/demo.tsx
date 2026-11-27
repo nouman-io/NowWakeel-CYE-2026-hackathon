@@ -212,29 +212,40 @@ export function AdminFinance({view}:{view:"payments"|"reviews"|"disputes"|"accou
   const state=useResource<Overview>("admin/demo-finance"),data=state.data;
   if (view === "accounts") return <AccountRestrictions state={state} />;
   if (view === "payments") return <AdminPayments state={state} />;
-  return <><Disclosure/><Status error={state.error} loading={!data} retry={state.load}/>
-    <nav aria-label="Demo operations"><Link href="/admin/payments">Payments</Link>{" · "}
-      <Link href="/admin/content">Reviews</Link>{" · "}<Link href="/admin/disputes">Disputes</Link>{" · "}
-      <Link href="/admin/users">Restrictions</Link>{" · "}<Link href="/admin/audit">Audit</Link></nav>
-    {data&&view==="reviews"&&<>
-      {!data.reviews.length&&<p>No reviews to moderate.</p>}
-      <ul>{data.reviews.map(row=><li key={row.id}>{row.rating}/5 · {row.body} · {row.hidden?"Hidden":"Visible"} · {row.reports} reports
-        {row.report_reasons?.length?<ul>{row.report_reasons.map((reason,index)=><li key={index}>{reason}</li>)}</ul>:null}
-        <AdminAction label={row.hidden?"Restore review":"Hide review"} disabled={state.busy}
-          onAction={reason=>void state.send(`admin/demo-reviews/${row.id}/moderate`,{reason,approve:row.hidden})}/></li>)}</ul>
-    </>}
-    {data&&view==="disputes"&&<>
-      {!data.disputes.length&&<p>No case disputes.</p>}
-      <ul>{data.disputes.map(row=><li key={row.id}>{row.case_id} · {row.reason} · {row.resolution??"Open"}
-        {!row.resolution&&<AdminAction label="Resolve dispute" disabled={state.busy}
-          onAction={reason=>void state.send(`admin/demo-disputes/${row.id}/resolve`,{reason})}/>}</li>)}</ul>
-    </>}
-    {data&&view==="audit"&&<>
-      {!data.audit.length&&<p>No demo operations recorded.</p>}
-      <ul>{data.audit.map(row=><li key={row.id}>{row.action} · {row.subject_id} · Actor {row.actor_id}
-        {" · "}{stamp(row.created_at)} {row.detail.reason}</li>)}</ul>
-    </>}
-  </>;
+  const section = {
+    reviews: { href: "/admin/content", title: "Reviews", empty: "No reviews to moderate." },
+    disputes: { href: "/admin/disputes", title: "Dispute records", empty: "No case disputes recorded." },
+    audit: { href: "/admin/audit", title: "Audit events", empty: "No demo operations recorded." },
+  }[view];
+
+  return <div className={styles.workspace}>
+    <FinanceToolbar active={section.href} />
+    <Status error={state.error} loading={!data} retry={state.load} loadingLabel={`Loading ${section.title.toLowerCase()}…`} />
+    {data && <FinanceRecords id={`demo-${view}`} title={section.title} empty={section.empty} rows={{
+      reviews: () => data.reviews.map(row => <li key={row.id}>
+        <div className={styles.recordHeader}><strong>{row.rating}/5 rating</strong>
+          <span className={styles.count}>{row.hidden ? "Hidden" : "Visible"}</span>
+          <span>{row.reports ?? 0} reports</span></div>
+        <p>{row.body}</p>
+        {!!row.report_reasons?.length && <ul>{row.report_reasons.map((reason, index) => <li key={index}>{reason}</li>)}</ul>}
+        <AdminAction label={row.hidden ? "Restore review" : "Hide review"} disabled={state.busy}
+          onAction={reason => void state.send(`admin/demo-reviews/${row.id}/moderate`, { reason, approve: row.hidden })} />
+      </li>),
+      disputes: () => data.disputes.map(row => <li key={row.id}>
+        <div className={styles.recordHeader}><strong>{row.resolution ? "Resolved" : "Open dispute"}</strong>
+          {row.case_id && <code>{row.case_id}</code>}</div>
+        <p>{row.reason}</p>
+        {row.resolution ? <p>{row.resolution}</p> : <AdminAction label="Resolve dispute" disabled={state.busy}
+          onAction={reason => void state.send(`admin/demo-disputes/${row.id}/resolve`, { reason })} />}
+      </li>),
+      audit: () => data.audit.map(row => <li key={row.id}>
+        <div className={styles.recordHeader}><strong>{row.action}</strong>
+          <time dateTime={row.created_at}>{stamp(row.created_at)}</time></div>
+        <p>Subject <code>{row.subject_id}</code> · Actor <code>{row.actor_id}</code></p>
+        {row.detail.reason && <p>{row.detail.reason}</p>}
+      </li>),
+    }[view]()} />}
+  </div>;
 }
 
 function FinanceToolbar({ active }: { active: string }) {

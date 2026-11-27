@@ -2,5 +2,5 @@
 import { AdminFinance } from "@/features/finance/demo";
 
 export default function Page(){
-  return <RoutePage title="Operational audit" description="Private administrative operations"><AdminFinance view="audit"/></RoutePage>;
+  return <RoutePage title="Operational audit" description="Review recorded actions, who performed them, and when."><AdminFinance view="audit"/></RoutePage>;
 }

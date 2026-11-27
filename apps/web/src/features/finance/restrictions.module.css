@@ -85,6 +85,10 @@
 .records li { padding: 16px 0; border-top: 1px solid #e1e6ed; }
 .records li:last-child { padding-bottom: 0; }
 .records form { margin-top: 12px; }
+.records ul { margin: 8px 0; padding-inline-start: 20px; }
+.records ul li { padding: 4px 0; border: 0; }
+.recordHeader { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 6px; }
+.recordHeader :is(time, code) { color: #596477; font-size: .8125rem; }
 
 .metrics, .paymentSections {
   display: grid;

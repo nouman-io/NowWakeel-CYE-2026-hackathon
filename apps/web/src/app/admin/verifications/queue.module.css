@@ -1,0 +1,21 @@
+.queue { min-width: 0; }
+.heading, .pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.heading { margin-bottom: 16px; }
+.heading h2 { margin: 0; }
+.icon { display: grid; place-items: center; width: 36px; height: 36px; background: #fff2c5; color: #684700; }
+.count, .state { padding: 4px 8px; background: #edf1f6; color: #39475a; font-size: .75rem; font-weight: 650; }
+.count { margin-inline-start: auto; }
+.state { display: inline-block; text-transform: capitalize; }
+.state[data-state="APPROVED"] { background: #dff4e6; color: #165b37; }
+.state[data-state="REJECTED"] { background: #ffe5e5; color: #8a2630; }
+.state:is([data-state="UNDER_REVIEW"], [data-state="CHANGES_REQUESTED"]) { background: #fff2c5; color: #684700; }
+.queue .reference { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.reference svg { flex-shrink: 0; }
+.pagination { margin-top: 16px; }
+.pagination a { padding: 8px 12px; border: 1px solid #e1e6ed; }
+.empty { padding: 16px; border: 1px dashed #aeb8c7; background: #f8fafc; }
