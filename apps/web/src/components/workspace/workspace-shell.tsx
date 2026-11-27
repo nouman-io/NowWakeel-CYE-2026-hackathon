@@ -2,7 +2,7 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { AccountPicture } from "@/components/profile/picture";
 import { BrandLogo } from "@/components/brand-logo";
 import { signOut } from "@/lib/auth/actions";
@@ -25,10 +25,8 @@ function NavigationPending() {
 }
 
 function WorkspaceNavLink({ item, current }: { item: Destination; current?: "page" | "location" }) {
-  const [intent, setIntent] = useState(false);
-  const prefetch = () => setIntent(true);
   return <Link href={item.href} className={current ? styles.active : undefined} aria-current={current}
-    prefetch={intent && !current ? null : false} onMouseEnter={prefetch} onFocus={prefetch}>
+    prefetch={false}>
     <WorkspaceIcon name={item.icon} />{item.label}<NavigationPending />
   </Link>;
 }
@@ -72,17 +70,17 @@ export function WorkspaceShell({ role, children }: { role: WorkspaceRole; childr
       <div className={styles.workspaceMain}>
         <header className={styles.header}>
           <div className={styles.breadcrumb}>
-            {emergencyEntry ? <Link href="/client/dashboard" className={styles.emergencyBack} aria-label="Back to client dashboard"><WorkspaceIcon name="arrow" /></Link> : <MobileMenu>{sidebar}</MobileMenu>}
-            <Link href={`/${role}/dashboard`} className={styles.muted}>Workspace</Link>
+            {emergencyEntry ? <Link prefetch={false} href="/client/dashboard" className={styles.emergencyBack} aria-label="Back to client dashboard"><WorkspaceIcon name="arrow" /></Link> : <MobileMenu>{sidebar}</MobileMenu>}
+            <Link prefetch={false} href={`/${role}/dashboard`} className={styles.muted}>Workspace</Link>
             <WorkspaceIcon name="chevron" />
             <strong>{emergencyEntry ? "Emergency assistance" : current?.label ?? account.title}</strong>
           </div>
           <div className={styles.headerActions}>
             {emergencyEntry ? <span className={styles.choiceBadge}><WorkspaceIcon name="shield" /><span>Client choice first</span></span> : <QuickJump />}
             {role !== "admin" && (
-              <Link className={styles.iconButton} href={`/${role}/notifications`} aria-label="Notifications"><WorkspaceIcon name="bell" /></Link>
+              <Link prefetch={false} className={styles.iconButton} href={`/${role}/notifications`} aria-label="Notifications"><WorkspaceIcon name="bell" /></Link>
             )}
-            {!emergencyEntry && <Link className={styles.avatar} href={account.href} aria-label={account.label}>{role === "admin" ? <WorkspaceIcon name="user" /> : <AccountPicture size={34} />}</Link>}
+            {!emergencyEntry && <Link prefetch={false} className={styles.avatar} href={account.href} aria-label={account.label}>{role === "admin" ? <WorkspaceIcon name="user" /> : <AccountPicture size={34} />}</Link>}
           </div>
         </header>
         <div className={styles.content}>

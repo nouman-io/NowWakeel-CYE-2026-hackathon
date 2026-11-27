@@ -13,7 +13,7 @@ const iceServers: RTCIceServer[] = (process.env.NEXT_PUBLIC_WEBRTC_STUN_URLS ?? 
   .split(",").map(url=>url.trim()).filter(url=>/^stuns?:/.test(url)).map(urls=>({urls}));
 
 class CallApiError extends Error {
-  constructor(message:string,readonly status:number){super(message)}
+  constructor(message:string,readonly status:number,readonly code?:string){super(message)}
 }
 
 async function callApi<T>(base:string,path="",method="GET",body?:object,keepalive=false):Promise<T>{
@@ -24,9 +24,10 @@ async function callApi<T>(base:string,path="",method="GET",body?:object,keepaliv
   if(!response.ok){
     const result=await response.json().catch(()=>null);
     throw new CallApiError(result?.code==="CALL_ALREADY_ACTIVE"?"A call is already open for this request."
+      :result?.code==="CALL_ENGAGEMENT_UNAVAILABLE"?"Calling is unavailable because this request is no longer active."
       :result?.code==="CALL_RATE_LIMIT"?"Too many calls. Wait a minute and try again."
       :response.status===401||response.status===403?"Call access ended. Check your session."
-      :"Call service unavailable or the call state changed.", response.status);
+      :"Call service unavailable or the call state changed.", response.status,result?.code);
   }
   return response.status===204 ? undefined as T : await response.json() as T;
 }
@@ -48,6 +49,7 @@ export function CallPanel({requestId,mode}:{requestId:string;mode:Mode}){
   const [link,setLink]=useState("idle");
   const [error,setError]=useState("");
   const [busy,setBusy]=useState(false);
+  const [inactiveRequest,setInactiveRequest]=useState<string|null>(null);
   const [muted,setMuted]=useState(false);
   const [camera,setCamera]=useState(true);
   const current=useRef<Call|null>(null);
@@ -77,11 +79,11 @@ export function CallPanel({requestId,mode}:{requestId:string;mode:Mode}){
   },[release]);
   useEffect(()=>{
     mounted.current=true;
-    let alive=true, pending=false, queued=false;
+    let alive=true, pending=false, queued=false, unavailable=false;
     let recheck:number|undefined;
     const disconnect=()=>{release();setLocal(null);setRemote(null);setLink("disconnected")};
     async function refresh(){
-      if(!alive)return;
+      if(!alive||unavailable)return;
       if(pending){queued=true;return}
       pending=true;
       try{
@@ -95,6 +97,13 @@ export function CallPanel({requestId,mode}:{requestId:string;mode:Mode}){
         }
       }catch(failure){
         if(!alive)return;
+        if(failure instanceof CallApiError&&failure.code==="CALL_ENGAGEMENT_UNAVAILABLE"){
+          unavailable=true;
+          apply(null);
+          setInactiveRequest(requestId);
+          setError(failure.message);
+          return;
+        }
         setError(mediaError(failure));
         if(failure instanceof CallApiError&&[401,403,404,409].includes(failure.status))disconnect();
         else if(connection.current&&recheck===undefined){
@@ -281,7 +290,7 @@ export function CallPanel({requestId,mode}:{requestId:string;mode:Mode}){
       :link==="connected"?"Media connected":link==="reconnecting"?"Reconnecting media":"Connecting media"}</p>}
     {call&&ended.has(call.state)&&<p role="status">Call {call.state}.</p>}
     {error&&<p role="alert">{error}</p>}
-    {idle&&<button type="button" disabled={busy} onClick={()=>void operate("session")}>
+    {idle&&<button type="button" disabled={busy||inactiveRequest===requestId} onClick={()=>void operate("session")}>
       {mode==="video"?"Start video call":"Start voice call"}</button>}
     {ringing&&call.incoming&&<>
       <button type="button" disabled={busy} onClick={()=>void operate("accept")}>Accept call</button>{" "}
