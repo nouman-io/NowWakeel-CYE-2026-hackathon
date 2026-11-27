@@ -208,7 +208,7 @@ export function LocationMap({
 
   const editable = !!onPick;
 
-  const fitCurrentBounds = useCallback(async () => {
+  const fitCurrentBounds = useCallback(async (duration = 350) => {
     const instance = map.current;
     if (!ready || !instance) return;
     const { LngLatBounds } = await import("maplibre-gl");
@@ -243,11 +243,11 @@ export function LocationMap({
     }
 
     if (hasBounds && ((meeting && (lawyer || (nearbyLawyers?.length ?? 0) > 0 || radiusKm)) || (lawyer && (meeting || (clientRequests?.length ?? 0) > 0)) || ((clientRequests?.length ?? 0) > 0))) {
-      instance.fitBounds(bounds, { padding: 48, maxZoom: 14, duration: 350 });
+      instance.fitBounds(bounds, { padding: 48, maxZoom: 14, duration });
     } else if (meeting) {
-      instance.easeTo({ center: [meeting.longitude, meeting.latitude], zoom: 14, duration: 350 });
+      instance.easeTo({ center: [meeting.longitude, meeting.latitude], zoom: 14, duration });
     } else if (lawyer) {
-      instance.easeTo({ center: [lawyer.longitude, lawyer.latitude], zoom: 13, duration: 350 });
+      instance.easeTo({ center: [lawyer.longitude, lawyer.latitude], zoom: 13, duration });
     }
   }, [ready, meeting, lawyer, nearbyLawyers, clientRequests, radiusKm, route]);
 
@@ -445,7 +445,7 @@ export function LocationMap({
       if (!hasFittedRef.current || lastFitSignatureRef.current !== fitSignature) {
         hasFittedRef.current = true;
         lastFitSignatureRef.current = fitSignature;
-        void fitCurrentBounds();
+        void fitCurrentBounds(dispatch ? 0 : 350);
       }
     }).catch(() => { if (active) setFailed(true); });
 
