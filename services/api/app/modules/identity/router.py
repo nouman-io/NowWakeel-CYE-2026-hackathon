@@ -1,3 +1,5 @@
+import logging
+from time import perf_counter
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -13,16 +15,28 @@ from app.modules.identity.schemas import Consent, ConsentInput, Dashboard, Me, P
 from app.modules.identity.service import bootstrap_profile, read_identity, save_consent, update_profile
 
 router = APIRouter(prefix="/api/v1", tags=["identity"])
+logger = logging.getLogger("uvicorn.error")
 Db = Annotated[Session, Depends(get_session)]
 
 
-def current_user(principal: Annotated[Principal, Depends(require_principal)], db: Db) -> Me:
+def current_user(principal: Annotated[Principal, Depends(require_principal)], db: Db, request: Request = None) -> Me:
+    measure = request is not None and request.url.path == "/api/v1/me"
+    if measure:
+        started = perf_counter()
+        db.connection()
+        connected = perf_counter()
     try:
         identity = read_identity(db, principal.subject)
     except NoResultFound:
         bootstrap_profile(db, principal.subject)
         identity = read_identity(db, principal.subject)
     db.commit()
+    if measure:
+        logger.info(
+            "identity_db connection_ms=%.1f lookup_commit_ms=%.1f",
+            (connected - started) * 1000,
+            (perf_counter() - connected) * 1000,
+        )
     return identity
 
 
