@@ -141,7 +141,7 @@
 .visual {
   position: relative;
   height: 475px;
-  border-radius: 22px;
+  border-radius: 0;
   overflow: hidden;
   background: #111827;
 }
@@ -281,7 +281,7 @@
   height: 210px;
   position: relative;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 0;
   background: #e8e9e8;
   margin: 24px 0;
 }
