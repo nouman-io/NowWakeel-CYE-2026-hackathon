@@ -75,6 +75,8 @@ def create_app(settings: Settings | None = None, database: Database | None = Non
                 connect_timeout=config.database_connect_timeout,
                 statement_timeout_ms=config.database_statement_timeout_ms,
                 pool_timeout=config.database_connect_timeout,
+                pool_size=2,
+                max_overflow=0,
             )
         application.state.database = database if database is not None else Database(engine)
         application.state.allow_demo_lawyers = config.allow_demo_lawyers
