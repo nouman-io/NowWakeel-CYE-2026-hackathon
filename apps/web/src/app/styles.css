@@ -49,6 +49,12 @@ main {
 }
 main:has(> [data-public-editorial]), main:has(> [data-auth-viewport]), main:has(> [data-workspace-dashboard]) { max-width: none; padding: 0; }
 
+/* Keep the portal shape consistent across shared components and feature stylesheets. */
+[data-workspace-dashboard],
+[data-workspace-dashboard] :not(.loading-spinner, input[type="radio"]) {
+  border-radius: 0 !important;
+}
+
 a { color: #0b543c; }
 button, input, select, textarea { font: inherit; }
 button {
