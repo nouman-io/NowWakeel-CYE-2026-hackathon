@@ -79,6 +79,8 @@ export function LocationMap({
   lawyer,
   nearbyLawyers,
   clientRequests,
+  selectedClientRequestId,
+  onSelectClientRequest,
   radiusKm,
   route,
   onPick,
@@ -90,6 +92,8 @@ export function LocationMap({
   lawyer?: Coordinates | null;
   nearbyLawyers?: NearbyLawyerPin[];
   clientRequests?: ClientRequestPin[];
+  selectedClientRequestId?: string | null;
+  onSelectClientRequest?: (id: string) => void;
   radiusKm?: number | null;
   route?: RoadRoute | null;
   onPick?: (point: Coordinates) => void;
@@ -101,6 +105,7 @@ export function LocationMap({
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<LibreMap | null>(null);
   const pick = useRef(onPick);
+  const selectClient = useRef(onSelectClientRequest);
   const initialPoint = useRef(meeting ?? lawyer ?? null);
   useEffect(() => {
     if (!initialPoint.current) {
@@ -125,6 +130,7 @@ export function LocationMap({
   const [recenterTick, setRecenterTick] = useState(0);
 
   useEffect(() => { pick.current = onPick; }, [onPick]);
+  useEffect(() => { selectClient.current = onSelectClientRequest; }, [onSelectClientRequest]);
 
   useEffect(() => {
     if (!container.current) return;
@@ -359,15 +365,30 @@ export function LocationMap({
         }
       }
       for (const req of clientRequests ?? []) {
-        const feeText = req.amountMinor != null ? ` · PKR ${Math.round(req.amountMinor / 100).toLocaleString("en-PK")}` : "";
-        const label = `${req.label}${feeText}`;
+        const feeText = req.amountMinor != null ? `PKR ${Math.round(req.amountMinor / 100).toLocaleString("en-PK")}` : "Request";
+        const label = `${req.label} · ${feeText}`;
+        const isSelected = req.id === selectedClientRequestId;
+        const pinClass = [
+          "dispatch-client-pin",
+          req.responded ? "dispatch-client-pin--responded" : "",
+          isSelected ? "dispatch-client-pin--selected" : "",
+        ].filter(Boolean).join(" ");
         const existing = clientMarkersRef.current.get(req.id);
         if (existing) {
           existing.setLngLat([req.longitude, req.latitude]);
           existing.getPopup()?.setText(label);
+          const el = existing.getElement();
+          el.className = pinClass;
+          el.textContent = feeText;
         } else {
-          const el = document.createElement("div");
-          el.className = req.responded ? "dispatch-client-pin dispatch-client-pin--responded" : "dispatch-client-pin";
+          const el = document.createElement("button");
+          el.type = "button";
+          el.className = pinClass;
+          el.textContent = feeText;
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectClient.current?.(req.id);
+          });
           const marker = new Marker({ element: el })
             .setLngLat([req.longitude, req.latitude])
             .setPopup(new Popup({ offset: 18 }).setText(label))
@@ -429,7 +450,15 @@ export function LocationMap({
     }).catch(() => { if (active) setFailed(true); });
 
     return () => { active = false; };
-  }, [ready, meeting, lawyer, nearbyLawyers, clientRequests, radiusKm, route, editable, tracking, dispatch, mapLayout, fitCurrentBounds]);
+  }, [ready, meeting, lawyer, nearbyLawyers, clientRequests, selectedClientRequestId, radiusKm, route, editable, tracking, dispatch, mapLayout, fitCurrentBounds]);
+
+  useEffect(() => {
+    if (!ready || !map.current || !selectedClientRequestId) return;
+    const match = clientRequests?.find((item) => item.id === selectedClientRequestId);
+    if (match) {
+      map.current.easeTo({ center: [match.longitude, match.latitude], zoom: Math.max(map.current.getZoom(), 13), duration: 450 });
+    }
+  }, [ready, selectedClientRequestId, clientRequests]);
 
   useEffect(() => {
     if (recenterTick > 0) void fitCurrentBounds();

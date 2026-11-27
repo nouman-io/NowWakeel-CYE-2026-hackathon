@@ -28,6 +28,8 @@ async function forward(request: Request, { params }: { params: Promise<{ operati
     path = "/emergency/radar";
   } else if (operation === "respond" && request.method === "POST" && uuid.test(intakeId)) {
     path = `/emergency/radar/${intakeId}/respond`;
+  } else if (operation === "availability" && request.method === "POST") {
+    path = "/emergency/availability";
   } else {
     return new Response(null, { status: 404 });
   }

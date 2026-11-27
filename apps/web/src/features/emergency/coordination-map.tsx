@@ -150,7 +150,10 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
     if (viewer !== "lawyer" || !meeting || needsConsent || offline || sharing || busy || autoStarted.current) return;
     if (typeof navigator === "undefined" || !navigator.geolocation) return;
     autoStarted.current = true;
-    void share(false);
+    const timer = window.setTimeout(() => {
+      void share(false);
+    }, 0);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewer, meeting, needsConsent, offline, sharing, busy]);
 

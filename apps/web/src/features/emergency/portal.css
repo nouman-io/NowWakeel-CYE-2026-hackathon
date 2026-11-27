@@ -213,3 +213,118 @@
   margin-bottom: .5rem;
 }
 .emergency-trip-metrics strong { color: #ffdb4b; }
+
+.dispatch-client-pin {
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  background: #141b2b;
+  color: #f5c518;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.28);
+}
+
+.dispatch-client-pin--responded {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.dispatch-client-pin--selected {
+  transform: scale(1.1);
+  border-color: #f5c518;
+  box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.45), 0 8px 18px rgba(15, 23, 42, 0.35);
+}
+
+.driver-chat-box {
+  display: grid;
+  gap: 0.55rem;
+  border: 1px solid #dbe2ee;
+  border-radius: 0.85rem;
+  padding: 0.75rem;
+  background: #f8fafc;
+}
+
+.driver-chat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  color: #141b2b;
+}
+
+.driver-chat-head span {
+  font-size: 0.76rem;
+  color: #64748b;
+}
+
+.driver-chat-messages {
+  max-height: 220px;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.45rem;
+  padding-right: 0.2rem;
+}
+
+.driver-chat-bubble {
+  justify-self: start;
+  max-width: 85%;
+  padding: 0.48rem 0.7rem;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  font-size: 0.86rem;
+  color: #0f172a;
+}
+
+.driver-chat-bubble--mine {
+  justify-self: end;
+  background: #141b2b;
+  border-color: #141b2b;
+  color: #ffffff;
+}
+
+.driver-chat-bubble p {
+  margin: 0;
+  word-break: break-word;
+}
+
+.driver-chat-bubble time {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.7rem;
+  opacity: 0.72;
+}
+
+.driver-chat-error {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #b91c1c;
+}
+
+.driver-chat-form {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.driver-chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.6rem;
+  border: 1px solid #cbd5e1;
+  font-size: 0.86rem;
+}
+
+.driver-chat-form button {
+  border: 0;
+  border-radius: 0.6rem;
+  padding: 0.5rem 0.85rem;
+  background: #141b2b;
+  color: #f5c518;
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+}

@@ -4,6 +4,7 @@ import { requireUuid } from "@/lib/route-params";
 import { requestLookup, urgentRoot } from "@/features/emergency/api";
 import { CoordinationMap } from "@/features/emergency/coordination-map";
 import { UrgentLive } from "@/features/emergency/live";
+import { UrgentLiveChat } from "@/features/emergency/live-chat";
 
 const milestones = [
   { step: "PREPARING", label: "Preparing to meet you", title: "Your lawyer is preparing" },
@@ -45,6 +46,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </li>)}
         </ol>
         {row.meeting && <div className="emergency-inset"><h2>Meeting point</h2><p>{row.meeting.address}</p></div>}
+        <UrgentLiveChat requestId={row.id} viewer="client" title="Live chat with lawyer" />
       </aside>
       <section className="emergency-card emergency-trip-map" aria-label="Lawyer’s live map">
         {row.meeting ? <CoordinationMap requestId={row.id} viewer="client" meeting={meeting} tracking />

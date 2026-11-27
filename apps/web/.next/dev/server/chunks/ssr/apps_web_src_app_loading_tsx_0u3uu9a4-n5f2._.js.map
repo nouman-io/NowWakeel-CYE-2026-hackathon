@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///home/nomi/NowWakeel/apps/web/src/app/loading.tsx"],"sourcesContent":["export default function Loading() {\n  return (\n    <div className=\"route-loading-fallback\" role=\"status\" aria-live=\"polite\">\n      <div className=\"global-loading-pill\">\n        <span className=\"loading-spinner\" aria-hidden=\"true\" />\n        <span>Loading page…</span>\n      </div>\n    </div>\n  );\n}\n"],"names":["Loading","className","role"],"mappings":";;;;;;AAAe,SAASA;IACtB,qBACE,8OAAC;QAAIC,WAAU;QAAyBC,MAAK;QAAS,aAAU;kBAC9D,cAAA,8OAAC;YAAID,WAAU;;8BACb,8OAAC;oBAAKA,WAAU;oBAAkB,eAAY;;;;;;8BAC9C,8OAAC;8BAAK;;;;;;;;;;;;;;;;;AAId"}}]
-}
