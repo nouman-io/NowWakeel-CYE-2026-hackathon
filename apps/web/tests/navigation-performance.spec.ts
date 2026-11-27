@@ -4,6 +4,24 @@ const origin = process.env.WAKEELNOW_TEST_ORIGIN ?? "http://localhost:3000";
 const chrome = process.env.WAKEELNOW_TEST_CHROME;
 if (chrome) test.use({ channel: chrome });
 
+test("homepage copy fits desktop, tablet and mobile and keeps the public journeys", async ({ page }) => {
+  for (const width of [1440, 768, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(origin);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Finding the right lawyer shouldn’t depend on who you know.");
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await expect(page.getByRole("link", { name: /Log in/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Log in/ })).toHaveAttribute("href", "/auth/login");
+    await expect(page.getByRole("link", { name: /Admin Portal/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Find the Right Lawyer/ })).toHaveAttribute("href", "#planned");
+    await expect(page.getByRole("link", { name: /Get Urgent Legal Help/ })).toHaveAttribute("href", "#urgent");
+    await expect(page.getByRole("link", { name: /Request Urgent Help/ })).toHaveAttribute("href", "/urgent-help");
+    await expect(page.getByRole("link", { name: /Explore Legal Services/ })).toHaveAttribute("href", "/lawyers");
+    await expect(page.getByRole("link", { name: /Join as an Advocate/ }).last()).toHaveAttribute("href", "/auth/signup/lawyer");
+  }
+});
+
 test("public sign-in navigation responds under a throttled connection", async ({ page, context }) => {
   const cdp = await context.newCDPSession(page);
   await cdp.send("Network.enable");
@@ -15,7 +33,7 @@ test("public sign-in navigation responds under a throttled connection", async ({
   });
 
   await page.goto(origin);
-  const signIn = page.getByRole("link", { name: "Sign in", exact: true }).first();
+  const signIn = page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: /Log in/ });
   await expect(signIn).toBeVisible();
   await page.evaluate(() => {
     document.addEventListener("click", () => {

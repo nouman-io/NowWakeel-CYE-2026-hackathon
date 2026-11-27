@@ -108,6 +108,7 @@
   letter-spacing: -.065em;
   margin: 24px 0;
   font-weight: 780;
+  text-wrap: balance;
 }
 
 .hero h1 em {
@@ -203,6 +204,10 @@
   gap: 20px;
 }
 
+.trust header { grid-column: 1 / -1; }
+.trust h2 { margin: 0 0 6px; font-size: 23px; letter-spacing: -.03em; }
+.trust header p { max-width: 74ch; margin: 0; }
+
 .trust div {
   display: flex;
   gap: 12px;
@@ -246,6 +251,10 @@
   margin: 0;
   max-width: 400px;
 }
+
+.sectionCopy { flex: 0 1 400px; }
+.sectionCopy p + p { margin-top: 12px; }
+.steps + .sectionHead { margin-top: 34px; }
 
 .paths {
   display: grid;
@@ -409,6 +418,9 @@
   margin: 12px 0 0;
 }
 
+.end .ctas { flex: 0 1 340px; }
+.end .outline { background: transparent; color: white; }
+
 .footer {
   padding: 34px 0;
   border-top: 1px solid var(--line);
@@ -486,6 +498,8 @@
   .sectionHead,.end {
     display: block;
   }
+
+  .sectionHead > .btn { margin-top: 16px; }
 
   .path {
     padding: 22px;

@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { BrandLogo } from "@/components/brand-logo";
 import Image from "next/image";
 import Link from "next/link";
-import { getSignedInPortal } from "@/lib/auth/server";
 import styles from "./home.module.css";
 
 export const metadata: Metadata = {
-  title: "WakeelNow — Legal help, on your terms",
-  description: "Find verified advocates, choose the right expertise, and get legal support when it matters most.",
+  title: "WakeelNow — Find the right lawyer in Pakistan",
+  description: "Discover relevant advocates in Pakistan, review published services and fees, and choose who to contact for planned or urgent legal help.",
 };
 
 const areas = [
@@ -18,9 +17,9 @@ const areas = [
 ];
 
 const steps = [
-  { title: "Tell us what happened.", description: "Describe your situation in a guided intake." },
-  { title: "Discover your options.", description: "Review relevant advocates and their service details." },
-  { title: "You make the choice.", description: "Send a request to the advocate you select." },
+  { title: "Tell us what happened.", description: "Start with your legal matter or choose the practice area you need." },
+  { title: "Discover relevant advocates.", description: "Explore available professionals, their expertise, services and published fees." },
+  { title: "Choose who to contact.", description: "Send your request directly to the lawyer you select." },
 ];
 
 function Eyebrow({ children }: { children: string }) {
@@ -50,11 +49,7 @@ function MapPreview() {
   );
 }
 
-export default async function HomePage() {
-  const portal = await getSignedInPortal();
-  const accountHref = portal?.href ?? "/auth/signup";
-  const accountLabel = portal?.label ?? "Get started";
-
+export default function HomePage() {
   return (
     <div className={styles.home}>
       <header className={styles.header}>
@@ -66,8 +61,7 @@ export default async function HomePage() {
             <Link href="/auth/signup/lawyer">For advocates</Link>
           </div>
           <div className={styles.actions}>
-            {!portal && <Link className={styles.signIn} href="/auth/login">Sign in</Link>}
-            <Link className={`${styles.btn} ${styles.dark}`} href={accountHref}>{accountLabel} ↗</Link>
+            <Link className={`${styles.btn} ${styles.dark}`} href="/auth/login">Log in ↗</Link>
           </div>
         </nav>
       </header>
@@ -77,56 +71,63 @@ export default async function HomePage() {
           <section className={styles.hero}>
             <div>
               <Eyebrow>Legal access, reimagined for Pakistan</Eyebrow>
-              <h1>Legal help.<br />On <em>your terms.</em></h1>
-              <p>Find verified advocates, choose the right expertise, and get legal support when it matters most.</p>
+              <h1>Finding the right lawyer shouldn’t depend on <em>who you know.</em></h1>
+              <p>In Pakistan, finding legal help often starts with asking around and hoping a referral comes through. WakeelNow gives you a clearer way to discover relevant advocates, understand their services and choose who to contact for urgent or planned help.</p>
               <div className={styles.ctas}>
-                <a className={`${styles.btn} ${styles.dark}`} href="#planned">Find a lawyer ↗</a>
-                <a className={`${styles.btn} ${styles.gold}`} href="#urgent">Get urgent help ↗</a>
+                <a className={`${styles.btn} ${styles.dark}`} href="#planned">Find the Right Lawyer ↗</a>
+                <a className={`${styles.btn} ${styles.gold}`} href="#urgent">Get Urgent Legal Help ↗</a>
               </div>
-              <div className={styles.micro}>Built around trust, transparency and your choice.</div>
+              <div className={styles.micro}>Your legal matter deserves more than a random referral.</div>
             </div>
             <div className={styles.visual}>
               <Image src="/figma/p01/2a2b8.png" alt="Advocate working in a law office" fill sizes="(max-width: 650px) 100vw, 50vw" preload />
               <div className={styles.float}><span aria-hidden="true">✓</span> &nbsp; Professional verification</div>
               <div className={styles.photoCaption}>
                 <small>WAKEELNOW / LEGAL NETWORK</small>
-                The right expertise.<br />At the right moment.
+                The right expertise.<br />Without the endless referrals.
               </div>
             </div>
           </section>
-          <div className={styles.trust}>
-            <div><span className={styles.ico} aria-hidden="true">✓</span> Professional verification</div>
-            <div><span className={styles.ico} aria-hidden="true">≡</span> Transparent published fees</div>
-            <div><span className={styles.ico} aria-hidden="true">◎</span> You choose your advocate</div>
-          </div>
+          <section className={styles.trust} aria-labelledby="home-trust">
+            <header>
+              <h2 id="home-trust">Know who you’re choosing.</h2>
+              <p>Review professional information, published services and fees. WakeelNow reviews submitted credentials as part of professional verification, and you decide who to contact.</p>
+            </header>
+            <div><span className={styles.ico} aria-hidden="true">✓</span> Professional credential verification</div>
+            <div><span className={styles.ico} aria-hidden="true">≡</span> Published services and fees</div>
+            <div><span className={styles.ico} aria-hidden="true">◎</span> Your lawyer. Your choice.</div>
+          </section>
         </div>
 
         <section className={`${styles.section} ${styles.wrap}`} id="services">
           <div className={styles.sectionHead}>
             <div>
-              <Eyebrow>Two ways to get help</Eyebrow>
-              <h2>Whatever happens,<br />know your next move.</h2>
+              <Eyebrow>Two ways to get legal assistance</Eyebrow>
+              <h2>Some legal matters can be planned. Others can’t afford to wait for a referral.</h2>
             </div>
-            <p>Urgent assistance or a planned consultation. One trusted place to start.</p>
+            <div className={styles.sectionCopy}>
+              <p>Legal help shouldn’t be limited to the people in your contact list. Asking friends and relatives takes time, especially when a matter is urgent.</p>
+              <p>Capable advocates can also be hard to find outside their own networks. WakeelNow gives both sides a more direct place to start.</p>
+            </div>
           </div>
           <div className={styles.paths}>
             <article className={`${styles.path} ${styles.urgent}`} id="urgent">
-              <div className={styles.eyebrow}>01 / Urgent assistance</div>
-              <h3>When every minute matters.</h3>
-              <p>Locate eligible advocates nearby and request immediate legal assistance.</p>
+              <div className={styles.eyebrow}>Urgent assistance</div>
+              <h3>Legal emergencies don’t wait for referrals.</h3>
+              <p>When time is short, discover eligible advocates who are available nearby, review their profiles and send an urgent request to the lawyer you choose.</p>
               <MapPreview />
-              <Link className={`${styles.btn} ${styles.gold}`} href="/urgent-help">Request urgent help ↗</Link>
+              <Link className={`${styles.btn} ${styles.gold}`} href="/urgent-help">Request Urgent Help ↗</Link>
             </article>
             <article className={styles.path} id="planned">
-              <div className={styles.eyebrow}>02 / Planned assistance</div>
-              <h3>Make the right legal choice.</h3>
-              <p>Explore expertise, compare published fees and select your own advocate.</p>
+              <div className={styles.eyebrow}>Planned assistance</div>
+              <h3>Choose an advocate who fits your matter.</h3>
+              <p>From family and property matters to business and civil disputes, explore relevant professionals and compare their published services and fees before choosing an advocate.</p>
               <div className={styles.preview}>
                 <div>01 &nbsp; Describe your legal matter <span aria-hidden="true">→</span></div>
                 <div>02 &nbsp; Explore eligible advocates <span aria-hidden="true">→</span></div>
                 <div>03 &nbsp; Choose and request a consultation <span aria-hidden="true">✓</span></div>
               </div>
-              <Link className={`${styles.btn} ${styles.dark}`} href="/lawyers">Explore legal services ↗</Link>
+              <Link className={`${styles.btn} ${styles.dark}`} href="/lawyers">Explore Legal Services ↗</Link>
             </article>
           </div>
         </section>
@@ -135,10 +136,11 @@ export default async function HomePage() {
           <div className={styles.wrap}>
             <div className={styles.sectionHead}>
               <div>
-                <Eyebrow>Practice areas</Eyebrow>
-                <h2>Expertise for real life.</h2>
+                <Eyebrow>Legal expertise for real-life matters</Eyebrow>
+                <h2>Different legal problems require different expertise.</h2>
+                <p>Explore WakeelNow’s practice areas to find advocates whose expertise fits your situation.</p>
               </div>
-              <Link className={`${styles.btn} ${styles.outline}`} href="/practice-areas">All practice areas ↗</Link>
+              <Link className={`${styles.btn} ${styles.outline}`} href="/practice-areas">Explore All Practice Areas ↗</Link>
             </div>
             <div className={styles.areaGrid}>
               {areas.map(({ name, query, icon }) => (
@@ -153,8 +155,9 @@ export default async function HomePage() {
         </section>
 
         <section className={`${styles.section} ${styles.wrap}`} id="how">
-          <Eyebrow>How it works</Eyebrow>
-          <h2>From uncertainty to clarity.</h2>
+          <Eyebrow>A clearer way to get started</Eyebrow>
+          <h2>From asking around to making an informed choice.</h2>
+          <p>Start with what you need, then compare the options before sending a request.</p>
           <div className={styles.steps}>
             {steps.map(({ title, description }, index) => (
               <div className={styles.step} key={title}>
@@ -164,12 +167,23 @@ export default async function HomePage() {
               </div>
             ))}
           </div>
+          <div className={styles.sectionHead}>
+            <div>
+              <Eyebrow>Built for legal professionals</Eyebrow>
+              <h2>Help the right clients find your expertise.</h2>
+              <p>Reach people beyond your referral network. Present your expertise, publish services, manage availability and receive relevant client requests. Advocate onboarding includes manual credential review.</p>
+            </div>
+            <Link className={`${styles.btn} ${styles.outline}`} href="/auth/signup/lawyer">Join as an Advocate ↗</Link>
+          </div>
           <div className={styles.end}>
             <div>
-              <h2>The lawyer you choose matters.</h2>
-              <p>Take your next step with WakeelNow.</p>
+              <h2>The right legal help should be within reach.</h2>
+              <p>Find an advocate for your matter or make your practice easier to discover.</p>
             </div>
-            <Link className={`${styles.btn} ${styles.gold}`} href={accountHref}>{accountLabel} ↗</Link>
+            <div className={styles.ctas}>
+              <Link className={`${styles.btn} ${styles.gold}`} href="/lawyers">Find a Lawyer ↗</Link>
+              <Link className={`${styles.btn} ${styles.outline}`} href="/auth/signup/lawyer">Join as an Advocate ↗</Link>
+            </div>
           </div>
         </section>
       </main>
@@ -177,6 +191,7 @@ export default async function HomePage() {
       <footer className={styles.footer}>
         <div className={styles.wrap}>
           <BrandLogo className={styles.footerLogo} />
+          <span>Where legal needs meet legal expertise.</span>
           <span>Legal services are provided by independent practitioners.</span>
           <span>Pakistan · © WakeelNow</span>
         </div>
