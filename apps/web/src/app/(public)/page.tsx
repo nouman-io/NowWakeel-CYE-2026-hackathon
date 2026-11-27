@@ -71,8 +71,8 @@ export default function HomePage() {
           <section className={styles.hero}>
             <div>
               <Eyebrow>Legal access, reimagined for Pakistan</Eyebrow>
-              <h1>Finding the right lawyer shouldn’t depend on <em>who you know.</em></h1>
-              <p>In Pakistan, finding legal help often starts with asking around and hoping a referral comes through. WakeelNow gives you a clearer way to discover relevant advocates, understand their services and choose who to contact for urgent or planned help.</p>
+              <h1><span>Finding the right lawyer</span>{" "}<span>shouldn’t depend on</span>{" "}<em>who you know.</em></h1>
+              <p>In Pakistan, finding a lawyer often starts with asking around. WakeelNow lets you explore relevant advocates, compare published services and fees, and choose who to contact for urgent or planned help.</p>
               <div className={styles.ctas}>
                 <a className={`${styles.btn} ${styles.dark}`} href="#planned">Find the Right Lawyer ↗</a>
                 <a className={`${styles.btn} ${styles.gold}`} href="#urgent">Get Urgent Legal Help ↗</a>
