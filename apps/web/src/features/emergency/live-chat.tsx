@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { startUrgentPolling } from "./polling";
 import { caseEvent, urgentConnectedEvent } from "./events";
 
 type ChatMessage = {
@@ -75,9 +76,7 @@ export function UrgentLiveChat({
 
   useEffect(() => {
     const boot = window.setTimeout(() => void loadMessages(), 0);
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") void loadMessages();
-    }, 6000);
+    const stopPolling = startUrgentPolling(() => void loadMessages(), { fallbackMs: 6000, connectedMs: 20000 });
     const reload = () => {
       if (document.visibilityState === "visible") void loadMessages();
     };
@@ -87,7 +86,7 @@ export function UrgentLiveChat({
     document.addEventListener("visibilitychange", reload);
     return () => {
       window.clearTimeout(boot);
-      window.clearInterval(timer);
+      stopPolling();
       window.removeEventListener(caseEvent, reload);
       window.removeEventListener(urgentConnectedEvent, reload);
       window.removeEventListener("online", reload);

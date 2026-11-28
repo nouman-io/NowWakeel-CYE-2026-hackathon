@@ -1,5 +1,7 @@
 "use client";
 
+import { startUrgentPolling } from "./polling";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -85,13 +87,13 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
     const refreshLive = () => {
       if (document.visibilityState === "visible") void refreshDispatch(true);
     };
-    const timer = window.setInterval(refreshVisible, 3000);
+    const stopPolling = startUrgentPolling(refreshVisible);
     window.addEventListener(urgentRefreshEvent, refreshLive);
     window.addEventListener(urgentConnectedEvent, refreshLive);
     window.addEventListener("online", refreshVisible);
     document.addEventListener("visibilitychange", refreshVisible);
     return () => {
-      window.clearInterval(timer);
+      stopPolling();
       window.removeEventListener(urgentRefreshEvent, refreshLive);
       window.removeEventListener(urgentConnectedEvent, refreshLive);
       window.removeEventListener("online", refreshVisible);

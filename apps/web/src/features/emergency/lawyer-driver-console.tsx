@@ -1,5 +1,7 @@
 "use client";
 
+import { startUrgentPolling } from "./polling";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -223,13 +225,13 @@ export function LawyerDriverConsole({
     const refreshVisible = () => {
       if (document.visibilityState === "visible") void refreshRadar();
     };
-    const timer = window.setInterval(refreshVisible, 3000);
+    const stopPolling = startUrgentPolling(refreshVisible);
     const tick = window.setInterval(() => setNowMs(Date.now()), 1000);
     window.addEventListener(urgentRefreshEvent, refreshVisible);
     window.addEventListener(urgentConnectedEvent, refreshVisible);
     document.addEventListener("visibilitychange", refreshVisible);
     return () => {
-      window.clearInterval(timer);
+      stopPolling();
       window.clearInterval(tick);
       window.removeEventListener(urgentRefreshEvent, refreshVisible);
       window.removeEventListener(urgentConnectedEvent, refreshVisible);

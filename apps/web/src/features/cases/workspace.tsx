@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Navigation } from "@/components/navigation";
 import { useCallback,useEffect,useRef,useState,type FormEvent } from "react";
+import { startUrgentPolling } from "@/features/emergency/polling";
 import { UrgentLive } from "@/features/emergency/live";
 import { caseEvent,urgentConnectedEvent } from "@/features/emergency/events";
 import { CaseDisputes } from "@/features/finance/demo";
@@ -65,8 +66,8 @@ export function CaseWorkspace({role,view,id}:{role:"client"|"lawyer";view:View;i
       if(view==="list")setList(await request<Page<Case>>(`?offset=${offset}${filter==="ALL"?"":`&status=${filter}`}`));
       else if(view==="notifications")setNotices(await request<Page<Entry>>("/notifications"));
       else{
-        const current=await request<Case>(path);
-        const [activity,messages,documents]=await Promise.all([
+        const [current,activity,messages,documents]=await Promise.all([
+          request<Case>(path),
           view==="overview"?request<Page<Entry>>(path+"/activity"):Promise.resolve({items:[],nextBefore:null}),
           view==="messages"?request<Page<Entry>>(path+"/messages"):Promise.resolve({items:[],nextBefore:null}),
           view==="documents"?request<Document[]>(path+"/documents"):Promise.resolve([]),
@@ -90,10 +91,12 @@ export function CaseWorkspace({role,view,id}:{role:"client"|"lawyer";view:View;i
   useEffect(()=>{
     const reload=()=>{if(!document.hidden)void recover()};
     reload();
-    const timer=window.setInterval(reload,12000);
+    const stopPolling=startUrgentPolling(reload,{fallbackMs:12000,connectedMs:30000});
+    document.addEventListener("visibilitychange",reload);
     for(const name of [caseEvent,urgentConnectedEvent,"online"])window.addEventListener(name,reload);
     return ()=>{
-      window.clearInterval(timer);
+      stopPolling();
+      document.removeEventListener("visibilitychange",reload);
       for(const name of [caseEvent,urgentConnectedEvent,"online"])window.removeEventListener(name,reload);
     };
   },[recover]);
@@ -136,7 +139,7 @@ export function CaseWorkspace({role,view,id}:{role:"client"|"lawyer";view:View;i
   const active=data?.case.status==="ACTIVE";
   const entries=[...new Map([...(history?.items??[]),...older].map(entry=>[entry.id,entry])).values()];
   return <div className={data?.case.urgent_id ? "emergency-case" : undefined} data-case-view={view}>
-    <UrgentLive/>
+    <UrgentLive refreshRoute={false}/>
     {error&&<p role="alert">{error} <button type="button" onClick={()=>void recover()}>Retry</button></p>}
     {!error&&!data&&!notices&&!list&&<p role="status">Loading case workspace…</p>}
     {view==="list"&&list&&<>

@@ -1,5 +1,7 @@
 "use client";
 
+import { startUrgentPolling, publishUrgentConnection } from "./polling";
+
 import { useEffect,useRef,useState } from "react";
 import { useRouter } from "next/navigation";
 import { urgentSignal,urgentRefreshEvent,urgentPositionEvent,urgentCallEvent,urgentConnectedEvent,caseEvent,type UrgentSignal } from "./events";
@@ -55,6 +57,7 @@ export function UrgentLive({heartbeat=false,request,expiresAt,refreshRoute=true}
       stream.addEventListener("ready",()=>{
         retryDelay=2500;
         setConnected(true);
+        publishUrgentConnection(true);
         window.dispatchEvent(new Event(urgentConnectedEvent));
         refresh();
       });
@@ -78,6 +81,7 @@ export function UrgentLive({heartbeat=false,request,expiresAt,refreshRoute=true}
       stream.onerror=()=>{
         stream.close();
         if(channel!==stream)return;
+        publishUrgentConnection(false);
         channel=undefined;
         setConnected(false);
         reconnect=window.setTimeout(connect,retryDelay);
@@ -94,18 +98,19 @@ export function UrgentLive({heartbeat=false,request,expiresAt,refreshRoute=true}
       const stream=channel;
       channel=undefined;
       stream?.close();
+      publishUrgentConnection(false);
       window.clearTimeout(reconnect);
     };
     const offline=()=>{disconnect();setConnected(false)};
     connect();
-    const timer=window.setInterval(refresh,12000);
+    const stopPolling=startUrgentPolling(refresh,{fallbackMs:12000,connectedMs:30000});
     window.addEventListener("online",online);
     window.addEventListener("offline",offline);
     document.addEventListener("visibilitychange",refresh);
     return ()=>{
       disconnect();
       window.clearTimeout(scheduled);
-      window.clearInterval(timer);
+      stopPolling();
       window.removeEventListener("online",online);
       window.removeEventListener("offline",offline);
       document.removeEventListener("visibilitychange",refresh);

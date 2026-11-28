@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { startUrgentPolling } from "./polling";
 import { LocationMap } from "./location-map";
 import { locationRequest, LocationRequestError, type Coordinates, type RoadRoute } from "./locations";
 import { movement, watchSharing, type PositionView } from "./gps";
@@ -45,7 +46,7 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
     let pending: AbortController | undefined;
     let queued=false;
     const load = async () => {
-      if (document.visibilityState !== "visible") return;
+      if (document.visibilityState !== "visible" || !navigator.onLine) return;
       if (pending) { queued=true;return }
       const controller = new AbortController();
       pending = controller;
@@ -69,7 +70,7 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
       }
     };
     void load();
-    const timer = window.setInterval(() => void load(), 12000);
+    const stopPolling = startUrgentPolling(() => void load(), { fallbackMs: 12000, connectedMs: 30000 });
     const reload = () => void load();
     let version=0;
     const signal=(event:Event)=>{
@@ -81,7 +82,7 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
     window.addEventListener("online", reload);
     document.addEventListener("visibilitychange", reload);
     return () => {
-      pending?.abort(); window.clearInterval(timer);
+      pending?.abort(); stopPolling();
       window.removeEventListener(urgentPositionEvent,signal);
       window.removeEventListener(urgentConnectedEvent,reload);
       window.removeEventListener("online", reload); document.removeEventListener("visibilitychange", reload);

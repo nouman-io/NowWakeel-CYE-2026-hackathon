@@ -1,5 +1,7 @@
 "use client";
 
+import { startUrgentPolling } from "./polling";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -52,11 +54,11 @@ export function LawyerRadar({ initial }: { initial: RadarView }) {
     const refreshVisible = () => {
       if (document.visibilityState === "visible") void refreshRadar();
     };
-    const timer = window.setInterval(refreshVisible, 3000);
+    const stopPolling = startUrgentPolling(refreshVisible);
     window.addEventListener(urgentRefreshEvent, refreshVisible);
     document.addEventListener("visibilitychange", refreshVisible);
     return () => {
-      window.clearInterval(timer);
+      stopPolling();
       window.removeEventListener(urgentRefreshEvent, refreshVisible);
       document.removeEventListener("visibilitychange", refreshVisible);
     };
