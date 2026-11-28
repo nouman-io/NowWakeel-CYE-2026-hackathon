@@ -2,23 +2,26 @@ import Link from "next/link";
 import { PakistanLocationFields } from "../pakistan-location-fields";
 import { InteractiveLawyerList } from "./interactive-directory";
 import { fee, modes, type Area, type Lawyer, type Offering } from "@/lib/catalog/api";
+import styles from "./planned-search.module.css";
 
 export function SearchFilters({ areas, query, action, intake }: {
   areas: Area[]; query: URLSearchParams; action: string; intake?: string;
 }) {
+  const maxFee = query.get("maxFeeMinor");
   return (
-    <form action={action} aria-label="Search filters">
+    <form action={action} aria-label="Search filters" className={intake ? styles.filters : undefined}>
       {intake && <input type="hidden" name="intakeId" value={intake} />}
       <p><label>Search <input name="q" defaultValue={query.get("q") ?? ""} maxLength={120} /></label></p>
       {!intake && <p><label>Practice area <select name="area" defaultValue={query.get("area") ?? ""}>
         <option value="">All practice areas</option>{areas.map((area) => <option key={area.id} value={area.slug}>{area.name}</option>)}
       </select></label></p>}
-      <PakistanLocationFields key={query.get("city") ?? ""} initialCity={query.get("city") ?? ""} />
+      <PakistanLocationFields key={query.get("city") ?? ""} initialCity={query.get("city") ?? ""} compactLocationClassName={intake ? styles.region : undefined} />
       <p><label>Jurisdiction <input name="jurisdiction" defaultValue={query.get("jurisdiction") ?? ""} maxLength={120} /></label></p>
-      <p><label>Mode <select name="mode" defaultValue={query.get("mode") ?? ""}>
+      <p><label>Consultation mode <select name="mode" aria-label="Consultation mode" defaultValue={query.get("mode") ?? ""}>
         <option value="">Any mode</option>{modes.map((mode) => <option key={mode.value} value={mode.value}>{mode.label}</option>)}
       </select></label></p>
-      <p><label>Maximum fee in paisa <input name="maxFeeMinor" type="number" min={0} max={100000000} defaultValue={query.get("maxFeeMinor") ?? ""} /></label></p>
+      <p><label>Maximum fee (PKR) <input name="maxFeePkr" type="number" inputMode="decimal" min={0} max={1000000} step={0.01}
+        defaultValue={maxFee === null ? "" : Number(maxFee) / 100} /></label></p>
       <p><label><input name="available" type="checkbox" value="true" defaultChecked={query.get("available") === "true"} /> With upcoming planned availability</label></p>
       <button type="submit">Search</button>
     </form>

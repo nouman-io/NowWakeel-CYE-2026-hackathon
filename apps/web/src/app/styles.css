@@ -104,7 +104,9 @@ button {
   cursor: pointer;
   transition: transform .12s ease, opacity .15s ease, box-shadow .18s ease, background-color .15s ease;
 }
-button:active:not(:disabled) { transform: scale(.97); }
+:where(button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"])):active {
+  opacity: .82;
+}
 button:disabled { opacity: .65; cursor: wait; }
 button:disabled::before,
 button[data-loading="true"]::before {
@@ -116,9 +118,6 @@ button[data-loading="true"]::before {
   border-right-color: transparent;
   border-radius: 50%;
   animation: wakeel-spin .65s linear infinite;
-}
-:is(button, a)[data-click-pulse="true"] {
-  box-shadow: 0 0 0 3px rgba(245, 197, 24, .45);
 }
 a[data-loading="true"] {
   opacity: .72;
@@ -354,7 +353,6 @@ caption { font-weight: 650; }
 
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
-  button:active:not(:disabled) { transform: none; }
   button:disabled::before,
   button[data-loading="true"]::before,
   .loading-spinner,

@@ -50,7 +50,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
         <AccountProfileFields identity={result.data} />
         <fieldset className="client-details">
           <legend>Identity documents</legend>
-          <InputField label="Full CNIC number" name="cnic" inputMode="numeric" maxLength={15} autoComplete="off" required />
+          <InputField label="Full CNIC number" name="cnic" inputMode="numeric" maxLength={20} placeholder="13 digits, with or without dashes" autoComplete="off" required />
           <p>Attach both sides as PDF, JPEG or PNG, up to 5 MiB each. An admin will compare them with your name and CNIC number.</p>
           <InputField label="CNIC front" name="cnicFront" type="file" accept="application/pdf,image/jpeg,image/png" required />
           <InputField label="CNIC back" name="cnicBack" type="file" accept="application/pdf,image/jpeg,image/png" required />

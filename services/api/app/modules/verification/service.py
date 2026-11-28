@@ -252,7 +252,8 @@ def read_document(db, doc_id, user, storage):
     doc = document(db, doc_id)
     staff = set(user.permissions.roles).intersection({"admin", "reviewer"})
     can_review = bool(staff) and row.reviewer_id == user.id and row.state == "UNDER_REVIEW"
-    if doc.state != "READY" or (row.lawyer_id != user.id and not can_review):
+    can_view_approved = "admin" in staff and row.state == "APPROVED"
+    if doc.state != "READY" or (row.lawyer_id != user.id and not (can_review or can_view_approved)):
         raise HTTPException(404, "DOCUMENT_NOT_FOUND")
     data = storage.download(f"{row.id}/{doc.id}")
     if len(data) != doc.byte_count or sha256(data).hexdigest() != doc.sha256:

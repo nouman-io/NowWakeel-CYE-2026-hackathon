@@ -1,37 +1,48 @@
 import Link from "next/link";
 import { RoutePage } from "@/components/route-page";
 import { ErrorState } from "@/components/shell";
-import { WorkspaceIcon } from "@/components/workspace/icons";
+import { VerificationQueue } from "@/components/verification/queue";
 import { getVerification } from "@/lib/verification/api";
 import type { VerificationSummary } from "@/lib/verification/types";
-import styles from "./queue.module.css";
+import styles from "@/components/verification/queue.module.css";
 
-type Queue = { items: VerificationSummary[]; nextOffset: number | null };
+type Queue = { items: (VerificationSummary & { approvedAt?: string | null; legalName?: string | null })[]; nextOffset: number | null };
+type Search = { offset?: string; approvedOffset?: string };
+const href = "/admin/verifications";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ offset?: string }> }) {
-  const value = Number((await searchParams).offset ?? 0);
-  const offset = Number.isSafeInteger(value) && value >= 0 && value <= 10000 ? value : 0;
-  const result = await getVerification<Queue>(`/admin/verifications?offset=${offset}`);
-  return <RoutePage title="Lawyer verification" description="Claim a submitted application to review its private evidence.">
-    {"error" in result ? <ErrorState>Verification queue could not be loaded. Reload to try again.</ErrorState> :
-      <section className={styles.queue} aria-labelledby="verification-queue">
-        <header className={styles.heading}>
-          <span className={styles.icon}><WorkspaceIcon name="shield" /></span>
-          <h2 id="verification-queue">Verification queue</h2>
-          <span className={styles.count}>{result.data.items.length} shown</span>
-        </header>
-        {result.data.items.length ? <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="verification-queue"><table aria-labelledby="verification-queue">
-          <thead><tr><th scope="col">Application</th><th scope="col">Status</th><th scope="col">Submitted</th></tr></thead>
-          <tbody>{result.data.items.map((app) => <tr key={app.id}>
-            <td><Link className={styles.reference} href={`/admin/verifications/${app.id}`}>{app.id}<WorkspaceIcon name="arrow" /></Link></td>
-            <td><span className={styles.state} data-state={app.state}>{app.state.replaceAll("_", " ").toLowerCase()}</span></td>
-            <td>{app.submittedAt ? <time dateTime={app.submittedAt}>{app.submittedAt.slice(0, 10)}</time> : "—"}</td>
-          </tr>)}</tbody>
-        </table></div> : <p className={styles.empty}>No applications in this queue.</p>}
-        {(offset > 0 || result.data.nextOffset !== null) && <nav className={styles.pagination} aria-label="Verification queue pages">
-          {offset > 0 && <Link href={`/admin/verifications?offset=${Math.max(0, offset - 25)}`}>Previous page</Link>}
-          {result.data.nextOffset !== null && <Link href={`/admin/verifications?offset=${result.data.nextOffset}`}>Next page</Link>}
-        </nav>}
-      </section>}
+function readOffset(value: string | undefined) {
+  const offset = Number(value ?? 0);
+  return Number.isSafeInteger(offset) && offset >= 0 && offset <= 10000 ? offset : 0;
+}
+
+export default async function Page({ searchParams }: { searchParams: Promise<Search> }) {
+  const query = await searchParams;
+  const offsets = { offset: readOffset(query.offset), approvedOffset: readOffset(query.approvedOffset) };
+  const [review, approved] = await Promise.all([
+    getVerification<Queue>(`${href}?view=review&offset=${offsets.offset}`),
+    getVerification<Queue>(`${href}?view=approved&offset=${offsets.approvedOffset}`),
+  ]);
+
+  function section(result: typeof review, key: keyof Search) {
+    const isApproved = key === "approvedOffset";
+    if ("error" in result) return <ErrorState>{isApproved ? "Approved applications could not be loaded." : "Incoming applications could not be loaded."}</ErrorState>;
+    const offset = offsets[key];
+    const next = result.data.nextOffset;
+    const pageHref = (value: number) => `${href}?${new URLSearchParams({
+      offset: String(key === "offset" ? value : offsets.offset),
+      approvedOffset: String(isApproved ? value : offsets.approvedOffset),
+    })}#${isApproved ? "approved-applications" : "incoming-applications"}`;
+    return <>
+      <VerificationQueue items={result.data.items} href={href} approved={isApproved} />
+      {(offset > 0 || (next !== null && next <= 10000)) && <nav className={styles.pagination} aria-label={isApproved ? "Approved application pages" : "Incoming application pages"}>
+        {offset > 0 && <Link href={pageHref(Math.max(0, offset - 25))}>Previous page</Link>}
+        {next !== null && next <= 10000 && <Link href={pageHref(next)}>Next page</Link>}
+      </nav>}
+    </>;
+  }
+
+  return <RoutePage title="Lawyer verification" description="Claim incoming applications, review credentials, and track approval dates.">
+    {section(review, "offset")}
+    {section(approved, "approvedOffset")}
   </RoutePage>;
 }

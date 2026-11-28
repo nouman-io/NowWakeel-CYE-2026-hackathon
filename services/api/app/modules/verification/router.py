@@ -23,9 +23,10 @@ def reviewer(user: CurrentUser) -> Me:
 Staff = Annotated[Me, Depends(reviewer)]
 
 
-def visible_application(db, app_id, user, lock=False):
+def visible_application(db, app_id, user, lock=False, *, approved_admin=False):
     row = service.find(db, app_id=app_id, lock=lock)
-    if not row or (row.state != "SUBMITTED" and row.reviewer_id != user.id):
+    can_view_approved = approved_admin and row and row.state == "APPROVED" and "admin" in user.permissions.roles
+    if not row or (row.state != "SUBMITTED" and row.reviewer_id != user.id and not can_view_approved):
         raise HTTPException(404, "APPLICATION_NOT_FOUND")
     return row
 
@@ -112,24 +113,38 @@ def download(doc_id: UUID, user: CurrentUser, db: Db, request: Request):
 
 @router.get("/admin/verifications")
 def queue(user: Staff, db: Db, limit: Annotated[int, Query(ge=1, le=50)] = 25,
-          offset: Annotated[int, Query(ge=0, le=10000)] = 0):
+          offset: Annotated[int, Query(ge=0, le=10000)] = 0,
+          view: Annotated[str | None, Query(pattern="^(review|approved)$")] = None):
     rows = db.execute(text("""
-        SELECT * FROM wakeelnow.verification_applications
-        WHERE (state='SUBMITTED' AND lawyer_id<>:user) OR reviewer_id=:user
-        ORDER BY CASE state WHEN 'SUBMITTED' THEN 0 WHEN 'UNDER_REVIEW' THEN 1 ELSE 2 END,
-            submitted_at DESC NULLS LAST, id
+        SELECT a.*, p.full_name AS legal_name, CASE WHEN a.state='APPROVED' THEN (
+            SELECT max(d.created_at) FROM wakeelnow.verification_decisions d
+            WHERE d.application_id=a.id AND d.decision='APPROVED'
+        ) END AS approved_at
+        FROM wakeelnow.verification_applications a
+        LEFT JOIN wakeelnow.lawyer_profiles p ON p.user_id=a.lawyer_id
+        WHERE ((a.state='SUBMITTED' AND a.lawyer_id<>:user) OR a.reviewer_id=:user
+            OR (:view='approved' AND :is_admin AND a.state='APPROVED' AND a.lawyer_id<>:user))
+          AND (CAST(:view AS text) IS NULL
+            OR (:view='review' AND a.state<>'APPROVED')
+            OR (:view='approved' AND a.state='APPROVED'))
+        ORDER BY CASE a.state WHEN 'SUBMITTED' THEN 0 WHEN 'UNDER_REVIEW' THEN 1 ELSE 2 END,
+            approved_at DESC NULLS LAST,
+            a.submitted_at DESC NULLS LAST, a.id
         LIMIT :limit OFFSET :offset
-    """), {"user": user.id, "limit": limit + 1, "offset": offset}).mappings().all()
-    return {"items": [service.summary(row) for row in rows[:limit]],
+    """), {"user": user.id, "limit": limit + 1, "offset": offset, "view": view,
+           "is_admin": "admin" in user.permissions.roles}).mappings().all()
+    return {"items": [{**service.summary(row), "approvedAt": row.approved_at, "legalName": row.legal_name} for row in rows[:limit]],
             "nextOffset": offset + limit if len(rows) > limit else None}
 
 
 @router.get("/admin/verifications/{app_id}")
 def review_details(app_id: UUID, user: Staff, db: Db):
-    row = visible_application(db, app_id, user)
+    row = visible_application(db, app_id, user, approved_admin=True)
     if row.lawyer_id == user.id:
         raise HTTPException(403, "REVIEW_NOT_AUTHORIZED")
-    return service.detail(db, row) if row.reviewer_id == user.id else service.summary(row)
+    if row.reviewer_id == user.id or row.state == "APPROVED":
+        return service.detail(db, row)
+    return service.summary(row)
 
 
 @router.post("/admin/verifications/{app_id}/claim")

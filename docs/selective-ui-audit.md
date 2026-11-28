@@ -1,0 +1,131 @@
+# WakeelNow selective UI audit
+
+## Scope and status
+
+82 page routes inventoried from the App Router. API handlers are excluded. The full visual audit is open. The local browser used isolated fixture responses and did not connect to the deployed service or shared accounts. Repository configuration included a demo account configuration script, but no dedicated test credentials and no approved isolated database were available. Protected routes remain BLOCKED for signed-in verification.
+
+The only changes made during this audit were in `apps/web/src/components/catalog/results.tsx` and `apps/web/src/components/catalog/planned-search.module.css`. The stylesheet is applied only when there is a planned intake ID. Public search and other consumers do not receive the class. Existing uncommitted work from earlier tasks is outside this audit.
+
+| Route | Original issue | Classification | Component/files modified | Browser and responsive results | Functional regression |
+| --- | --- | --- | --- | --- | --- |
+| /client/non-emergency/lawyers | Default-sized inputs, uneven alignment, and full-width location fieldsets | PARTIAL, filter defect fixed in fixture | SearchFilters and planned-search.module.css | Before/after captures at 1440px and 390px. Responsive grid, aligned controls, and no horizontal overflow. Signed-in audit BLOCKED. | Search retained query, consultation mode and intake ID at both widths. Production build, TypeScript and ESLint passed. |
+| / and /auth/login | Approved designs | PASS for baseline preservation | None | Before/after screenshots byte-identical at both widths | Existing routes opened in Chrome |
+| /client/dashboard and /client/profile | Approved designs | BLOCKED for signed-in audit | None | Isolated before/after screenshots byte-identical at both widths | Live workflow untested |
+| /client/emergency/* | Approved experience | BLOCKED for signed-in audit | None | Real map and live results require authorized location and role fixtures | Live workflow untested |
+
+Screenshots and browser observations are retained in the local temporary folder `wakeelnow-selective-audit`. The fixtures contain no real customer data.
+
+## Phase 1 form polish
+
+| Route | Classification and original defect | Components and files | Browser and functional verification |
+| --- | --- | --- | --- |
+| /client/non-emergency/lawyers | PARTIAL — large fixed location fieldsets and fee shown in paisa | SearchFilters, planned-search.module.css, PakistanLocationFields and catalog filters | Chrome at 1440 and 390 px. Compact region, dependent division/district selection, and submission of search, mode, city, fee and intake ID verified with fixtures. No overflow. |
+| /lawyers | PARTIAL — fee entry exposed backend units | SearchFilters and catalog filters | Chrome verified that PKR 1250.75 resolves to the normalized 125075-paisa filter, and that legacy paisa links display the same PKR amount. |
+| /client/non-emergency/appointment | PARTIAL — undersized unaligned date and search controls | Appointment page and planned-search.module.css | Chrome at 1440 and 390 px. Date field measured at least 44 px, lookup kept intake context, and the empty state rendered without overflow. |
+
+Phase 1 captures are in the local temporary folder `wakeelnow-phase1-audit`. Production build, TypeScript and ESLint passed. Signed-in audits with real development accounts remain BLOCKED. No additional forms were certified by these fixture checks.
+
+## Phase 2 client portal
+
+All 29 Client Portal route files were inventoried and inspected for their view and component ownership. The signed-in browser audit remains blocked by the lack of authorized accounts and representative records. Local fixture verification covered these targeted improvements.
+
+| Route | Classification and original defect | Files modified | Browser and regression results |
+| --- | --- | --- | --- |
+| /client/bookings | PARTIAL — plain empty state and scattered pagination links | Client bookings page and client-records.module.css | Empty state and responsive layout captured at 1440 and 390 px. Populated booking rows reuse the existing list. |
+| /client/cases | PARTIAL — native filter and unstructured records | CaseWorkspace and client-records.module.css | Fixture list and filter rendered at both widths with no horizontal overflow. |
+| /client/cases/[id] | PARTIAL — plain activity timeline | CaseWorkspace and client-records.module.css | Fixture summary and timeline rendered at both widths. |
+| /client/cases/[id]/messages | PARTIAL — plain composer and inline message metadata | CaseWorkspace and client-records.module.css | Fixture message, timestamp and composer checked at both widths. Text entry verified without sending. |
+| /client/cases/[id]/documents | PARTIAL — native file input and plain document rows | CaseWorkspace and client-records.module.css | Fixture file row and 44px upload control checked at both widths. Storage and upload processing were not exercised. |
+| /client/notifications | PARTIAL — inline timestamps and read state | CaseWorkspace and client-records.module.css | Unread badge, timestamp and existing mark-read action rendered at both widths. No real notification was modified. |
+| /client/payments | PARTIAL — plain transaction list | Finance demo PaymentHistory and client-records.module.css | Fixture PKR amount, timestamp, status and detail link rendered at both widths. No payment was submitted. |
+
+Phase 2 before/after captures are in the local temporary folder `wakeelnow-phase2-audit`. Production build, TypeScript, ESLint, and the scoped Chrome checks passed. The visual changes apply to client-facing components. Approved dashboard, profile, onboarding and navigation were left untouched in this phase. Emergency case details keep their existing presentation.
+
+## Route inventory
+
+“Browser smoke” means an anonymous or fixture page was loaded at 1440px and 390px. A smoke check alone does not classify the complete page as premium.
+
+| Route | Classification and evidence |
+| --- | --- |
+| `/` | PASS — approved baseline matches |
+| `/about` | PASS for the rendered state — desktop and mobile browser captures reviewed; no scoped change identified |
+| `/admin/audit` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/admin/catalog` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/admin/client-verifications` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/admin/client-verifications/[id]` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/admin/content` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/admin/dashboard` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/admin/disputes` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/admin/metrics` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/admin/operations` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/admin/payments` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/admin/profile` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/admin/settings` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/admin/support` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/admin/users` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/admin/users/[id]` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/admin/verifications` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/admin/verifications/[id]` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/auth/complete-profile` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/auth/login` | PASS — approved baseline matches |
+| `/auth/recover` | PASS for the rendered state — desktop and mobile browser captures reviewed; no scoped change identified |
+| `/auth/signup` | PASS for the rendered state — desktop and mobile browser captures reviewed; no scoped change identified |
+| `/auth/signup/client` | PASS for the rendered state — desktop and mobile browser captures reviewed; no scoped change identified |
+| `/auth/signup/lawyer` | PASS for the rendered state — desktop and mobile browser captures reviewed; no scoped change identified |
+| `/auth/verify` | PASS for the rendered state — desktop and mobile browser captures reviewed; no scoped change identified |
+| `/client/bookings` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/cases` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/cases/[id]` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/cases/[id]/documents` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/cases/[id]/feedback` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/cases/[id]/messages` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/dashboard` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/emergency/available-lawyers` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/emergency/details` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/emergency/lawyers/[id]` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/emergency/location` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/emergency/requests` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/emergency/requests/[id]` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/emergency/requests/[id]/tracking` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/emergency/start` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/non-emergency/appointment` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/non-emergency/intake` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/non-emergency/lawyers` | PARTIAL — filter defect fixed and fixture verified; authorized browser audit blocked |
+| `/client/non-emergency/lawyers/[id]` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/non-emergency/requests/[id]` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/non-emergency/review` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/non-emergency/start` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/notifications` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/payments` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/payments/[id]` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/profile` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/settings` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/support` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/client/support/[id]` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/contact` | PASS for the rendered state — desktop and mobile browser captures reviewed; no scoped change identified |
+| `/fees` | PASS for the rendered state — desktop and mobile browser captures reviewed; no scoped change identified |
+| `/help` | PASS for the rendered state — desktop and mobile browser captures reviewed; no scoped change identified |
+| `/how-it-works` | PASS for the rendered state — desktop and mobile browser captures reviewed; no scoped change identified |
+| `/lawyer/calendar` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyer/cases` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyer/cases/[id]` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyer/cases/[id]/documents` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyer/cases/[id]/messages` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyer/dashboard` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyer/earnings` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyer/notifications` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyer/onboarding` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyer/profile` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyer/requests` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyer/requests/[id]` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyer/services` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyer/settings` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyer/urgent` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyer/urgent/[id]` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyer/verification` | BLOCKED — dedicated signed-in access and representative records unavailable |
+| `/lawyers` | PASS for the rendered empty-results state — populated results require representative catalog data |
+| `/lawyers/[id]` | BLOCKED — representative published lawyer record unavailable in fixture |
+| `/legal/[slug]` | PASS for the rendered state — desktop and mobile browser captures reviewed; no scoped change identified |
+| `/practice-areas` | BLOCKED — desktop rendered; mobile capture was still loading |
+| `/urgent-help` | PASS for the rendered state — desktop and mobile browser captures reviewed; no scoped change identified |
+| `/verification` | PASS for the rendered state — desktop and mobile browser captures reviewed; no scoped change identified |

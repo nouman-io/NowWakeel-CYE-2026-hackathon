@@ -1,0 +1,43 @@
+.surface { min-width: 0; }
+.surface :is(input[type="file"], select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #cdd6e2;
+  background: #fff;
+  color: var(--brand-navy);
+  font: inherit;
+}
+.surface textarea { width: 100%; min-height: 100px; resize: vertical; }
+.surface button { min-height: 44px; }
+.surface label { font-weight: 650; }
+.empty { padding: 18px; border: 1px dashed #cdd6e2; background: #f8fafc; }
+.pagination { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.pagination a { padding: 9px 12px; border: 1px solid #e1e6ed; }
+.payments { list-style: none; padding: 0; margin: 12px 0 0; }
+.payments li + li { border-top: 1px solid #e1e6ed; }
+.payments a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px 14px;
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+.payments time { color: #596477; font-size: .8125rem; }
+.payments :global(.workspace-record-status) { justify-self: end; }
+.surface[data-case-view="list"] > label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.surface[data-case-view="list"] > ul,
+.surface[data-case-view] > ol,
+.surface[data-case-view="documents"] > ul { padding: 0; list-style: none; margin: 12px 0; }
+.surface[data-case-view] > :is(ul, ol) > li { padding: 12px; border: 1px solid #e1e6ed; margin-bottom: 8px; overflow-wrap: anywhere; }
+.surface[data-case-view] > ol > [data-own-message="true"] { background: #f1f5fa; }
+.surface[data-case-view] > form { display: grid; gap: 10px; margin-block: 16px; justify-items: start; }
+.surface[data-case-view] > form > label { display: grid; gap: 6px; width: 100%; }
+.surface input[type="file"]::file-selector-button { padding: 5px 8px; border: 1px solid #cdd6e2; background: #f1f5fa; color: var(--brand-navy); font: inherit; cursor: pointer; }
+.event { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; }
+.event p { flex-basis: 100%; white-space: pre-wrap; margin: 0; }
+.event time { color: #596477; font-size: .8125rem; }
+.readState { padding: 2px 7px; background: #edf1f6; color: #39475a; font-size: .75rem; }
+.readState[data-unread="true"] { background: #fff2c5; color: #684700; font-weight: 700; }

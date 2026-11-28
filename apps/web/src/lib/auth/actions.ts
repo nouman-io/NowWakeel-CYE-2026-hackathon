@@ -161,13 +161,21 @@ export async function completeProfile(_previous: AuthState, data: FormData): Pro
   const existing = await identityRequest<Identity>("/me", session.access_token);
   if (!existing.data) return { error: "Account access could not be verified." };
   if (!existing.data.profileComplete && !accepting) return { error: "Accept the development terms to continue." };
-  const cnic = field(data, "cnic").trim();
-  const files = ["cnicFront", "cnicBack"].map((key) => data.get(key));
-  const evidence = files.filter((file): file is File => file instanceof File && file.name !== "");
-  if (!existing.data.profileComplete && (!/^(?:[0-9]{13}|[0-9]{5}-[0-9]{7}-[0-9])$/.test(cnic)
-      || evidence.length !== 2 || evidence.some((file) => file.size > 5 * 1024 * 1024 ||
-        !["application/pdf", "image/jpeg", "image/png"].includes(file.type)))) {
-    return { error: "Enter the full CNIC and attach the front and back as PDF, JPEG or PNG, up to 5 MiB each." };
+  const cnic = field(data, "cnic").trim().replaceAll(/[\s-]/g, "");
+  const evidence: { mime: string; content: string }[] = [];
+  if (!existing.data.profileComplete) {
+    if (!/^[0-9]{13}$/.test(cnic)) return { error: "Enter all 13 digits of your CNIC number." };
+    for (const [key, label] of [["cnicFront", "CNIC front"], ["cnicBack", "CNIC back"]]) {
+      const file = data.get(key);
+      if (!(file instanceof File) || !file.name || !file.size) return { error: `Attach a non-empty file for ${label}.` };
+      if (file.size > 5 * 1024 * 1024) return { error: `${label} exceeds 5 MiB. Choose a smaller file.` };
+      const bytes = Buffer.from(await file.arrayBuffer());
+      const mime = bytes.subarray(0, 5).toString("ascii") === "%PDF-" ? "application/pdf"
+        : bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a" ? "image/png"
+        : bytes.subarray(0, 3).toString("hex") === "ffd8ff" ? "image/jpeg" : null;
+      if (!mime) return { error: `${label} must be a PDF, JPEG or PNG. Convert HEIC or WebP photos before uploading.` };
+      evidence.push({ mime, content: bytes.toString("base64") });
+    }
   }
   const update = await identityRequest<Identity>("/me/profile", session.access_token, "PATCH", {
     displayName, city, language, ...details,
@@ -179,9 +187,7 @@ export async function completeProfile(_previous: AuthState, data: FormData): Pro
       purpose: "TERMS", policyVersion: termsVersion, granted: true,
     });
     if (!consent.data) return { error: "Terms acceptance could not be saved. Try again." };
-    const [front, back] = await Promise.all(evidence.map(async (file) => ({
-      mime: file.type, content: Buffer.from(await file.arrayBuffer()).toString("base64"),
-    })));
+    const [front, back] = evidence;
     const submitted = await verificationRequest("/me/client-verification", {
       method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ legalName: displayName, cnic, front, back }),
     });

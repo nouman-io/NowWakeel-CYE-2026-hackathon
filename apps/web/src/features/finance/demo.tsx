@@ -4,6 +4,7 @@ import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {useCallback,useEffect,useRef,useState,type FormEvent,type ReactNode} from "react";
 import styles from "./restrictions.module.css";
+import clientStyles from "@/app/client/client-records.module.css";
 
 export const DEMO="DEMO — NO REAL MONEY";
 const pkr=(amount:number|string)=>`PKR ${(Number(amount)/100).toLocaleString("en-PK",{minimumFractionDigits:2,maximumFractionDigits:2})}`;
@@ -73,9 +74,15 @@ function PaymentLink({row}:{row:Payment}){
 }
 export function PaymentHistory(){
   const state=useResource<Payment[]>("demo-payments");
-  return <><Disclosure/><Status error={state.error} loading={!state.data} retry={state.load}/>
-    {state.data?.length===0&&<p>No demo transactions yet.</p>}
-    <ul>{state.data?.map(row=><li key={row.id}><PaymentLink row={row}/> · {stamp(row.created_at)}</li>)}</ul></>;
+  return <><Disclosure/><Status error={state.error} loading={!state.data} retry={state.load} loadingLabel="Loading transactions…"/>
+    {state.data?.length===0&&<p className={clientStyles.empty}>No demo transactions yet.</p>}
+    {!!state.data?.length && <ul className={clientStyles.payments} aria-label="Demo transactions">{state.data.map(row=><li key={row.id}>
+      <Link href={`/client/payments/${row.id}`}>
+        <strong>{row.service_name}</strong><strong>{pkr(row.amount_minor)}</strong>
+        <time dateTime={row.created_at}>{stamp(row.created_at)}</time>
+        <span className="workspace-record-status">{row.state.replaceAll("_", " ").toLowerCase()}</span>
+      </Link>
+    </li>)}</ul>}</>;
 }
 export function Checkout({kind,id}:{kind:"planned"|"urgent";id:string}){
   const router=useRouter();

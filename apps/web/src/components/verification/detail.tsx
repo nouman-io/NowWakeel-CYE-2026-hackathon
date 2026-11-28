@@ -21,12 +21,10 @@ export function History({ app }: { app: Pick<Application, "history"> }) {
   );
 }
 
-export function ProfessionalDetails({ app }: { app: Application }) {
+export function ProfessionalDetails({ app, tableLabel }: { app: Application; tableLabel?: string }) {
   const p = app.profile;
   const c = app.credential;
-  return (
-    <dl>
-      {[
+  const fields = [
         ["Full legal name", p.fullName], ["Designation", p.designation?.replaceAll("_", " ")],
         ["Chamber address", p.chamberAddress], ["Chamber phone", p.chamberPhone], ["WhatsApp", p.whatsapp],
         ["Practice languages", p.languages?.join(", ")], ["Consultation modes", p.consultationModes?.join(", ")],
@@ -35,7 +33,11 @@ export function ProfessionalDetails({ app }: { app: Application }) {
         ["Experience", p.experienceYears], ["Experience details", p.experienceDetails],
         ["Practice areas", p.practiceAreas.join(", ")], ["Bar Council", c?.council],
         ["Enrollment number", c?.enrollmentNumber], ["Enrollment date", c?.enrollmentDate], ["Eligibility", c?.eligibility],
-      ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value ?? "—"}</dd></div>)}
-    </dl>
-  );
+  ];
+  if (tableLabel) return <table aria-labelledby={tableLabel}>
+    <tbody>{fields.map(([label, value]) => <tr key={label}>
+      <th scope="row">{label}</th><td>{value === "" ? "—" : value ?? "—"}</td>
+    </tr>)}</tbody>
+  </table>;
+  return <dl>{fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value ?? "—"}</dd></div>)}</dl>;
 }

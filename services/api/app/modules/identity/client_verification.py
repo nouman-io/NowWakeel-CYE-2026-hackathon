@@ -113,7 +113,15 @@ async def submit_verification(user: CurrentUser, db: Db, request: Request):
 
 
 @router.get("/admin/client-verifications")
-def queue(user: Admin, db: Db):
+def queue(user: Admin, db: Db, view: Literal["pending", "approved"] = "pending"):
+    if view == "approved":
+        rows = db.execute(text("""
+            SELECT user_id,state,version,legal_name,submitted_at,reason,reviewed_at
+            FROM wakeelnow.client_verifications
+            WHERE state='APPROVED' AND user_id<>:actor
+            ORDER BY reviewed_at DESC NULLS LAST, user_id LIMIT 50
+        """), {"actor": user.id}).mappings()
+        return [{**summary(row), "approvedAt": row.reviewed_at} for row in rows]
     rows = db.execute(text("""
         SELECT user_id,state,version,legal_name,submitted_at,reason FROM wakeelnow.client_verifications
         WHERE state='SUBMITTED' AND user_id<>:actor ORDER BY submitted_at, user_id LIMIT 50
@@ -133,13 +141,19 @@ def review_row(db, client_id, user):
 @router.get("/admin/client-verifications/{client_id}")
 def details(client_id: UUID, user: Admin, db: Db):
     row = review_row(db, client_id, user)
-    return {**summary(row), "cnic": row.cnic}
+    profile = db.execute(text("""
+        SELECT city, district, province, street_address AS "streetAddress",
+               postal_code AS "postalCode", mobile_number AS "mobileNumber", language, cnic_last4 AS "cnicLast4"
+        FROM wakeelnow.client_profiles WHERE user_id=:client_id
+    """), {"client_id": client_id}).mappings().one_or_none()
+    return {**summary(row), "cnic": row.cnic, "reviewedAt": row.reviewed_at,
+            "profile": dict(profile) if profile else None}
 
 
 @router.get("/admin/client-verifications/{client_id}/documents/{side}")
 def download(client_id: UUID, side: Literal["front", "back"], user: Admin, db: Db, request: Request):
     row = review_row(db, client_id, user)
-    if row.state != "SUBMITTED":
+    if row.state not in {"SUBMITTED", "APPROVED"} or not row[f"{side}_key"] or not row[f"{side}_mime"]:
         raise HTTPException(404, "CLIENT_EVIDENCE_UNAVAILABLE")
     mime = row[f"{side}_mime"]
     suffix = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png"}[mime]

@@ -20,10 +20,10 @@ function CountryProvince({ saveProvince }: { saveProvince?: boolean }) {
 type Location = { division: string; district: string };
 
 export function PakistanLocationFields({
-  initialCity = "", initialDistrict, value, onChange, required, saveProvince, saveDivision,
+  initialCity = "", initialDistrict, value, onChange, required, saveProvince, saveDivision, compactLocationClassName,
 }: {
   initialCity?: string; initialDistrict?: string; value?: Location; onChange?: (location: Location) => void;
-  required?: boolean; saveProvince?: boolean; saveDivision?: boolean;
+  required?: boolean; saveProvince?: boolean; saveDivision?: boolean; compactLocationClassName?: string;
 }) {
   const initialLocation = punjabLocation(initialCity);
   const savedDistrict = initialDistrict ? punjabLocation(initialDistrict) : initialLocation;
@@ -39,7 +39,9 @@ export function PakistanLocationFields({
     onChange?.(location);
   };
   return <>
-    <CountryProvince saveProvince={saveProvince && districts.length > 0} />
+    {compactLocationClassName && !saveProvince
+      ? <p className={compactLocationClassName}>Region <strong>Punjab, Pakistan</strong></p>
+      : <CountryProvince saveProvince={saveProvince && districts.length > 0} />}
     <SelectField label="City / Division" required={required} value={division}
       options={[
         ...(legacy ? [{ label: `${initialCity} (existing)`, value: initialCity }] : []),

@@ -7,6 +7,7 @@ import { startUrgentPolling } from "@/features/emergency/polling";
 import { UrgentLive } from "@/features/emergency/live";
 import { caseEvent,urgentConnectedEvent } from "@/features/emergency/events";
 import { CaseDisputes } from "@/features/finance/demo";
+import clientStyles from "@/app/client/client-records.module.css";
 import "@/features/emergency/portal.css";
 
 type Case={id:string;summary:string;status:string;lawyer_name:string|null;client_name:string|null;
@@ -138,7 +139,8 @@ export function CaseWorkspace({role,view,id}:{role:"client"|"lawyer";view:View;i
   }
   const active=data?.case.status==="ACTIVE";
   const entries=[...new Map([...(history?.items??[]),...older].map(entry=>[entry.id,entry])).values()];
-  return <div className={data?.case.urgent_id ? "emergency-case" : undefined} data-case-view={view}>
+  const polished = role === "client" && (!id || (data && !data.case.urgent_id));
+  return <div className={data?.case.urgent_id ? "emergency-case" : polished ? clientStyles.surface : undefined} data-case-view={view}>
     <UrgentLive refreshRoute={false}/>
     {error&&<p role="alert">{error} <button type="button" onClick={()=>void recover()}>Retry</button></p>}
     {!error&&!data&&!notices&&!list&&<p role="status">Loading case workspace…</p>}
@@ -200,10 +202,18 @@ export function CaseWorkspace({role,view,id}:{role:"client"|"lawyer";view:View;i
       {view==="notifications"&&notices?.items.some(entry=>!entry.read_at)&&<button type="button" disabled={busy}
         onClick={()=>void mutate("/notifications/read",json("PUT",{through:notices.items[0].id}))}>Mark notifications read</button>}
       <ol>{entries.map(entry=><li key={entry.id} data-own-message={entry.mine}>
+        {polished ? <div className={clientStyles.event}>
+          <strong>{view === "notifications" && entry.case_id ? <Link href={`${base}/${entry.case_id}`}>{label(entry.kind)}</Link>
+            : entry.body ? entry.mine ? "You" : "Other participant" : label(entry.kind)}</strong>
+          <time dateTime={entry.created_at}>{timestamp(entry.created_at)}</time>
+          {entry.body && <p>{entry.body}</p>}
+          {view !== "overview" && <span className={clientStyles.readState} data-unread={!entry.read_at}>{entry.read_at ? "Read" : "Unread"}</span>}
+        </div> : <>
         {view==="notifications"&&entry.case_id?<Link href={`${base}/${entry.case_id}`}>{label(entry.kind)}</Link>
           :entry.body?<>{entry.mine?"You":"Other participant"}: {entry.body}</>:label(entry.kind)}
         {" · "}{timestamp(entry.created_at)}
         {view!=="overview"&&(!entry.read_at?" · Unread":" · Read")}
+        </>}
       </li>)}</ol>
       {!!(before??history.nextBefore)&&<button disabled={busy} type="button" onClick={()=>void more()}>Load older entries</button>}
     </>}

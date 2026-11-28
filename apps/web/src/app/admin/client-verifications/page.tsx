@@ -1,15 +1,19 @@
-﻿import Link from "next/link";
 import { RoutePage } from "@/components/route-page";
 import { ErrorState } from "@/components/shell";
+import { VerificationQueue } from "@/components/verification/queue";
 import { getVerification } from "@/lib/verification/api";
 import type { ClientVerification } from "@/lib/verification/client-types";
 
 export default async function Page() {
-  const queue = await getVerification<ClientVerification[]>("/admin/client-verifications");
-  return <RoutePage title="Client verification" description="Review client identity applications before granting access.">
-    {"error" in queue ? <ErrorState>Client verification queue unavailable.</ErrorState>
-      : queue.data.length ? <ul>{queue.data.map((item) => <li key={item.id}>
-        <Link href={`/admin/client-verifications/${item.id}`}>{item.legalName}</Link>
-      </li>)}</ul> : <p>No client applications are waiting for review.</p>}
+  const href = "/admin/client-verifications";
+  const [pending, approved] = await Promise.all([
+    getVerification<ClientVerification[]>(href),
+    getVerification<ClientVerification[]>(`${href}?view=approved`),
+  ]);
+  return <RoutePage title="Client verification" description="Review incoming identity submissions and see when clients were approved.">
+    {"error" in pending ? <ErrorState>Incoming client requests could not be loaded.</ErrorState>
+      : <VerificationQueue items={pending.data} href={href} />}
+    {"error" in approved ? <ErrorState>Approved client applications could not be loaded.</ErrorState>
+      : <VerificationQueue items={approved.data} href={href} approved />}
   </RoutePage>;
 }
