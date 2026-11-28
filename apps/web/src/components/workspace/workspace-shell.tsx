@@ -58,6 +58,9 @@ function WorkspaceSidebar({ role, activeHref, pathname }: { role: WorkspaceRole;
 
 export function WorkspaceShell({ role, children }: { role: WorkspaceRole; children: ReactNode }) {
   const pathname = usePathname();
+  if (role === "lawyer" && ["/lawyer/onboarding", "/lawyer/verification"].includes(pathname)) {
+    return <main id="main" tabIndex={-1}>{children}</main>;
+  }
   const current = workspaceDestination(role, pathname);
   const account = accounts[role];
   const emergencyEntry = role === "client" && /^\/client\/emergency\/(start|details|location)$/.test(pathname);

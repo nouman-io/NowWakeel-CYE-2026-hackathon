@@ -37,6 +37,10 @@
 .feeBreakdown div { padding: 12px 16px; background: #f8fafc; }
 .feeBreakdown dt { color: #475569; font-size: .875rem; }
 .feeBreakdown dd { margin: 4px 0 0; font-weight: 750; font-variant-numeric: tabular-nums; }
+.ledger { padding: 0; list-style: none; }
+.ledger li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 12px; border-top: 1px solid #e1e6ed; }
+.ledger p { margin: 3px 0; }
+.ledger time { color: #475569; font-size: .875rem; }
 .refundForm { display: grid; gap: 10px; justify-items: start; margin-block: 16px; }
 .refundForm > :global(.field) { width: 100%; margin: 0; }
 .refundForm :is(input, button) { min-height: 44px; }

@@ -166,11 +166,17 @@ export function Earnings(){
     .reduce((sum,row)=>sum+Number(row.lawyer_minor),0)??0;
   return <><Disclosure/><Status error={state.error} loading={!state.data} retry={state.load}/>
     {state.data&&<>
-      <p>Total simulated earnings {pkr(total())} · Eligible {pkr(total("ELIGIBLE"))} · Pending {pkr(total("PENDING"))}</p>
-      {!state.data.length&&<p>No simulated earnings yet.</p>}
-      <ul>{state.data.map(row=><li key={row.id}>{row.service_name} · {row.eligibility.toLowerCase()}
-        {" · "}{row.refund_id?"Refund adjustment":"Service credit"} {pkr(row.lawyer_minor)}
-        {" · "}Commission {pkr(row.platform_minor)} · {stamp(row.created_at)}</li>)}</ul>
+      <dl className={clientStyles.feeBreakdown}>
+        <div><dt>Total simulated earnings</dt><dd>{pkr(total())}</dd></div>
+        <div><dt>Eligible</dt><dd>{pkr(total("ELIGIBLE"))}</dd></div>
+        <div><dt>Pending</dt><dd>{pkr(total("PENDING"))}</dd></div>
+      </dl>
+      {!state.data.length && <p className={clientStyles.empty}>No simulated earnings yet.</p>}
+      {!!state.data.length && <ul className={clientStyles.ledger}>{state.data.map(row => <li key={row.id}>
+        <div><strong>{row.service_name}</strong><p>{row.refund_id ? "Refund adjustment" : "Service credit"} · Commission {pkr(row.platform_minor)}</p>
+          <time dateTime={row.created_at}>{stamp(row.created_at)}</time></div>
+        <div><strong>{pkr(row.lawyer_minor)}</strong><p>{row.eligibility.toLowerCase()}</p></div>
+      </li>)}</ul>}
     </>}</>;
 }
 export function CaseReview({id}:{id:string}){

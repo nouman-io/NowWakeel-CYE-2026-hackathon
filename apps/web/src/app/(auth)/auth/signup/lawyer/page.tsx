@@ -18,7 +18,7 @@ export default async function Page() {
   return (
     <AuthCard
       title="Create your professional account"
-      description="Confirm your email, then submit your professional portrait, both sides of your CNIC, Bar Council enrollment certificate, and current Bar Association card for manual review."
+      description="Register as an advocate to create a professional profile. You’ll complete your credentials in a private application after signing in."
       label="Advocate registration"
       loginHref={loginHref}
     >
@@ -30,6 +30,14 @@ export default async function Page() {
         <PasswordField label="Confirm password" name="confirmPassword" autoComplete="new-password" required minLength={8} maxLength={72} />
         <ProfessionalTerms />
       </AuthForm>
+      <details className={styles.registrationGuide}>
+        <summary>What happens after registration?</summary>
+        <ol>
+          <li>Confirm your account using your professional email address.</li>
+          <li>Add your bar enrollment, practice areas and required documents.</li>
+          <li>Submit your application for manual review.</li>
+        </ol>
+      </details>
       <div className={styles.authLinks}>
         <Link href={loginHref}>Sign in to your existing account</Link>
         <Link href="/auth/signup/client">Continue as a client</Link>

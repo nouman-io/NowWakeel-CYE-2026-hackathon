@@ -139,7 +139,7 @@ export function CaseWorkspace({role,view,id}:{role:"client"|"lawyer";view:View;i
   }
   const active=data?.case.status==="ACTIVE";
   const entries=[...new Map([...(history?.items??[]),...older].map(entry=>[entry.id,entry])).values()];
-  const polished = role === "client" && (!id || (data && !data.case.urgent_id));
+  const polished = !id || (data && !data.case.urgent_id);
   return <div className={data?.case.urgent_id ? "emergency-case" : polished ? clientStyles.surface : undefined} data-case-view={view}>
     <UrgentLive refreshRoute={false}/>
     {error&&<p role="alert">{error} <button type="button" onClick={()=>void recover()}>Retry</button></p>}

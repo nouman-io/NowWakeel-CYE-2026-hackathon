@@ -511,3 +511,13 @@
 @media (prefers-reduced-motion: reduce) {
   .authViewport :is(.submitBtn, .roleCard) { transition: none; }
 }
+.registrationGuide {
+  margin-top: 1rem;
+  padding: 0 12px;
+  border: 1px solid #dce2ea;
+  background: #f5f7fa;
+  color: #111827;
+}
+.registrationGuide summary { min-height: 44px; padding-block: 11px; cursor: pointer; font-weight: 750; }
+.registrationGuide ol { padding-inline-start: 1.3rem; margin-top: 0; }
+.registrationGuide li + li { margin-top: 6px; }

@@ -2,9 +2,10 @@ import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
 import { InputField, SelectField, TextField } from "@/components/form-fields";
 import { PakistanLocationFields } from "@/components/pakistan-location-fields";
-import { activateProfile, claimApplication, decideApplication, saveApplication, startApplication,
-  submitApplication, uploadEvidence } from "@/lib/verification/actions";
+import { activateProfile, claimApplication, decideApplication, startApplication,
+  submitApplication } from "@/lib/verification/actions";
 import { evidence, requiredEvidence, type Application, type VerificationSummary } from "@/lib/verification/types";
+import { DraftForm, EvidenceUpload, PracticePicker } from "./onboarding-controls";
 
 function Reference({ app }: { app: VerificationSummary }) {
   return <><input type="hidden" name="id" value={app.id} /><input type="hidden" name="version" value={app.version} /></>;
@@ -14,12 +15,12 @@ export function DraftStart() {
   return <AuthForm label="Start application" action={startApplication}>{null}</AuthForm>;
 }
 
-export function ApplicationForm({ app, stage, areas = [] }: {
-  app: Application; stage: "profile" | "credentials" | "practice"; areas?: string[];
+export function ApplicationForm({ app, stage, next, areas = [] }: {
+  app: Application; stage: "profile" | "credentials" | "practice"; next: string; areas?: string[];
 }) {
   const p = app.profile;
   const c = app.credential;
-  return <AuthForm label="Save draft" action={saveApplication}>
+  return <DraftForm next={next}>
     <Reference app={app} />
     {stage === "profile" && <>
       <InputField label="Full legal name" name="fullName" defaultValue={p.fullName ?? ""} maxLength={120} />
@@ -29,7 +30,7 @@ export function ApplicationForm({ app, stage, areas = [] }: {
         { value: "SUPREME_COURT", label: "Advocate Supreme Court" },
       ]} />
       <InputField label="Mobile contact" name="contactPhone" type="tel" defaultValue={p.contactPhone ?? ""} maxLength={25} />
-      <PakistanLocationFields initialCity={p.city ?? ""} />
+      <PakistanLocationFields initialCity={p.city ?? ""} compactLocationClassName="dossier-region" />
       <InputField label="Chamber address" name="chamberAddress" defaultValue={p.chamberAddress ?? ""} maxLength={1000} />
       <InputField label="Chamber direct line" name="chamberPhone" type="tel" defaultValue={p.chamberPhone ?? ""} maxLength={25} />
       <InputField label="Professional WhatsApp" name="whatsapp" type="tel" defaultValue={p.whatsapp ?? ""} maxLength={25} />
@@ -53,20 +54,18 @@ export function ApplicationForm({ app, stage, areas = [] }: {
       ]} />
     </>}
     {stage === "practice" && <>
-      {areas.length > 0 && <Choices name="practiceAreas" label="Practice areas (choose up to 10)" values={
-        [...new Set([...areas, ...p.practiceAreas])].map((value) => [value, value])
-      } selected={p.practiceAreas} />}
+      {areas.length > 0 && <PracticePicker options={[...new Set([...areas, ...p.practiceAreas])]} initial={p.practiceAreas} />}
       <InputField label="Years of active practice" name="experienceYears" type="number" min={0} max={80} defaultValue={p.experienceYears ?? ""} />
       <TextField label="Professional biography" name="experienceDetails" defaultValue={p.experienceDetails ?? ""} maxLength={1000} />
       <Choices name="consultationModes" label="Intended consultation modes" values={[
         ["IN_PERSON", "In-chamber"], ["VIDEO", "Video"], ["PHONE", "Phone"], ["URGENT", "Urgent assistance"],
       ]} selected={p.consultationModes} />
     </>}
-  </AuthForm>;
+  </DraftForm>;
 }
 
 function Choices({ name, label, values, selected }: { name: string; label: string; values: [string, string][]; selected: string[] | null }) {
-  return <fieldset><legend>{label}</legend>
+  return <fieldset className="dossier-wide"><legend>{label}</legend>
     <input type="hidden" name={`edit-${name}`} />
     <div className="dossier-choices">{values.map(([value, text]) => <label key={value}>
       <input type="checkbox" name={name} value={value} defaultChecked={selected?.includes(value)} /> {text}
@@ -78,7 +77,7 @@ export function DocumentLinks({ app }: { app: Application }) {
   return <>
     <h2>Uploaded evidence</h2>
     {app.documents.length ? <ul>{app.documents.map((doc) => (
-      <li key={doc.id}><a href={`/api/verification-documents/${doc.id}`}>{evidence[doc.kind]}</a>{doc.size === 0 && " (0 bytes)"}</li>
+      <li key={doc.id}><a href={`/api/verification-documents/${doc.id}?view=inline`} target="_blank" rel="noopener noreferrer">{evidence[doc.kind]}</a>{doc.size === 0 && " (0 bytes)"}</li>
     ))}</ul> : <p>No documents have been uploaded.</p>}
   </>;
 }
@@ -95,11 +94,8 @@ export function EvidenceForms({ app }: { app: Application }) {
         <p className="dossier-caption">{required ? "Required" : kind === "SUPERIOR_COURT_SANAD" ? "Required for superior court advocates" : "Optional supporting evidence"}</p>
         <h2>{label}</h2>
         <p>{portrait ? "Use a recent professional photo. JPEG or PNG up to 5 MiB." : "Upload a legible PDF, JPEG or PNG, up to 20 MiB."}</p>
-        {doc && <p><a href={`/api/verification-documents/${doc.id}`}>Download current file</a> · {doc.size === 0 ? "0 bytes" : `${Math.ceil(doc.size / 1024)} KB`}</p>}
-        <AuthForm label={doc ? `Replace ${label}` : `Upload ${label}`} action={uploadEvidence}>
-          <Reference app={app} /><input type="hidden" name="kind" value={kind} />
-          <InputField label={`Choose file for ${label}`} name="document" type="file" accept={portrait ? "image/jpeg,image/png" : "application/pdf,image/jpeg,image/png"} required />
-        </AuthForm>
+        {doc && <p><strong>Uploaded</strong> · <a href={`/api/verification-documents/${doc.id}?view=inline`} target="_blank" rel="noopener noreferrer">View current file</a> · {doc.size === 0 ? "0 bytes" : `${Math.ceil(doc.size / 1024)} KB`}</p>}
+        <EvidenceUpload applicationId={app.id} kind={kind} label={label} portrait={portrait} uploaded={!!doc} />
       </article>;
     })}
   </div>;

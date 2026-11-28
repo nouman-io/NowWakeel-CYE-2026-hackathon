@@ -55,13 +55,15 @@ export function PakistanLocationFields({
   </>;
 }
 
-export function PakistanCoverageFields({ initialCities = [] }: { initialCities?: string[] }) {
+export function PakistanCoverageFields({ initialCities = [], compactLocationClassName }: {
+  initialCities?: string[]; compactLocationClassName?: string;
+}) {
   const id = useId();
   const districts = Object.values(punjabDivisions).flat();
   const legacy = initialCities.filter((city) => !districts.includes(city));
   const [selected, setSelected] = useState(initialCities);
   return <>
-    <CountryProvince />
+    {compactLocationClassName ? <p className={compactLocationClassName}>Coverage region <strong>Punjab, Pakistan</strong></p> : <CountryProvince />}
     <div className="field">
       <label htmlFor={id}>Coverage districts</label>
       <select id={id} multiple required value={selected} onChange={(event) => {

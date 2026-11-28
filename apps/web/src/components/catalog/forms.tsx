@@ -27,7 +27,7 @@ export function OfferingForm({ areas, item }: { areas: Area[]; item?: Offering }
     <InputField name="name" label="Service name" defaultValue={item?.name} maxLength={120} required />
     <SelectField name="areaSlug" label="Practice area" defaultValue={item?.areaSlug ?? ""} options={areaChoices(areas)} required />
     <TextField name="scope" label="Service scope" defaultValue={item?.scope} maxLength={1000} required />
-    <PakistanCoverageFields initialCities={item?.coverage} />
+    <PakistanCoverageFields initialCities={item?.coverage} compactLocationClassName="lawyer-service-region" />
     <fieldset><legend>Service modes</legend>{modes.map((mode) => (
       <p key={mode.value}><label><input type="checkbox" name="modes" value={mode.value}
         defaultChecked={item?.modes.includes(mode.value)} /> {mode.label}</label></p>
