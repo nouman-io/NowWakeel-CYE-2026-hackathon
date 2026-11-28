@@ -1,5 +1,4 @@
 import { LegalArt } from "@/components/legal-art";
-import { UrgentWalkthrough } from "@/components/urgent-walkthrough";
 import type { Metadata } from "next";
 import { BrandLogo } from "@/components/brand-logo";
 import { Footer } from "@/components/site-header";
@@ -100,7 +99,6 @@ export default function HomePage() {
               <div className={styles.pathHeading}><div className={styles.eyebrow}>Urgent assistance</div><LegalArt motif="location" size={96} /></div>
               <h3>Legal emergencies don’t wait for referrals.</h3>
               <p>When time is short, discover eligible advocates who are available nearby, review their profiles and send an urgent request to the lawyer you choose.</p>
-              <UrgentWalkthrough />
               <Link className={`${styles.btn} ${styles.gold}`} href="/urgent-help">Request Urgent Help ↗</Link>
             </article>
             <article className={styles.path} id="planned">

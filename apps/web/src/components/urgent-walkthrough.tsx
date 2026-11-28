@@ -11,7 +11,7 @@ export function UrgentWalkthrough() {
   const [playing, setPlaying] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
-  return <div className={styles.preview}>
+  return <div>
     <button className={styles.poster} type="button" aria-haspopup="dialog" data-no-loading onClick={() => {
       dialog.current?.showModal();
       setPlaying(true);

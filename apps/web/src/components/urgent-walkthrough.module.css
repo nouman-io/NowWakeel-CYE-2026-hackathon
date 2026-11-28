@@ -1,15 +1,15 @@
-.preview { align-self: stretch; min-width: 0; margin: 24px 0; }
 .poster {
   position: relative;
   display: block;
   width: 100%;
-  height: 210px;
+  height: clamp(126px, 23vw, 300px);
   overflow: hidden;
   padding: 0;
-  border: 1px solid #ffffff3b;
+  border: 1px solid #ffb20e;
   background: #0b182b;
   text-align: left;
 }
+.poster:hover { border-color: #fff2c6; }
 .poster img { object-fit: cover; object-position: center 42%; }
 .caption {
   position: absolute;

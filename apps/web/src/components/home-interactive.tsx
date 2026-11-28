@@ -116,7 +116,7 @@ export function UrgentDispatchSimulator() {
         <p>{current.summary}</p>
         <div className={styles.consoleFooter}>
           <span className={styles.consoleMeta}>{current.meta}</span>
-          <Link href="/client/emergency/start" className={styles.consoleLink}>
+          <Link href="/urgent-help" className={styles.consoleLink}>
             Start urgent request →
           </Link>
         </div>
