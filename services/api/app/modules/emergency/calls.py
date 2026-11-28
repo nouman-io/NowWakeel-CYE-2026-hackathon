@@ -50,8 +50,7 @@ class Signal(Session):
             try:
                 data = json.loads(self.payload)
                 if (not isinstance(data, dict) or not isinstance(data.get("candidate"), str)
-                        or not data["candidate"].startswith("candidate:")
-                        or not set(data) <= {"candidate", "sdpMid", "sdpMLineIndex", "usernameFragment"}):
+                        or not data["candidate"].startswith("candidate:")):
                     raise ValueError
             except ValueError:
                 raise ValueError("Invalid ICE candidate") from None

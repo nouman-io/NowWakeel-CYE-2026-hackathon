@@ -320,7 +320,11 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
             } else buffered.push(candidate);
           } else {
             await peer.setRemoteDescription(new RTCSessionDescription({ type: message.kind, sdp: message.payload }));
-            for (const candidate of buffered.splice(0)) await peer.addIceCandidate(candidate);
+            for (const candidate of buffered.splice(0)) {
+              await peer.addIceCandidate(candidate).catch((err) => {
+                if (err.name !== "OperationError") throw err;
+              });
+            }
             if (message.kind === "offer") {
               const answer = await peer.createAnswer();
               await peer.setLocalDescription(answer);
@@ -347,11 +351,25 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
     window.addEventListener(urgentCallEvent, receivedSignal);
     window.addEventListener(urgentConnectedEvent, recover);
     const timer = window.setInterval(recover, 1300);
+    const connectWatchdog = window.setTimeout(() => {
+      if (!alive || connection.current !== peer) return;
+      if (peer.connectionState === "connected" || peer.iceConnectionState === "connected" || peer.iceConnectionState === "completed") return;
+      if (!peer.remoteDescription) {
+        setNotice("Waiting for the other participant's device to respond…");
+        if (!incoming && !restarted && peer.signalingState === "stable") {
+          restarted = true;
+          void offer(true).catch(fail);
+        }
+      } else if (relay.length === 0) {
+        setNotice("Still connecting audio — if you are on different networks, verify Heroku TURN settings.");
+      }
+    }, 12000);
     if (!incoming) void offer().catch(fail);
     void refresh();
     return () => {
       alive = false;
       window.clearInterval(timer);
+      window.clearTimeout(connectWatchdog);
       window.clearTimeout(recovery);
       peer.close();
       window.removeEventListener(urgentCallEvent, receivedSignal);
