@@ -30,7 +30,7 @@ def current_user(principal: Annotated[Principal, Depends(require_principal)], db
     except NoResultFound:
         bootstrap_profile(db, principal.subject)
         identity = read_identity(db, principal.subject)
-    db.commit()
+        db.commit()
     if measure:
         logger.info(
             "identity_db connection_ms=%.1f lookup_commit_ms=%.1f",

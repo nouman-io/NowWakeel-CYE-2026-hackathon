@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { AccountPicture } from "@/components/profile/picture";
 import { BrandLogo } from "@/components/brand-logo";
@@ -20,8 +20,12 @@ const accounts = {
 };
 
 function WorkspaceNavLink({ item, current }: { item: Destination; current?: "page" | "location" }) {
+  const router = useRouter();
+  const warm = () => {
+    if (current !== "page") router.prefetch(item.href);
+  };
   return <Link href={item.href} className={current ? styles.active : undefined} aria-current={current}
-    prefetch={false}>
+    prefetch={false} onMouseEnter={warm} onFocus={warm}>
     <WorkspaceIcon name={item.icon} />{item.label}
   </Link>;
 }

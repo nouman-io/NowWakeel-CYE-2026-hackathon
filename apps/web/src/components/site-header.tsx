@@ -2,7 +2,6 @@ import { PublicLegalArt } from "@/components/public-legal-art";
 import { BrandLogo } from "./brand-logo";
 import { BrandMark } from "./brand-mark";
 import Link from "next/link";
-import { getSignedInPortal } from "@/lib/auth/server";
 import { MobileHeaderControls } from "./mobile-header";
 import { Navigation } from "./navigation";
 
@@ -13,16 +12,14 @@ const HEADER_LINKS = [
   { href: "/lawyers", label: "Find a lawyer" },
 ] as const;
 
-export async function Header() {
-  const portal = await getSignedInPortal();
-
+export function Header() {
   return (
     <header className="site-header">
       <BrandLogo />
       <div className="desktop-nav">
         <Navigation label="Main navigation" matchSection links={HEADER_LINKS} />
       </div>
-      <MobileHeaderControls links={HEADER_LINKS} portal={portal} />
+      <MobileHeaderControls links={HEADER_LINKS} portal={null} />
     </header>
   );
 }
