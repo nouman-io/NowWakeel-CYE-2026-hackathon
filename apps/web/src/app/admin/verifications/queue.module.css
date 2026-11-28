@@ -1,3 +1,7 @@
+@media (hover: hover) and (pointer: fine) {
+  :is(.pagination a, .empty):hover { box-shadow: var(--surface-hover-shadow); }
+}
+
 .queue { min-width: 0; }
 .heading, .pagination {
   display: flex;

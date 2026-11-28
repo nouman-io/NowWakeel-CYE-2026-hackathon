@@ -1,3 +1,7 @@
+@media (hover: hover) and (pointer: fine) {
+  :is(.heading, .card, .jump a):hover { box-shadow: var(--surface-hover-shadow); }
+}
+
 .page { display: grid; gap: 18px; min-width: 0; }
 
 .heading {

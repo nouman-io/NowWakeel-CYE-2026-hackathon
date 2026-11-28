@@ -1,3 +1,7 @@
+@media (hover: hover) and (pointer: fine) {
+  :is(.card, .metrics > div, .toolbar a):hover { box-shadow: var(--surface-hover-shadow); }
+}
+
 .workspace {
   display: grid;
   gap: 22px;

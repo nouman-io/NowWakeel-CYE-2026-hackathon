@@ -1,3 +1,7 @@
+@media (hover: hover) and (pointer: fine) {
+  :is(.art, .filter, .lawyerCard, .results > ul > li):hover { box-shadow: var(--surface-hover-shadow); }
+}
+
 .directory {
   font-family: Inter, system-ui, sans-serif;
   color: var(--brand-navy);

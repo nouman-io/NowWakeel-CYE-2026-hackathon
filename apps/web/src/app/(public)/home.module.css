@@ -1,3 +1,7 @@
+@media (hover: hover) and (pointer: fine) {
+  :is(.btn, .visual, .float, .path, .map, .mapLabel, .preview, .preview > div, .area, .step, .end):hover { box-shadow: var(--surface-hover-shadow); }
+}
+
 .home {
   --navy: #111827;
   --gold: #F5C518;

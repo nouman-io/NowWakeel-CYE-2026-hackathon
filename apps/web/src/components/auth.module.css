@@ -1,3 +1,7 @@
+@media (hover: hover) and (pointer: fine) {
+  :is(.brandPanel, .roleCard, .authCard):hover { box-shadow: var(--surface-hover-shadow); }
+}
+
 .authForm {
   display: grid;
   gap: .9rem;

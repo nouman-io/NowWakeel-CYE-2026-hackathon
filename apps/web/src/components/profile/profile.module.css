@@ -1,3 +1,7 @@
+@media (hover: hover) and (pointer: fine) {
+  :is(.banner, .formCard, .sideCard, .avatar, .pictureControls):hover { box-shadow: var(--surface-hover-shadow); }
+}
+
 .profile {
   --profile-line: #e5e7eb;
   --profile-muted: #596171;

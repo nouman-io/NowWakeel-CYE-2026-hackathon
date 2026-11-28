@@ -13,6 +13,21 @@
 :root {
   --brand-navy: #111827;
   --brand-gold: #f5c518;
+  --surface-hover-shadow: 0 2px 5px #11182712, 0 7px 16px #11182714;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    .site-account a:last-child, .site-signup-cta, .editorial-callout a, .public-profile-action,
+    .panel, .editorial-card, .client-details, .table-scroll, .dossier-card,
+    .emergency-card, .emergency-inset, .emergency-action, .emergency-map-controls,
+    .dispatch-location-map, .dossier-evidence > article, .dossier-choices > article,
+    .workspace-records a, figure, img, video
+  ):hover {
+    box-shadow: var(--surface-hover-shadow);
+  }
 }
 body {
   margin: 0;
@@ -47,7 +62,7 @@ main {
   margin: auto;
   padding: 2rem 1rem;
 }
-main:has(> [data-public-editorial]), main:has(> [data-auth-viewport]), main:has(> [data-workspace-dashboard]) { max-width: none; padding: 0; }
+main:has(> [data-public-editorial]), main:has(> [data-how-it-works]), main:has(> [data-auth-viewport]), main:has(> [data-workspace-dashboard]) { max-width: none; padding: 0; }
 
 /* Apply square corners across public pages, auth screens, and workspaces. */
 :where(:not(.loading-spinner, input[type="radio"])),

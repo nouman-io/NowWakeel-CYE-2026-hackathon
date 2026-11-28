@@ -15,13 +15,16 @@ export function MobileHeaderControls({
   portal: { href: string; label: string } | null;
 }) {
   const pathname = usePathname();
+  const sharedLogin = pathname === "/how-it-works";
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <>
       <div className="site-account">
-        <CommandPaletteTrigger />
-        {portal ? (
+        {!sharedLogin && <CommandPaletteTrigger />}
+        {sharedLogin ? (
+          <Link href="/auth/login" className="site-portal-cta">Log in</Link>
+        ) : portal ? (
           <Link href={portal.href} className="site-portal-cta">
             {portal.label} →
           </Link>
@@ -70,7 +73,9 @@ export function MobileHeaderControls({
             </ul>
           </nav>
           <div className="mobile-drawer-actions">
-            {portal ? (
+            {sharedLogin ? (
+              <Link href="/auth/login" className="mobile-drawer-primary" onClick={() => setMenuOpen(false)}>Log in</Link>
+            ) : portal ? (
               <Link href={portal.href} className="mobile-drawer-primary" onClick={() => setMenuOpen(false)}>
                 Open {portal.label} →
               </Link>
