@@ -12,7 +12,7 @@ async function forward(request:Request,{params}:{params:Promise<{path?:string[]}
   if(!token)return new Response(null,{status:401});
   if(request.method!=="GET"&&request.headers.get("Origin")!==siteOrigin())return new Response(null,{status:403});
   const path=(await params).path?.join("/")??"";
-  const api=path==="notifications"||path==="notifications/read" ? path.replace("notifications","case-notifications")
+  const api=path==="notifications"||path==="notifications/read"||path==="notifications/unread-count" ? path.replace("notifications","case-notifications")
     : path===""||item.test(path)||source.test(path) ? `cases${path?"/"+path:""}` : null;
   if(!api)return new Response(null,{status:404});
   const origin=parseApiOrigin(process.env.WAKEELNOW_INTERNAL_API_ORIGIN||process.env.NEXT_PUBLIC_API_ORIGIN);

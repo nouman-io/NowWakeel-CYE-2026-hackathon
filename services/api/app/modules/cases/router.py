@@ -237,6 +237,17 @@ def remove(key:UUID,doc:UUID,user:CurrentUser,db:Db):
     db.commit()
 
 
+@router.get("/case-notifications/unread-count")
+def unread_notifications_count(user:CurrentUser,db:Db):
+    count=db.scalar(text(
+        "SELECT count(*) FROM wakeelnow.case_notifications n "
+        "JOIN wakeelnow.case_activity a ON a.id=n.activity_id "
+        "JOIN wakeelnow.cases c ON c.id=a.case_id LEFT JOIN wakeelnow.planned_requests b ON b.id=c.booking_id "
+        f"WHERE n.owner_id=:actor AND n.read_at IS NULL AND {OWNER} AND {PAYMENT}"
+    ),role_params(user))
+    return {"unread":int(count or 0)}
+
+
 @router.get("/case-notifications")
 def notifications(user:CurrentUser,db:Db,before:int=Query(2**63-1,gt=0,le=2**63-1)):
     data=rows(db,"""SELECT n.id,n.read_at,a.kind,a.created_at,a.case_id

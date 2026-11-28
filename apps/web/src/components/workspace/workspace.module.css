@@ -119,6 +119,7 @@
 }
 
 .iconButton {
+  position: relative;
   border: 1px solid #e4e7eb;
   background: white;
   border-radius: 9px;
@@ -126,6 +127,44 @@
   height: 38px;
   display: grid;
   place-items: center;
+}
+
+.headerActions .avatar {
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.notifBadge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  border: 2px solid #ffffff;
+  pointer-events: none;
+}
+
+.navBadge {
+  margin-inline-start: auto;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
 }
 
 .search {

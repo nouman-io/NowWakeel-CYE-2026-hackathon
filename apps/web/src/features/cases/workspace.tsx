@@ -78,6 +78,7 @@ export function CaseWorkspace({role,view,id}:{role:"client"|"lawyer";view:View;i
         if(newest>readThrough.current){
           await request(path+"/messages/read",json("PUT",{through:newest}));
           readThrough.current=newest;
+          window.dispatchEvent(new Event("wakeel:notifications-updated"));
         }
       }
       setError("");
@@ -103,7 +104,12 @@ export function CaseWorkspace({role,view,id}:{role:"client"|"lawyer";view:View;i
   },[recover]);
   async function mutate(target:string,options:RequestInit){
     setBusy(true);
-    try{await request(target,options);await recover();return true}
+    try{
+      await request(target,options);
+      await recover();
+      if(target==="/notifications/read")window.dispatchEvent(new Event("wakeel:notifications-updated"));
+      return true;
+    }
     catch(failure){setError((failure as Error).message);return false}
     finally{setBusy(false)}
   }
