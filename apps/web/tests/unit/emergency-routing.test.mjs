@@ -9,6 +9,12 @@ const { fetchPreviewRoute, osrmBrowserFallback, directRouteFallback } = await im
   `data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`
 );
 
+const citiesSource = await readFile(new URL('../../src/lib/pakistan-cities.ts', import.meta.url), 'utf8');
+const compiledCities = ts.transpileModule(citiesSource, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;
+const { punjabCityCoords } = await import(
+  `data:text/javascript;base64,${Buffer.from(compiledCities).toString('base64')}`
+);
+
 const origin = { latitude: 31.5204, longitude: 74.3587 };
 const destination = { latitude: 31.5095, longitude: 74.3436 };
 
@@ -87,4 +93,10 @@ test('fetchPreviewRoute falls back to direct route only if both road providers f
 test('osrmBrowserFallback validates malformed OSRM responses', async (t) => {
   t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({ code: 'NoRoute', routes: [] }), { status: 200 }));
   await assert.rejects(() => osrmBrowserFallback(origin, destination), /No road route was found/);
+});
+
+test('punjabCityCoords resolves normalized Punjab city and district coordinates', () => {
+  assert.deepEqual(punjabCityCoords('Lahore'), { latitude: 31.5204, longitude: 74.3587 });
+  assert.deepEqual(punjabCityCoords('rawalpindi district'), { latitude: 33.5651, longitude: 73.0169 });
+  assert.equal(punjabCityCoords('UnknownPlace'), null);
 });

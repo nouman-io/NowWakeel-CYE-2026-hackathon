@@ -409,6 +409,63 @@ def accept(db,row,user):
     return row
 
 
+CITY_FALLBACK_COORDS: dict[str, tuple[float, float]] = {
+    "lahore": (31.5204, 74.3587),
+    "kasur": (31.1165, 74.4467),
+    "sheikhupura": (31.7131, 73.9783),
+    "nankana sahib": (31.4492, 73.7125),
+    "rawalpindi": (33.5651, 73.0169),
+    "attock": (33.7660, 72.3609),
+    "chakwal": (32.9328, 72.8630),
+    "jhelum": (32.9425, 73.7257),
+    "murree": (33.9070, 73.3943),
+    "talagang": (32.9277, 72.4159),
+    "gujranwala": (32.1877, 74.1945),
+    "sialkot": (32.4945, 74.5229),
+    "narowal": (32.1014, 74.8730),
+    "gujrat": (32.5731, 74.0750),
+    "hafizabad": (32.0712, 73.6895),
+    "mandi bahauddin": (32.5861, 73.4917),
+    "wazirabad": (32.4432, 74.1200),
+    "faisalabad": (31.4504, 73.1350),
+    "chiniot": (31.7200, 72.9789),
+    "jhang": (31.2681, 72.3181),
+    "toba tek singh": (30.9727, 72.4827),
+    "sargodha": (32.0836, 72.6711),
+    "khushab": (32.2967, 72.3525),
+    "mianwali": (32.5839, 71.5370),
+    "bhakkar": (31.6253, 71.0657),
+    "multan": (30.1575, 71.5249),
+    "khanewal": (30.3017, 71.9321),
+    "lodhran": (29.5339, 71.6324),
+    "vehari": (30.0445, 72.3556),
+    "sahiwal": (30.6682, 73.1114),
+    "okara": (30.8081, 73.4458),
+    "pakpattan": (30.3431, 73.3894),
+    "dera ghazi khan": (30.0489, 70.6455),
+    "taunsa": (30.7036, 70.6505),
+    "rajanpur": (29.1035, 70.3297),
+    "layyah": (30.9613, 70.9390),
+    "muzaffargarh": (30.0726, 71.1938),
+    "kot addu": (30.4691, 70.9670),
+    "bahawalpur": (29.3956, 71.6836),
+    "bahawalnagar": (29.9987, 73.2536),
+    "rahim yar khan": (28.4212, 70.2989),
+    "islamabad": (33.6844, 73.0479),
+    "karachi": (24.8607, 67.0011),
+}
+
+
+def _city_coords(*names):
+    for name in names:
+        if not isinstance(name, str):
+            continue
+        cleaned = name.strip().lower().removesuffix(" district").removesuffix(" division").strip()
+        if cleaned in CITY_FALLBACK_COORDS:
+            return CITY_FALLBACK_COORDS[cleaned]
+    return None
+
+
 def seed_trip_position(db,row):
     if row.mode != "ON_SITE":
         return
@@ -423,8 +480,21 @@ def seed_trip_position(db,row):
           AND (heartbeat_at > clock_timestamp() - interval '30 minutes'
                OR location_updated_at > clock_timestamp() - interval '2 hours')
     """), {"lawyer": row.lawyer_id}).mappings().one_or_none()
-    if not pres:
-        return
+    if pres:
+        lat, lon, acc = pres.latitude, pres.longitude, pres.accuracy_m
+    else:
+        prof = db.execute(text("""
+            SELECT city, jurisdiction FROM wakeelnow.lawyer_profiles WHERE user_id=:lawyer
+        """), {"lawyer": row.lawyer_id}).mappings().one_or_none()
+        fallback = _city_coords(
+            prof.city if prof else None,
+            prof.jurisdiction if prof else None,
+            getattr(row, "district", None),
+            getattr(row, "city", None),
+        )
+        if not fallback:
+            return
+        lat, lon, acc = fallback[0], fallback[1], 500
     db.execute(text("""
         INSERT INTO wakeelnow.urgent_positions
             (request_id, sharing_id, allow_routing, latitude, longitude, accuracy_m, observed_at, captured_at, version)
@@ -433,7 +503,7 @@ def seed_trip_position(db,row):
              clock_timestamp(), clock_timestamp(),
              nextval('wakeelnow.urgent_position_versions'))
         ON CONFLICT (request_id) DO NOTHING
-    """), {"id": row.id, "lat": pres.latitude, "lon": pres.longitude, "acc": pres.accuracy_m})
+    """), {"id": row.id, "lat": lat, "lon": lon, "acc": acc})
 
 
 def save_progress(db,row,lawyer,step):

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import type { AuthState } from "@/lib/auth/actions";
 import { catalogRequest,uuid } from "@/lib/catalog/api";
+import { punjabCityCoords } from "@/lib/pakistan-cities";
 import type { Intake,UrgentRequest } from "./api";
 import { urgentRoot,urgentApi } from "./api";
 
@@ -36,16 +37,21 @@ export async function saveIntake(_state:AuthState,data:FormData):Promise<AuthSta
   const offerPkrRaw=field(data,"offerPkr");
   const offerPkr=offerPkrRaw?Number(offerPkrRaw):NaN;
   const offeredAmountMinor=Number.isFinite(offerPkr)&&offerPkr>0?Math.round(offerPkr*100):null;
-  const searchLatitude=sLat?Number(sLat):lat?Number(lat):null;
-  const searchLongitude=sLon?Number(sLon):lon?Number(lon):null;
-  const body={category:field(data,"category"),situation:field(data,"situation"),mode,city:field(data,"city"),
-    district:field(data,"district")||null,
+  const city=field(data,"city"),district=field(data,"district");
+  const fallbackCoords = punjabCityCoords(district || city);
+  const searchLatitude=sLat?Number(sLat):lat?Number(lat):(fallbackCoords?.latitude ?? null);
+  const searchLongitude=sLon?Number(sLon):lon?Number(lon):(fallbackCoords?.longitude ?? null);
+  const onsiteLat=lat?Number(lat):(fallbackCoords?.latitude ?? null);
+  const onsiteLon=lon?Number(lon):(fallbackCoords?.longitude ?? null);
+  const hasOnsiteCoords=onsiteLat!==null&&onsiteLon!==null;
+  const body={category:field(data,"category"),situation:field(data,"situation"),mode,city,
+    district:district||null,
     radiusKm,
     offeredAmountMinor,
     ...(searchLatitude!==null&&searchLongitude!==null?{searchLatitude,searchLongitude}:{}),
     ...(mode==="ON_SITE"?{address:field(data,"address"),shareLocation:field(data,"shareLocation")==="yes",
-      allowRouting:field(data,"allowRouting")==="yes",
-      latitude:lat?Number(lat):null,longitude:lon?Number(lon):null}:{}),
+      allowRouting:hasOnsiteCoords?(field(data,"allowRouting")==="yes"||!lat):false,
+      latitude:onsiteLat,longitude:onsiteLon}:{}),
     ...(id?{version:Number(field(data,"version"))}:{})};
   const response=await catalogRequest(id?`${urgentApi}/intakes/${id}`:`${urgentApi}/intakes`,{
     authenticated:true,method:id?"PATCH":"POST",body});

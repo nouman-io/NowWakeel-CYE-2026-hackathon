@@ -127,8 +127,8 @@ def change(db, request, call, state, *, connected=None):
         UPDATE wakeelnow.urgent_calls SET state=:state,version=version+1,
           accepted_at=CASE WHEN accepted_at IS NULL AND :state='connecting' THEN clock_timestamp() ELSE accepted_at END,
           ended_at=CASE WHEN :terminal THEN clock_timestamp() ELSE ended_at END,
-          expires_at=CASE WHEN :state='connecting' THEN clock_timestamp()+interval '60 seconds'
-            WHEN :state='reconnecting' THEN LEAST(expires_at,clock_timestamp()+interval '45 seconds')
+          expires_at=CASE WHEN :state='connecting' THEN clock_timestamp()+interval '180 seconds'
+            WHEN :state='reconnecting' THEN LEAST(expires_at,clock_timestamp()+interval '90 seconds')
             WHEN :state='connected' THEN accepted_at+interval '2 hours' ELSE expires_at END,
           caller_connected=COALESCE(:caller,caller_connected),
           recipient_connected=COALESCE(:recipient,recipient_connected)

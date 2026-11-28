@@ -8,7 +8,7 @@ import { Suspense, use, useCallback, useEffect, useMemo, useRef, useState, type 
 import { fee } from "@/lib/catalog/format";
 import type { BroadcastFeedItem, Presence, RadarView, Summary } from "./api";
 import { categories, categoryLabel, modeLabel, urgentModes } from "./constants";
-import { urgentConnectedEvent, urgentRefreshEvent } from "./events";
+import { urgentCallEvent, urgentConnectedEvent, urgentRefreshEvent } from "./events";
 import { UrgentLive } from "./live";
 import { LocationMap, type ClientRequestPin } from "./location-map";
 import { deviceLocation, fetchPreviewRoute, type Coordinates, type RoadRoute } from "./locations";
@@ -229,19 +229,24 @@ export function LawyerDriverConsole({
     const refreshVisible = () => {
       if (document.visibilityState === "visible") void refreshRadar();
     };
+    const refreshIncoming = () => {
+      if (document.visibilityState === "visible") router.refresh();
+    };
     const stopPolling = startUrgentPolling(refreshVisible);
     const tick = window.setInterval(() => setNowMs(Date.now()), 1000);
     window.addEventListener(urgentRefreshEvent, refreshVisible);
+    window.addEventListener(urgentCallEvent, refreshIncoming);
     window.addEventListener(urgentConnectedEvent, refreshVisible);
     document.addEventListener("visibilitychange", refreshVisible);
     return () => {
       stopPolling();
       window.clearInterval(tick);
       window.removeEventListener(urgentRefreshEvent, refreshVisible);
+      window.removeEventListener(urgentCallEvent, refreshIncoming);
       window.removeEventListener(urgentConnectedEvent, refreshVisible);
       document.removeEventListener("visibilitychange", refreshVisible);
     };
-  }, [refreshRadar]);
+  }, [refreshRadar, router]);
 
   async function saveAvailability(nextAccepting: boolean, cats = selectedCategories, modes = selectedModes) {
     if (nextAccepting && (cats.length === 0 || modes.length === 0)) {
@@ -427,6 +432,8 @@ export function LawyerDriverConsole({
           <span>{radarRadiusKm} km radar</span>
         </div>
       </div>
+
+      {incomingCalls}
 
       <div className={styles.driverShell}>
         <div className={styles.driverToolbar}>
@@ -913,7 +920,6 @@ export function LawyerDriverConsole({
               )
             ) : (
               <>
-                {incomingCalls}
                 <Suspense fallback={<p role="status">Loading assigned requests…</p>}>
                   <AssignedRequests requests={assigned} offset={offset} />
                 </Suspense>

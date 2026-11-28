@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { InputField, SelectField, TextField } from "@/components/form-fields";
 import { PakistanLocationFields } from "@/components/pakistan-location-fields";
-import { punjabLocation } from "@/lib/pakistan-cities";
+import { punjabCityCoords, punjabLocation } from "@/lib/pakistan-cities";
 import { saveIntake } from "./actions";
 import type { Intake, OnlineLawyerPin } from "./api";
 import { categories, urgentModes } from "./constants";
@@ -257,8 +257,15 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
               <div className={styles.locationFields}>
                 <PakistanLocationFields initialCity={initialCity} value={location} onChange={(next) => {
                   setLocation(next);
-                  if (mode === "ON_SITE" && !coords && !removedPinRef.current && next.district) {
-                    void resolveFallbackPin(`${address.trim() ? `${address.trim()}, ` : ""}${next.district}, Punjab, Pakistan`);
+                  if (!coords && !removedPinRef.current) {
+                    const fallback = punjabCityCoords(next.district || next.division);
+                    if (fallback) {
+                      setCoords(fallback);
+                      setPlaceLabel((prev) => prev || next.district || next.division);
+                    }
+                    if (mode === "ON_SITE" && next.district) {
+                      void resolveFallbackPin(`${address.trim() ? `${address.trim()}, ` : ""}${next.district}, Punjab, Pakistan`);
+                    }
                   }
                 }} required compactLocationClassName={styles.locationRegion} />
               </div>
@@ -298,6 +305,9 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
             <div className={styles.assistance}>
               <SelectField name="mode" label="Assistance mode" value={mode} required onChange={e => setMode(e.target.value)}
                 options={urgentModes.map(([value, label]) => ({ value, label }))} />
+              <small style={{ display: "block", marginTop: "-0.35rem", marginBottom: "0.55rem", color: "#536177", fontSize: "11.5px" }}>
+                Select <strong>On site</strong> to share your pin and see the advocate&apos;s live road route after acceptance.
+              </small>
               {mode === "ON_SITE" && <>
                 <InputField label="Meeting address" name="address" required value={address}
                   onChange={e => setAddress(e.target.value)}

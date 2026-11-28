@@ -22,7 +22,13 @@ const defaultStunServers: RTCIceServer[] = [
   { urls: "stun:stun.cloudflare.com:3478" },
 ];
 
-const iceServers: RTCIceServer[] = configuredIceServers.length ? configuredIceServers : defaultStunServers;
+const seenStun = new Set<string>();
+const iceServers: RTCIceServer[] = [...configuredIceServers, ...defaultStunServers].filter((server) => {
+  const key = Array.isArray(server.urls) ? server.urls.join(",") : server.urls;
+  if (seenStun.has(key)) return false;
+  seenStun.add(key);
+  return true;
+});
 
 class CallApiError extends Error {
   constructor(message: string, readonly status: number, readonly code?: string) {
@@ -232,6 +238,8 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
     const peer = new RTCPeerConnection({
       iceServers: [...iceServers, ...relay],
       iceCandidatePoolSize: 4,
+      bundlePolicy: "max-bundle",
+      rtcpMuxPolicy: "require",
     });
     connection.current = peer;
     let alive = true,
@@ -243,10 +251,11 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
     let outgoing = Promise.resolve();
     const send = (kind: Signal["kind"], payload: string) => {
       const messageId = crypto.randomUUID();
-      outgoing = outgoing.then(async () => {
+      const task = outgoing.catch(() => undefined).then(async () => {
         if (alive) await callApi(base, "/signals", "PUT", { callId: sessionId, messageId, kind, payload });
       });
-      return outgoing;
+      outgoing = task.catch(() => undefined);
+      return task;
     };
     const report = (state: string) => void callApi(base, "/link", "PUT", { callId: sessionId, state }).catch(() => {});
     const fail = (failure: unknown) => {
@@ -268,7 +277,9 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
       await send("offer", sdp.sdp ?? "");
     };
     peer.onicecandidate = ({ candidate }) => {
-      if (candidate?.candidate) void send("ice", JSON.stringify(candidate.toJSON())).catch(fail);
+      if (candidate?.candidate) {
+        void send("ice", JSON.stringify(candidate.toJSON())).catch(() => {});
+      }
     };
     const received = new MediaStream();
     peer.ontrack = ({ track }) => {
@@ -283,6 +294,8 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
         window.clearTimeout(recovery);
         recovery = undefined;
         restarted = false;
+        setError("");
+        setNotice("");
         setLink("connected");
         report("connected");
       } else if (conn === "disconnected" || conn === "failed" || ice === "disconnected" || ice === "failed") {
@@ -290,14 +303,22 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
         report("reconnecting");
         if (!incoming && !restarted && peer.signalingState === "stable") {
           restarted = true;
-          void offer(true).catch(fail);
+          void offer(true).catch(() => {});
         }
         if (recovery === undefined) {
           const msg =
             relay.length === 0
-              ? "Audio/video peer connection was blocked by network/NAT (no TURN relay server configured)."
-              : "The peer connection could not recover.";
-          recovery = window.setTimeout(() => fail(Error(msg)), 15000);
+              ? "Direct audio connection was blocked by network NAT/firewall (no TURN relay server configured in Heroku)."
+              : "The peer audio connection could not recover.";
+          recovery = window.setTimeout(() => {
+            if (!alive || connection.current !== peer) return;
+            const latestConn = peer.connectionState;
+            const latestIce = peer.iceConnectionState;
+            if (latestConn === "connected" || latestIce === "connected" || latestIce === "completed") return;
+            if (latestConn === "failed" || latestIce === "failed" || !peer.remoteDescription || relay.length === 0) {
+              fail(Error(msg));
+            }
+          }, 35000);
         }
       }
     };
@@ -311,27 +332,30 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
         const signals = await callApi<Signal[]>(base, `/signals?callId=${sessionId}&after=${cursor}`);
         for (const message of signals) {
           if (!alive) return;
+          cursor = Math.max(cursor, message.cursor);
           if (message.kind === "ice") {
             const candidate = JSON.parse(message.payload) as RTCIceCandidateInit;
             if (peer.remoteDescription) {
-              await peer.addIceCandidate(candidate).catch((err) => {
-                if (err.name !== "OperationError") throw err;
-              });
+              await peer.addIceCandidate(candidate).catch(() => {});
             } else buffered.push(candidate);
-          } else {
-            await peer.setRemoteDescription(new RTCSessionDescription({ type: message.kind, sdp: message.payload }));
+          } else if (message.kind === "answer") {
+            if (peer.signalingState !== "have-local-offer") continue;
+            await peer.setRemoteDescription(new RTCSessionDescription({ type: "answer", sdp: message.payload }));
             for (const candidate of buffered.splice(0)) {
-              await peer.addIceCandidate(candidate).catch((err) => {
-                if (err.name !== "OperationError") throw err;
-              });
+              await peer.addIceCandidate(candidate).catch(() => {});
             }
-            if (message.kind === "offer") {
-              const answer = await peer.createAnswer();
-              await peer.setLocalDescription(answer);
-              await send("answer", answer.sdp ?? "");
+          } else {
+            if (peer.signalingState === "have-local-offer") {
+              await peer.setLocalDescription({ type: "rollback" }).catch(() => {});
             }
+            await peer.setRemoteDescription(new RTCSessionDescription({ type: "offer", sdp: message.payload }));
+            for (const candidate of buffered.splice(0)) {
+              await peer.addIceCandidate(candidate).catch(() => {});
+            }
+            const answer = await peer.createAnswer();
+            await peer.setLocalDescription(answer);
+            await send("answer", answer.sdp ?? "");
           }
-          cursor = message.cursor;
         }
       } catch (failure) {
         if (!alive) return;
@@ -358,12 +382,12 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
         setNotice("Waiting for the other participant's device to respond…");
         if (!incoming && !restarted && peer.signalingState === "stable") {
           restarted = true;
-          void offer(true).catch(fail);
+          void offer(true).catch(() => {});
         }
       } else if (relay.length === 0) {
-        setNotice("Still connecting audio — if you are on different networks, verify Heroku TURN settings.");
+        setNotice("Trying direct peer audio — cross-network mobile calls require WEBRTC_TURN_URLS on Heroku.");
       }
-    }, 12000);
+    }, 15000);
     if (!incoming) void offer().catch(fail);
     void refresh();
     return () => {
