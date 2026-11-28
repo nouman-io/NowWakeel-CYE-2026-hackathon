@@ -70,8 +70,9 @@
   justify-content: space-between;
   gap: 10px 14px;
   padding: 12px 16px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  border-bottom: 1px solid #e2e8f0;
+  background: linear-gradient(135deg, #0b182b 0%, #132238 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
   min-width: 0;
 }
 
@@ -103,25 +104,25 @@
 }
 
 .driverShell .driverOnlineBtnOn {
-  background: #0b182b;
-  color: #ffb20e;
-  box-shadow: 0 6px 16px rgba(11, 24, 43, 0.18);
+  background: rgba(34, 197, 94, 0.16);
+  color: #ffffff;
+  border-color: rgba(34, 197, 94, 0.45);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
 
 .driverShell .driverOnlineBtnOn:hover:not(:disabled) {
-  background: #142642;
+  background: rgba(34, 197, 94, 0.24);
 }
 
 .driverShell .driverOnlineBtnOff {
-  background: #ffffff;
+  background: #ffb20e;
   color: #0b182b;
-  border-color: #cbd5e1;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  border-color: #ffb20e;
+  box-shadow: 0 4px 14px rgba(255, 178, 14, 0.28);
 }
 
 .driverShell .driverOnlineBtnOff:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #94a3b8;
+  background: #ffc53d;
 }
 
 .driverDot {
@@ -129,17 +130,17 @@
   height: 8px;
   flex: none;
   border-radius: 9999px;
-  background: #94a3b8;
+  background: #475569;
 }
 
 .driverDotOn {
   background: #22c55e;
-  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.24);
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.28);
   animation: driverPulse 2.1s ease-in-out infinite;
 }
 
 @keyframes driverPulse {
-  0%, 100% { box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25); }
+  0%, 100% { box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28); }
   50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.08); }
 }
 
@@ -150,9 +151,9 @@
   min-height: 36px;
   padding: 0 13px;
   border-radius: 9999px;
-  border: 1px solid #d5dbe6;
-  background: #ffffff;
-  color: #0b182b;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
   font-weight: 700;
   font-size: 12.5px;
   white-space: nowrap;
@@ -161,19 +162,19 @@
 }
 
 .driverShell .driverPillBtn:hover:not(:disabled) {
-  background: #f1f5f9;
-  border-color: #94a3b8;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .driverShell .driverPillBtnActive {
-  background: #0b182b;
-  color: #ffffff;
-  border-color: #0b182b;
+  background: #ffb20e;
+  color: #0b182b;
+  border-color: #ffb20e;
 }
 
 .driverShell .driverPillBtnActive:hover:not(:disabled) {
-  background: #172740;
-  border-color: #172740;
+  background: #ffc53d;
+  border-color: #ffc53d;
 }
 
 .driverRangeSelect {
@@ -183,9 +184,9 @@
   min-height: 36px;
   padding: 0 12px;
   border-radius: 9999px;
-  border: 1px solid #d5dbe6;
-  background: #ffffff;
-  color: #475569;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
   font-size: 12.5px;
   font-weight: 700;
 }
@@ -193,12 +194,72 @@
 .driverRangeSelect select {
   background: transparent;
   border: 0;
-  color: #0b182b;
+  color: #ffb20e;
   font: inherit;
   font-weight: 800;
   cursor: pointer;
   min-height: 0;
   padding: 0;
+}
+
+.driverRangeSelect select option {
+  color: #0b182b;
+  background: #ffffff;
+}
+
+.driverMapHeader {
+  position: absolute;
+  top: 12px;
+  right: 54px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100% - 110px);
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(20, 23, 29, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 750;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.driverMapHeaderDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex: none;
+  background: #3b82f6;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3);
+}
+
+.driverShell .driverFloatingGps {
+  position: absolute;
+  top: 86px;
+  right: 12px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(20, 23, 29, 0.92);
+  color: #f8fafc;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+  cursor: pointer;
+}
+
+.driverShell .driverFloatingGps:hover {
+  border-color: #ffb20e;
+  color: #ffb20e;
 }
 
 .driverMapPane {

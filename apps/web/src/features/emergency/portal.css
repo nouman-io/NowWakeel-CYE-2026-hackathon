@@ -361,18 +361,6 @@
   backdrop-filter: blur(6px);
   pointer-events: none;
 }
-.dispatch-client-pin {
-  width: 18px;
-  height: 18px;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  background: #b52028;
-  box-shadow: 0 0 0 7px #b5202840, 0 2px 6px #141b2b44;
-}
-.dispatch-client-pin--responded {
-  background: #d97706;
-  box-shadow: 0 0 0 6px #f59e0b44, 0 2px 6px #141b2b44;
-}
 .emergency-trip-metrics {
   display: flex;
   flex-wrap: wrap;
@@ -386,27 +374,33 @@
 .emergency-trip-metrics strong { color: #ffdb4b; }
 
 .dispatch-client-pin {
-  padding: 0.25rem 0.55rem;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.3rem 0.65rem;
   border-radius: 999px;
   border: 2px solid #ffffff;
-  background: #141b2b;
+  background: #0b182b;
   color: #ffb20e;
   font-size: 0.76rem;
   font-weight: 800;
+  line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 0 0 4px rgba(11, 24, 43, 0.35), 0 6px 16px rgba(0, 0, 0, 0.48);
 }
 
 .dispatch-client-pin--responded {
   background: #16a34a;
   color: #ffffff;
+  box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.32), 0 6px 16px rgba(0, 0, 0, 0.45);
 }
 
 .dispatch-client-pin--selected {
   transform: scale(1.1);
   border-color: #ffb20e;
-  box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.45), 0 8px 18px rgba(15, 23, 42, 0.35);
+  box-shadow: 0 0 0 4px rgba(255, 178, 14, 0.45), 0 8px 20px rgba(0, 0, 0, 0.55);
 }
 
 .driver-chat-box {
@@ -508,9 +502,19 @@
   justify-content: space-between;
   align-items: center;
   gap: 0.65rem 1rem;
-  padding: 0.65rem 0.85rem;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  padding: 0.7rem 0.95rem;
+  background: #0e131b;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.55rem;
+}
+
+.emergency-tracking-bar .emergency-tracking-legend span:first-child {
+  color: #4ade80;
+}
+
+.emergency-tracking-bar .emergency-tracking-legend span:last-child {
+  color: #ffb20e;
 }
 
 .emergency-tracking-actions {
@@ -523,21 +527,23 @@
 .emergency-route-refresh {
   padding: 0.42rem 0.85rem;
   font-size: 0.82rem;
-  font-weight: 700;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #0b182b;
+  font-weight: 750;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
   cursor: pointer;
 }
 
 .emergency-route-toggle--active {
-  background: #0b182b;
-  border-color: #0b182b;
-  color: #ffb20e;
+  background: #ffb20e;
+  border-color: #ffb20e;
+  color: #0b182b;
 }
 
 .emergency-route-refresh:hover {
-  border-color: #0b182b;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #ffb20e;
 }
 
 /* Dialog backdrop polish */

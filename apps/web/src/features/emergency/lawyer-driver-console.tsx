@@ -586,6 +586,36 @@ export function LawyerDriverConsole({
             }
           />
 
+          {!previewDistanceSummary && (
+            <div className={styles.driverMapHeader} aria-live="polite">
+              <span className={styles.driverMapHeaderDot} aria-hidden="true" />
+              <span>
+                {activeTrip
+                  ? `Active trip · ${activeTrip.city}`
+                  : !presence.accepting
+                    ? "Offline radar"
+                    : presence.locationFresh
+                      ? `Your location · ${radarRadiusKm} km`
+                      : "Tap map to set pin"}
+              </span>
+            </div>
+          )}
+
+          {presence.accepting && (
+            <button
+              type="button"
+              data-no-loading
+              className={styles.driverFloatingGps}
+              aria-label="Center on current GPS location"
+              onClick={() => void captureDeviceLocation()}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3" strokeLinecap="round" />
+              </svg>
+            </button>
+          )}
+
           <div className={styles.driverMapBanner} role="status">
             <span>
               {activeTrip

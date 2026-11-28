@@ -140,6 +140,7 @@ export function LocationMap({
   }, [meeting, lawyer]);
 
   const meetingMarkerRef = useRef<Marker | null>(null);
+  const meetingKindRef = useRef<string>("");
   const lawyerMarkerRef = useRef<Marker | null>(null);
   const lawyerPosRef = useRef<[number, number] | null>(null);
   const lawyerAnimRef = useRef<number | null>(null);
@@ -292,6 +293,11 @@ export function LocationMap({
 
       // 1. Meeting / Client Pin
       if (meeting) {
+        const nextKind = tracking ? "meeting" : dispatch ? (overlayPanel ? "pickup-label" : "pickup") : "meeting";
+        if (meetingMarkerRef.current && meetingKindRef.current !== nextKind) {
+          meetingMarkerRef.current.remove();
+          meetingMarkerRef.current = null;
+        }
         if (!meetingMarkerRef.current) {
           const element = tracking
             ? createMeetingPin()
@@ -314,13 +320,17 @@ export function LocationMap({
             pick.current?.({ longitude: point.lng, latitude: point.lat });
           });
           meetingMarkerRef.current = marker;
+          meetingKindRef.current = nextKind;
         } else {
           meetingMarkerRef.current.setLngLat([meeting.longitude, meeting.latitude]);
           meetingMarkerRef.current.setDraggable(meetingDraggable);
+          meetingMarkerRef.current.getPopup()?.setText(tracking ? "Client meeting point" : "Your location");
+          meetingMarkerRef.current.getElement().setAttribute("aria-label", tracking ? "Client meeting point" : "Your location pin");
         }
       } else if (meetingMarkerRef.current) {
         meetingMarkerRef.current.remove();
         meetingMarkerRef.current = null;
+        meetingKindRef.current = "";
       }
 
       // 2. Live Lawyer Marker (smoothly interpolated in-place)
