@@ -74,4 +74,4 @@
   .dossier-actions button { flex: 1 1 auto; }
 }
 .dossier-step-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
-.dossier-step-heading img { width: clamp(72px, 12vw, 102px); height: auto; }
+.dossier-step-heading img { width: clamp(80px, 13vw, 116px); height: auto; }

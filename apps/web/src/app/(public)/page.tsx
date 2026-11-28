@@ -1,4 +1,5 @@
 import { LegalArt } from "@/components/legal-art";
+import { UrgentWalkthrough } from "@/components/urgent-walkthrough";
 import type { Metadata } from "next";
 import { BrandLogo } from "@/components/brand-logo";
 import { Footer } from "@/components/site-header";
@@ -12,11 +13,11 @@ export const metadata: Metadata = {
 };
 
 const areas = [
-  { name: "Family law", query: "Family Law", icon: "♧" },
-  { name: "Property & real estate", query: "Property", icon: "⌂" },
-  { name: "Corporate law", query: "Corporate Law", icon: "▤" },
-  { name: "Civil litigation", query: "Civil Litigation", icon: "⚖" },
-];
+  { name: "Family law", query: "Family Law", motif: "family-law" },
+  { name: "Property & real estate", query: "Property", motif: "real-estate" },
+  { name: "Corporate law", query: "Corporate Law", motif: "corporate-law" },
+  { name: "Civil litigation", query: "Civil Litigation", motif: "civil-litigation" },
+] as const;
 
 const steps = [
   { title: "Tell us what happened.", description: "Start with your legal matter or choose the practice area you need." },
@@ -26,29 +27,6 @@ const steps = [
 
 function Eyebrow({ children }: { children: string }) {
   return <div className={styles.eyebrow}><span className={styles.dot} aria-hidden="true" />{children}</div>;
-}
-
-function MapPreview() {
-  return (
-    <div className={styles.map}>
-      <svg aria-hidden="true" viewBox="0 0 500 210" preserveAspectRatio="xMidYMid slice">
-        <rect width="500" height="210" fill="#e9eae8" />
-        <g fill="none" stroke="#fff" strokeWidth="12">
-          <path d="M-20 40L520 170M-10 145L520 20M110 -20L160 230M290 -20L330 230M425 -20L385 230" />
-          <path d="M0 95Q220 180 500 90" />
-        </g>
-        <path stroke="#d0d2d0" fill="none" strokeWidth="2" d="M0 20L500 130M0 180L500 65M60 0L100 210M205 0L250 210M355 0L400 210" />
-        <circle cx="250" cy="100" r="64" fill="#f5c518" opacity=".18" />
-        <circle cx="250" cy="100" r="10" fill="#f5c518" stroke="#111827" strokeWidth="4" />
-        <g fill="#111827" stroke="white" strokeWidth="3">
-          <circle cx="145" cy="66" r="12" />
-          <circle cx="340" cy="70" r="12" />
-          <circle cx="305" cy="142" r="12" />
-        </g>
-      </svg>
-      <div className={styles.mapLabel}>Nearby advocate discovery <span>Map preview</span></div>
-    </div>
-  );
 }
 
 export default function HomePage() {
@@ -86,7 +64,7 @@ export default function HomePage() {
               <Image src="/figma/p01/2a2b8.png" alt="" fill sizes="100vw" preload />
             </div>
             <aside className={styles.heroGlass} aria-label="Explore legal help">
-              <LegalArt motif="law-book" size={78} />
+              <LegalArt motif="law-book" size={88} />
               <div><strong>Explore by practice area</strong>
                 <div className={styles.heroTopics}>
                   <Link href="/practice-areas?q=Family%20Law">Family law</Link>
@@ -100,9 +78,9 @@ export default function HomePage() {
               <h2 id="home-trust">Know who you’re choosing.</h2>
               <p>Review professional information, published services and fees. WakeelNow reviews submitted credentials as part of professional verification, and you decide who to contact.</p>
             </header>
-            <div><LegalArt motif="credentials" size={110} /> Professional credential verification</div>
-            <div><LegalArt motif="wallet" size={110} /> Published services and fees</div>
-            <div><LegalArt motif="advocate" size={110} /> Your choice of advocate</div>
+            <div><LegalArt motif="credentials" size={122} /> Professional credential verification</div>
+            <div><LegalArt motif="wallet" size={122} /> Published services and fees</div>
+            <div><LegalArt motif="advocate" size={122} /> Your choice of advocate</div>
           </section>
         </div>
 
@@ -122,7 +100,7 @@ export default function HomePage() {
               <div className={styles.pathHeading}><div className={styles.eyebrow}>Urgent assistance</div><LegalArt motif="location" size={96} /></div>
               <h3>Legal emergencies don’t wait for referrals.</h3>
               <p>When time is short, discover eligible advocates who are available nearby, review their profiles and send an urgent request to the lawyer you choose.</p>
-              <MapPreview />
+              <UrgentWalkthrough />
               <Link className={`${styles.btn} ${styles.gold}`} href="/urgent-help">Request Urgent Help ↗</Link>
             </article>
             <article className={styles.path} id="planned">
@@ -152,11 +130,10 @@ export default function HomePage() {
               </div>
             </div>
             <div className={styles.areaGrid}>
-              {areas.map(({ name, query, icon }) => (
+              {areas.map(({ name, query, motif }) => (
                 <Link className={styles.area} href={`/practice-areas?q=${encodeURIComponent(query)}`} key={query}>
-                  <span className={styles.ico} aria-hidden="true">{icon}</span>
-                  <strong>{name}</strong>
-                  <span aria-hidden="true">Explore →</span>
+                  <LegalArt motif={motif} size={96} />
+                  <div><strong>{name}</strong><span aria-hidden="true">Explore →</span></div>
                 </Link>
               ))}
             </div>

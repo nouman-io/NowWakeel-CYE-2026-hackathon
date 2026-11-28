@@ -1,7 +1,8 @@
 export type LegalMotif =
   | "advocate" | "case-file" | "courthouse" | "location" | "appointment"
   | "credentials" | "wallet" | "messages" | "audit" | "briefcase" | "support"
-  | "law-book" | "bell" | "agreement" | "settings" | "profile" | "mediation";
+  | "law-book" | "bell" | "agreement" | "settings" | "profile" | "mediation"
+  | "family-law" | "real-estate" | "corporate-law" | "civil-litigation";
 
 const topics: ReadonlyArray<[RegExp, LegalMotif]> = [
   [/\/(emergency|urgent|urgent-help)(\/|$)/, "location"],

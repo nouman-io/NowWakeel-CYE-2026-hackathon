@@ -1,5 +1,5 @@
 @media (hover: hover) and (pointer: fine) {
-  :is(.btn, .path, .map, .mapLabel, .preview, .preview > div, .area, .step, .end):hover { box-shadow: var(--surface-hover-shadow); }
+  :is(.btn, .path, .preview, .preview > div, .area, .end):hover { box-shadow: var(--surface-hover-shadow); }
 }
 
 .home {
@@ -104,6 +104,7 @@
   isolation: isolate;
   min-height: clamp(460px, 47vw, 620px);
   padding: clamp(42px, 6vw, 88px) clamp(24px, 6vw, 88px);
+  padding-inline: max(clamp(24px, 6vw, 88px), calc((100% - 1184px) / 2));
   background: #1b1821;
   color: #fff8eb;
   overflow: hidden;
@@ -229,17 +230,6 @@
   background: #fffaf0;
 }
 
-.ico {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: #f7f7f8;
-  color: var(--navy);
-  font-size: 18px;
-}
-
 .section {
   padding-block: 86px;
 }
@@ -284,7 +274,7 @@
   align-items: flex-start;
 }
 
-.path > :is(.map, .preview) { align-self: stretch; }
+.path > .preview { align-self: stretch; }
 .path > .btn { margin-top: auto; }
 
 .path.urgent {
@@ -302,37 +292,6 @@
   letter-spacing: -1.3px;
   margin: 13px 0 8px;
   line-height: 1.15;
-}
-
-.map {
-  height: 210px;
-  position: relative;
-  overflow: hidden;
-  border-radius: 0;
-  background: #e8e9e8;
-  margin: 24px 0;
-}
-
-.map svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.mapLabel {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  right: 12px;
-  background: white;
-  color: var(--navy);
-  padding: 12px;
-  border-radius: 9px;
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-weight: 700;
 }
 
 .preview {
@@ -372,10 +331,11 @@
   border: 1px solid var(--line);
   padding: 22px;
   border-radius: 13px;
-  min-height: 140px;
+  min-height: 164px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
   transition: border-color .2s, transform .2s;
 }
 
@@ -386,7 +346,10 @@
 
 .area strong {
   font-size: 17px;
+  display: block;
 }
+.area img { width: clamp(72px, 10vw, 96px); height: auto; }
+.area span { display: block; margin-top: 4px; }
 
 .steps {
   display: grid;
@@ -479,7 +442,7 @@
   .trust div {
     justify-content: start;
   }
-  .trust div img { width: 78px; height: 78px; }
+  .trust div img { width: 88px; height: 88px; }
 
   .section {
     padding-block: 54px;
@@ -554,5 +517,5 @@
   .logo { --brand-logo-width: 138px; }
 }
 .pathHeading { display: flex; min-height: 66px; align-items: center; justify-content: space-between; gap: 12px; }
-.pathHeading img { width: clamp(68px, 12vw, 96px); height: auto; }
-.home .main > .wrap:first-child { max-width: 1440px; padding-inline: clamp(0px, 2vw, 30px); }
+.pathHeading img { width: clamp(78px, 13vw, 110px); height: auto; }
+.home .main > .wrap:first-child { max-width: none; padding-inline: 0; }

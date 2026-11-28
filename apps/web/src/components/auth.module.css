@@ -522,4 +522,4 @@
 .registrationGuide ol { padding-inline-start: 1.3rem; margin-top: 0; }
 .registrationGuide li + li { margin-top: 6px; }
 .authArtRow { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
-.authArtRow img { width: clamp(82px, 10vw, 116px); height: auto; }
+.authArtRow img { width: clamp(92px, 11vw, 132px); height: auto; }
