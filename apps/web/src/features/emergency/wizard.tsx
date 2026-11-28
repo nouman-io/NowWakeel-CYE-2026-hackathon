@@ -11,6 +11,7 @@ import type { Intake, OnlineLawyerPin } from "./api";
 import { categories, urgentModes } from "./constants";
 import { WorkspaceIcon, type WorkspaceIconName } from "@/components/workspace/icons";
 import styles from "./intake.module.css";
+import { startSearchPolling } from "./search-polling";
 import { LocationMap, type NearbyLawyerPin } from "./location-map";
 import { deviceLocation, geocodePlaces, type Coordinates, type Place } from "./locations";
 
@@ -77,36 +78,19 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
     return () => { active = false; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    let active = true;
-    const run = async () => {
-      if (!active) return;
-      try {
-        const qs = new URLSearchParams({ radiusKm: String(radiusKm) });
-        if (coords) {
-          qs.set("latitude", String(coords.latitude));
-          qs.set("longitude", String(coords.longitude));
-        }
-        if (category) qs.set("category", category);
-        if (mode) qs.set("mode", mode);
-        const res = await fetch(`/api/emergency-dispatch/online-lawyers?${qs}`, { cache: "no-store" });
-        if (!res.ok || !active) return;
-        const items = (await res.json()) as OnlineLawyerPin[];
-        if (active) setOnlineLawyers(items);
-      } catch {
-        // Ignore transient network errors while polling online lawyers.
-      }
-    };
-    const initialTimer = window.setTimeout(() => void run(), 0);
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") void run();
-    }, 5000);
-    return () => {
-      active = false;
-      window.clearTimeout(initialTimer);
-      window.clearInterval(timer);
-    };
-  }, [coords, radiusKm, category, mode]);
+  useEffect(() => startSearchPolling(async (signal) => {
+    const qs = new URLSearchParams({ radiusKm: String(radiusKm) });
+    if (coords) {
+      qs.set("latitude", String(coords.latitude));
+      qs.set("longitude", String(coords.longitude));
+    }
+    if (category) qs.set("category", category);
+    if (mode) qs.set("mode", mode);
+    const res = await fetch(`/api/emergency-dispatch/online-lawyers?${qs}`, { cache: "no-store", signal });
+    if (!res.ok || signal.aborted) return;
+    const items = (await res.json()) as OnlineLawyerPin[];
+    if (!signal.aborted) setOnlineLawyers(items);
+  }), [coords, radiusKm, category, mode]);
 
   const nearbyPins = useMemo<NearbyLawyerPin[]>(() => (
     onlineLawyers

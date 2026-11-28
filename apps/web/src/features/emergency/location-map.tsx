@@ -127,7 +127,6 @@ export function LocationMap({
   const [useOsm, setUseOsm] = useState(!tileKey);
   const [attempt, retry] = useState(0);
   const [mapLayout, updateMapLayout] = useState(0);
-  const [recenterTick, setRecenterTick] = useState(0);
 
   useEffect(() => { pick.current = onPick; }, [onPick]);
   useEffect(() => { selectClient.current = onSelectClientRequest; }, [onSelectClientRequest]);
@@ -460,10 +459,6 @@ export function LocationMap({
     }
   }, [ready, selectedClientRequestId, clientRequests]);
 
-  useEffect(() => {
-    if (recenterTick > 0) void fitCurrentBounds();
-  }, [recenterTick, fitCurrentBounds]);
-
   const hasAnyPoint = Boolean(meeting || lawyer || (nearbyLawyers?.length ?? 0) > 0 || (clientRequests?.length ?? 0) > 0);
 
   return (
@@ -475,7 +470,7 @@ export function LocationMap({
           data-no-loading
           className="dispatch-recenter-btn"
           aria-label="Recenter map"
-          onClick={() => setRecenterTick((v) => v + 1)}
+          onClick={() => void fitCurrentBounds()}
         >
           Recenter
         </button>

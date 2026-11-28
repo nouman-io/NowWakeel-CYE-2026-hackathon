@@ -334,7 +334,7 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
                   Cancel broadcast
                 </button>
               )}
-              <Link className="emergency-exit" href={editUrl}>Edit location / problem</Link>
+              <Link prefetch={false} className="emergency-exit" href={editUrl}>Edit location / problem</Link>
             </div>
 
             {isBroadcasting && (
