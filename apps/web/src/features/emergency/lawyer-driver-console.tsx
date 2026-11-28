@@ -361,11 +361,18 @@ export function LawyerDriverConsole({
   }
 
   return (
-    <>
-    <UrgentLive refreshRoute={tab === "assigned"} />
-    <div className={styles.driverShell}>
-      <div className={styles.driverMapPane}>
-        <div className={styles.driverTopBar}>
+    <div className={styles.driverWorkspace}>
+      <div className={styles.driverLiveStrip}>
+        <UrgentLive refreshRoute={tab === "assigned"} />
+        <div className={styles.driverLiveMeta}>
+          <span>{selectedModes.map((m) => modeLabel(m)).join(" · ")}</span>
+          <span>•</span>
+          <span>{radarRadiusKm} km radar</span>
+        </div>
+      </div>
+
+      <div className={styles.driverShell}>
+        <div className={styles.driverToolbar}>
           <div className={styles.driverTopGroup}>
             <button
               type="button"
@@ -383,21 +390,23 @@ export function LawyerDriverConsole({
               className={`${styles.driverPillBtn} ${prefsOpen ? styles.driverPillBtnActive : ""}`}
               onClick={() => setPrefsOpen((v) => !v)}
             >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" strokeLinecap="round" />
+              </svg>
               Preferences ({selectedCategories.length})
             </button>
           </div>
           {presence.accepting && (
             <div className={styles.driverTopGroup}>
-              <label className={styles.driverPillBtn} style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+              <label className={styles.driverRangeSelect}>
                 <span>Range</span>
                 <select
                   aria-label="Radar display range"
                   value={radarRadiusKm}
                   onChange={(e) => setRadarRadiusKm(Number(e.target.value))}
-                  style={{ background: "transparent", border: 0, color: "inherit", font: "inherit", fontWeight: 700 }}
                 >
                   {[10, 25, 50, 100, 200, 400].map((km) => (
-                    <option key={km} value={km} style={{ color: "#141b2b" }}>
+                    <option key={km} value={km}>
                       {km} km
                     </option>
                   ))}
@@ -409,6 +418,10 @@ export function LawyerDriverConsole({
                 className={styles.driverPillBtn}
                 onClick={() => void captureDeviceLocation()}
               >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3" strokeLinecap="round" />
+                </svg>
                 Use GPS
               </button>
               <button
@@ -417,309 +430,380 @@ export function LawyerDriverConsole({
                 className={`${styles.driverPillBtn} ${pinMode ? styles.driverPillBtnActive : ""}`}
                 onClick={() => setPinMode((v) => !v)}
               >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                  <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z" />
+                  <circle cx="12" cy="11" r="2" />
+                </svg>
                 {pinMode ? "Tap map to place pin" : "Move pin"}
               </button>
             </div>
           )}
         </div>
 
-        {prefsOpen && (
-          <div className={styles.driverPrefsDrawer} role="dialog" aria-label="Availability preferences">
-            <h3>Categories &amp; modes</h3>
-            <p className="emergency-muted" style={{ margin: 0, fontSize: "0.84rem" }}>
-              Choose which urgent matters and consultation modes you want to receive.
-            </p>
-            <div className={styles.driverPrefsGrid}>
-              <strong>Categories</strong>
-              {categories.map(([value, label]) => (
-                <label key={value}>
-                  <input
-                    type="checkbox"
-                    checked={selectedCategories.includes(value)}
-                    onChange={() => toggleCategory(value)}
-                  />
-                  {label}
-                </label>
-              ))}
-              <strong style={{ marginTop: "0.4rem" }}>Modes</strong>
-              {urgentModes.map(([value, label]) => (
-                <label key={value}>
-                  <input
-                    type="checkbox"
-                    checked={selectedModes.includes(value)}
-                    onChange={() => toggleMode(value)}
-                  />
-                  {label}
-                </label>
-              ))}
+        <div className={styles.driverMapPane}>
+          {prefsOpen && (
+            <div className={styles.driverPrefsDrawer} role="dialog" aria-label="Availability preferences">
+              <div className={styles.driverPrefsHead}>
+                <div>
+                  <h3>Dispatch preferences</h3>
+                  <p>Select urgent matters and consultation modes to receive.</p>
+                </div>
+              </div>
+              <div className={styles.driverPrefsGroup}>
+                <span className={styles.driverPrefsGroupLabel}>Urgent categories ({selectedCategories.length})</span>
+                <div className={styles.driverPrefsChips}>
+                  {categories.map(([value, label]) => {
+                    const checked = selectedCategories.includes(value);
+                    return (
+                      <label key={value} className={`${styles.driverPrefChip} ${checked ? styles.driverPrefChipActive : ""}`}>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleCategory(value)}
+                        />
+                        {label}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className={styles.driverPrefsGroup}>
+                <span className={styles.driverPrefsGroupLabel}>Consultation modes ({selectedModes.length})</span>
+                <div className={styles.driverPrefsChips}>
+                  {urgentModes.map(([value, label]) => {
+                    const checked = selectedModes.includes(value);
+                    return (
+                      <label key={value} className={`${styles.driverPrefChip} ${checked ? styles.driverPrefChipActive : ""}`}>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleMode(value)}
+                        />
+                        {label}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className={styles.driverPrefsActions}>
+                <button
+                  type="button"
+                  data-no-loading
+                  className={styles.driverAcceptBtn}
+                  disabled={togglingOnline}
+                  onClick={() => void saveAvailability(presence.accepting, selectedCategories, selectedModes)}
+                >
+                  Save preferences
+                </button>
+                <button type="button" data-no-loading className={styles.driverCounterBtn} onClick={() => setPrefsOpen(false)}>
+                  Close
+                </button>
+              </div>
             </div>
-            <div className="emergency-actions">
+          )}
+
+          <LocationMap
+            appearance="dispatch"
+            meeting={lawyerCoords}
+            radiusKm={presence.accepting && lawyerCoords ? radarRadiusKm : null}
+            clientRequests={presence.accepting ? clientPins : []}
+            selectedClientRequestId={selectedId}
+            onSelectClientRequest={(id) => {
+              setSelectedId(id);
+              setTab("radar");
+            }}
+            onPick={
+              presence.accepting && (pinMode || !lawyerCoords)
+                ? (point) => {
+                    setCoords(point);
+                    setLocationSource("pin");
+                    setPinMode(false);
+                    void sendHeartbeatWithLocation(point, null, "pin");
+                  }
+                : undefined
+            }
+          />
+
+          <div className={styles.driverMapBanner} role="status">
+            <span>
+              {!presence.accepting
+                ? "Offline — switch Online to broadcast your radar presence."
+                : presence.locationFresh
+                  ? `${locStatus || "Location active"} · ${clientPins.length} nearby broadcast${clientPins.length === 1 ? "" : "s"}`
+                  : locStatus || "Location OFF — tap Use GPS or Move pin to appear in 5–10 km radar."}
+            </span>
+            {feedUnavailable && <span className={styles.driverBannerReconnecting}>Reconnecting…</span>}
+          </div>
+        </div>
+
+        <aside className={styles.driverSidePane} aria-label="Driver request feed">
+          <div className={styles.driverTabsWrap}>
+            <div className={styles.driverTabs}>
               <button
                 type="button"
                 data-no-loading
-                className="emergency-action"
-                disabled={togglingOnline}
-                onClick={() => void saveAvailability(presence.accepting, selectedCategories, selectedModes)}
+                className={`${styles.driverTab} ${tab === "radar" ? styles.driverTabActive : ""}`}
+                onClick={() => setTab("radar")}
               >
-                Save preferences
+                <span>Live Radar</span>
+                <span className={`${styles.driverTabCount} ${radar.items.length > 0 ? styles.driverTabCountHot : ""}`}>
+                  {radar.items.length}
+                </span>
               </button>
-              <button type="button" data-no-loading className="emergency-exit" onClick={() => setPrefsOpen(false)}>
-                Close
+              <button
+                type="button"
+                data-no-loading
+                className={`${styles.driverTab} ${tab === "assigned" ? styles.driverTabActive : ""}`}
+                onClick={() => setTab("assigned")}
+              >
+                <span>Assigned</span>
+                <Suspense fallback={null}><AssignedCount requests={assigned} /></Suspense>
               </button>
             </div>
           </div>
-        )}
 
-        <LocationMap
-          appearance="dispatch"
-          meeting={lawyerCoords}
-          radiusKm={presence.accepting && lawyerCoords ? radarRadiusKm : null}
-          clientRequests={presence.accepting ? clientPins : []}
-          selectedClientRequestId={selectedId}
-          onSelectClientRequest={(id) => {
-            setSelectedId(id);
-            setTab("radar");
-          }}
-          onPick={
-            presence.accepting && (pinMode || !lawyerCoords)
-              ? (point) => {
-                  setCoords(point);
-                  setLocationSource("pin");
-                  setPinMode(false);
-                  void sendHeartbeatWithLocation(point, null, "pin");
-                }
-              : undefined
-          }
-        />
+          <div className={styles.driverFeedScroll}>
+            {errorMsg && (
+              <p className="emergency-live" role="alert" style={{ margin: 0 }}>
+                {errorMsg}
+              </p>
+            )}
 
-        <div className={styles.driverMapBanner} role="status">
-          <span>
-            {!presence.accepting
-              ? "You are offline. Tap Go Online to receive nearby client broadcasts."
-              : presence.locationFresh
-                ? `${locStatus || "Location active"} · ${clientPins.length} nearby broadcast${clientPins.length === 1 ? "" : "s"}`
-                : locStatus || "Location OFF — tap Use GPS or Move pin to appear in 5–10 km radar."}
-          </span>
-          {feedUnavailable && <span>Reconnecting…</span>}
-        </div>
-      </div>
+            {tab === "radar" ? (
+              !presence.accepting ? (
+                <div className={styles.driverEmptyState}>
+                  <span className={styles.driverRadarIcon} aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 12l4-4" strokeLinecap="round" />
+                      <circle cx="12" cy="12" r="2" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <h3 className={styles.driverEmptyTitle}>Ready to take urgent cases?</h3>
+                  <p className={styles.driverEmptyCopy}>
+                    Go online to appear on nearby clients&apos; emergency maps and receive real-time consultation offers.
+                  </p>
+                  <button
+                    type="button"
+                    data-no-loading
+                    disabled={togglingOnline}
+                    className={styles.driverAcceptBtn}
+                    onClick={() => void saveAvailability(true)}
+                  >
+                    {togglingOnline ? "Going online…" : "Go Online Now"}
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {!presence.locationFresh && (
+                    <div className={`${styles.driverEmptyState} ${styles.driverEmptyStateAccent}`}>
+                      <h3 className={styles.driverEmptyTitle}>Share your location for 5–10 km radar</h3>
+                      <p className={styles.driverEmptyCopy}>
+                        Use GPS or tap Move pin and click the map so nearby clients see your distance and exact availability.
+                      </p>
+                      <div className={styles.driverTopGroup}>
+                        <button
+                          type="button"
+                          data-no-loading
+                          className={styles.driverAcceptBtn}
+                          onClick={() => void captureDeviceLocation()}
+                        >
+                          Use GPS now
+                        </button>
+                        <button
+                          type="button"
+                          data-no-loading
+                          className={styles.driverCounterBtn}
+                          onClick={() => setPinMode(true)}
+                        >
+                          Place pin on map
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {radar.items.length === 0 ? (
+                    <div className={styles.driverEmptyState}>
+                      <span className={styles.driverRadarIcon} aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                          <path d="M12 2a10 10 0 1 0 10 10" strokeLinecap="round" />
+                          <path d="M12 6a6 6 0 1 0 6 6" strokeLinecap="round" />
+                          <circle cx="12" cy="12" r="2" fill="currentColor" />
+                        </svg>
+                      </span>
+                      <h3 className={styles.driverEmptyTitle}>Scanning nearby area…</h3>
+                      <p className={styles.driverEmptyCopy}>
+                        No matching client broadcasts right now. Incoming urgent requests appear here automatically.
+                      </p>
+                      <div className={styles.driverStatusPills}>
+                        <span className={styles.driverStatusChip}>Radar {radarRadiusKm} km</span>
+                        <span className={styles.driverStatusChip}>{selectedCategories.length} categories</span>
+                        <span className={styles.driverStatusChip}>{presence.locationFresh ? "Location active" : "Location pending"}</span>
+                      </div>
+                    </div>
+                  ) : (
+                    radar.items.map((item) => {
+                      const clientOffer = item.offeredAmountMinor ?? item.publishedAmountMinor;
+                      const sent = item.myOffer;
+                      const basePkr = Math.round(clientOffer / 100);
+                      const isSelected = selectedId === item.intakeId;
+                      return (
+                        <article
+                          key={item.intakeId}
+                          className={`${styles.driverCard} ${isSelected ? styles.driverCardSelected : ""}`}
+                          onClick={() => setSelectedId(item.intakeId)}
+                        >
+                          <div className={styles.driverCardHead}>
+                            <div style={{ minWidth: 0 }}>
+                              <span className="emergency-tag">{categoryLabel(item.category)}</span>
+                              <div className={styles.driverMetaRow} style={{ marginTop: "6px" }}>
+                                <strong>{modeLabel(item.mode)}</strong>
+                                <span>
+                                  {item.city}
+                                  {item.district ? ` · ${item.district}` : ""}
+                                </span>
+                                <span>
+                                  {typeof item.distanceKm === "number"
+                                    ? `${item.distanceKm.toFixed(1)} km away`
+                                    : "Service-area match"}
+                                </span>
+                              </div>
+                            </div>
+                            <div className={styles.driverOfferPrice}>{fee(clientOffer)}</div>
+                          </div>
 
-      <aside className={styles.driverSidePane} aria-label="Driver request feed">
-        <div className={styles.driverTabs}>
-          <button
-            type="button"
-            data-no-loading
-            className={`${styles.driverTab} ${tab === "radar" ? styles.driverTabActive : ""}`}
-            onClick={() => setTab("radar")}
-          >
-            Live Radar ({radar.items.length})
-          </button>
-          <button
-            type="button"
-            data-no-loading
-            className={`${styles.driverTab} ${tab === "assigned" ? styles.driverTabActive : ""}`}
-            onClick={() => setTab("assigned")}
-          >
-            Assigned<Suspense fallback={null}><AssignedCount requests={assigned} /></Suspense>
-          </button>
-        </div>
+                          <p className={styles.driverSituation}>{item.situation}</p>
 
-        <div className={styles.driverFeedScroll}>
-          {errorMsg && (
-            <p className="emergency-live" role="alert" style={{ margin: 0 }}>
-              {errorMsg}
-            </p>
-          )}
+                          <div className={styles.driverMetaRow}>
+                            <span>Published: {fee(item.publishedAmountMinor)}</span>
+                            <span className={styles.driverCountdown}>Expires {countdown(item.broadcastExpiresAt, nowMs)}</span>
+                          </div>
 
-          {tab === "radar" ? (
-            !presence.accepting ? (
-              <div className={styles.driverCard}>
-                <strong>Ready to take urgent cases?</strong>
-                <p className="emergency-muted" style={{ margin: 0 }}>
-                  Tap Online · Taking Requests on the map to start receiving live client offers.
-                </p>
-              </div>
+                          {item.acceptedRequestId ? (
+                            <Link className={styles.driverChosenBanner} href={`/lawyer/urgent/${item.acceptedRequestId}`}>
+                              Client chose you! Open Live Trip →
+                            </Link>
+                          ) : (
+                            <>
+                              {sent && (
+                                <p className="emergency-live" role="status" style={{ margin: 0 }}>
+                                  {sent.kind === "ACCEPT" ? "Accepted" : "Counter-offer"} at {fee(sent.offeredAmountMinor)} · Waiting for client…
+                                </p>
+                              )}
+                              <div className={styles.driverActionRow}>
+                                <button
+                                  type="button"
+                                  className={styles.driverAcceptBtn}
+                                  data-no-loading
+                                  disabled={busyId !== null}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    void respond(item, "ACCEPT");
+                                  }}
+                                >
+                                  Accept {fee(clientOffer)}
+                                </button>
+                                <button
+                                  type="button"
+                                  className={styles.driverCounterBtn}
+                                  data-no-loading
+                                  disabled={busyId !== null}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setCounterOpen((cur) => (cur === item.intakeId ? null : item.intakeId));
+                                  }}
+                                >
+                                  Counter
+                                </button>
+                                <button
+                                  type="button"
+                                  className={styles.driverSkipBtn}
+                                  data-no-loading
+                                  disabled={busyId !== null}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    void respond(item, "DECLINED");
+                                  }}
+                                >
+                                  Skip
+                                </button>
+                              </div>
+
+                              {counterOpen === item.intakeId && (
+                                <div className={styles.driverCounterBox} onClick={(e) => e.stopPropagation()}>
+                                  <div className={styles.driverQuickChips}>
+                                    {[500, 1000, 2000].map((delta) => (
+                                      <button
+                                        key={delta}
+                                        type="button"
+                                        data-no-loading
+                                        className={styles.driverChip}
+                                        onClick={() =>
+                                          setCounterPkr((prev) => ({
+                                            ...prev,
+                                            [item.intakeId]: String(basePkr + delta),
+                                          }))
+                                        }
+                                      >
+                                        +{delta.toLocaleString("en-PK")} PKR
+                                      </button>
+                                    ))}
+                                  </div>
+                                  <label>
+                                    Counter-offer (PKR)
+                                    <input
+                                      type="number"
+                                      min={500}
+                                      max={1000000}
+                                      step={100}
+                                      value={counterPkr[item.intakeId] ?? String(Math.round(item.publishedAmountMinor / 100))}
+                                      onChange={(e) =>
+                                        setCounterPkr((prev) => ({ ...prev, [item.intakeId]: e.target.value }))
+                                      }
+                                    />
+                                  </label>
+                                  <label>
+                                    Short note to client
+                                    <input
+                                      type="text"
+                                      maxLength={200}
+                                      placeholder="e.g. Can reach in 12 mins"
+                                      value={counterNote[item.intakeId] ?? ""}
+                                      onChange={(e) =>
+                                        setCounterNote((prev) => ({ ...prev, [item.intakeId]: e.target.value }))
+                                      }
+                                    />
+                                  </label>
+                                  <button
+                                    type="button"
+                                    className={styles.driverAcceptBtn}
+                                    data-no-loading
+                                    disabled={busyId !== null}
+                                    onClick={() => void respond(item, "COUNTER")}
+                                  >
+                                    Send counter-offer
+                                  </button>
+                                </div>
+                              )}
+                            </>
+                          )}
+                        </article>
+                      );
+                    })
+                  )}
+                </>
+              )
             ) : (
               <>
-                {!presence.locationFresh && (
-                  <div className={styles.driverCard}>
-                    <strong>Share your location for 5–10 km radar</strong>
-                    <p className="emergency-muted" style={{ margin: 0 }}>
-                      Tap Use GPS or click anywhere on the map to place your pin so clients within 5–10 km can see you and your exact distance.
-                    </p>
-                  </div>
-                )}
-                {radar.items.length === 0 ? (
-                  <div className={styles.driverCard}>
-                    <strong>Scanning nearby area…</strong>
-                    <p className="emergency-muted" style={{ margin: 0 }}>
-                      No matching client broadcasts right now. New requests appear here automatically.
-                    </p>
-                  </div>
-                ) : (
-                  radar.items.map((item) => {
-                const clientOffer = item.offeredAmountMinor ?? item.publishedAmountMinor;
-                const sent = item.myOffer;
-                const basePkr = Math.round(clientOffer / 100);
-                const isSelected = selectedId === item.intakeId;
-                return (
-                  <article
-                    key={item.intakeId}
-                    className={`${styles.driverCard} ${isSelected ? styles.driverCardSelected : ""}`}
-                    onClick={() => setSelectedId(item.intakeId)}
-                  >
-                    <div className={styles.driverCardHead}>
-                      <div>
-                        <span className="emergency-tag">{categoryLabel(item.category)}</span>
-                        <div className={styles.driverMetaRow} style={{ marginTop: "0.35rem" }}>
-                          <strong>{modeLabel(item.mode)}</strong>
-                          <span>
-                            {item.city}
-                            {item.district ? ` · ${item.district}` : ""}
-                          </span>
-                          <span>
-                            {typeof item.distanceKm === "number"
-                              ? `${item.distanceKm.toFixed(1)} km away`
-                              : "Service-area match"}
-                          </span>
-                        </div>
-                      </div>
-                      <div className={styles.driverOfferPrice}>{fee(clientOffer)}</div>
-                    </div>
-
-                    <p className={styles.driverSituation}>{item.situation}</p>
-
-                    <div className={styles.driverMetaRow}>
-                      <span>Your published fee: {fee(item.publishedAmountMinor)}</span>
-                      <span>Expires in {countdown(item.broadcastExpiresAt, nowMs)}</span>
-                    </div>
-
-                    {item.acceptedRequestId ? (
-                      <Link className={styles.driverChosenBanner} href={`/lawyer/urgent/${item.acceptedRequestId}`}>
-                        Client chose you! Open Live Trip →
-                      </Link>
-                    ) : (
-                      <>
-                        {sent && (
-                          <p className="emergency-live" role="status" style={{ margin: 0 }}>
-                            {sent.kind === "ACCEPT" ? "Accepted" : "Counter-offer"} at {fee(sent.offeredAmountMinor)} · Waiting for client…
-                          </p>
-                        )}
-                        <div className={styles.driverActionRow}>
-                          <button
-                            type="button"
-                            className={styles.driverAcceptBtn}
-                            data-no-loading
-                            disabled={busyId !== null}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              void respond(item, "ACCEPT");
-                            }}
-                          >
-                            Accept {fee(clientOffer)}
-                          </button>
-                          <button
-                            type="button"
-                            className={styles.driverCounterBtn}
-                            data-no-loading
-                            disabled={busyId !== null}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setCounterOpen((cur) => (cur === item.intakeId ? null : item.intakeId));
-                            }}
-                          >
-                            Counter
-                          </button>
-                          <button
-                            type="button"
-                            className={styles.driverSkipBtn}
-                            data-no-loading
-                            disabled={busyId !== null}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              void respond(item, "DECLINED");
-                            }}
-                          >
-                            Skip
-                          </button>
-                        </div>
-
-                        {counterOpen === item.intakeId && (
-                          <div className={styles.driverCounterBox} onClick={(e) => e.stopPropagation()}>
-                            <div className={styles.driverQuickChips}>
-                              {[500, 1000, 2000].map((delta) => (
-                                <button
-                                  key={delta}
-                                  type="button"
-                                  data-no-loading
-                                  className={styles.driverChip}
-                                  onClick={() =>
-                                    setCounterPkr((prev) => ({
-                                      ...prev,
-                                      [item.intakeId]: String(basePkr + delta),
-                                    }))
-                                  }
-                                >
-                                  +{delta.toLocaleString("en-PK")} PKR
-                                </button>
-                              ))}
-                            </div>
-                            <label>
-                              Counter-offer (PKR)
-                              <input
-                                type="number"
-                                min={500}
-                                max={1000000}
-                                step={100}
-                                value={counterPkr[item.intakeId] ?? String(Math.round(item.publishedAmountMinor / 100))}
-                                onChange={(e) =>
-                                  setCounterPkr((prev) => ({ ...prev, [item.intakeId]: e.target.value }))
-                                }
-                              />
-                            </label>
-                            <label>
-                              Short note to client
-                              <input
-                                type="text"
-                                maxLength={200}
-                                placeholder="e.g. Can reach in 12 mins"
-                                value={counterNote[item.intakeId] ?? ""}
-                                onChange={(e) =>
-                                  setCounterNote((prev) => ({ ...prev, [item.intakeId]: e.target.value }))
-                                }
-                              />
-                            </label>
-                            <button
-                              type="button"
-                              className={styles.driverAcceptBtn}
-                              data-no-loading
-                              disabled={busyId !== null}
-                              onClick={() => void respond(item, "COUNTER")}
-                            >
-                              Send counter-offer
-                            </button>
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </article>
-                );
-              })
-                )}
+                {incomingCalls}
+                <Suspense fallback={<p role="status">Loading assigned requests…</p>}>
+                  <AssignedRequests requests={assigned} offset={offset} />
+                </Suspense>
               </>
-            )
-          ) : (
-            <>
-              {incomingCalls}
-              <Suspense fallback={<p role="status">Loading assigned requests…</p>}>
-                <AssignedRequests requests={assigned} offset={offset} />
-              </Suspense>
-            </>
-          )}
-        </div>
-      </aside>
+            )}
+          </div>
+        </aside>
+      </div>
     </div>
-    </>
   );
 }
 
@@ -728,7 +812,7 @@ type AssignedPage = { items: Summary[]; nextOffset: number | null };
 function AssignedCount({ requests }: { requests: Promise<AssignedPage> }) {
   const { items } = use(requests);
   const active = items.filter(({ state }) => state === "ACTIVE" || state === "PENDING_ACCEPTANCE");
-  return <> ({active.length || items.length})</>;
+  return <span className={styles.driverTabCount}>{active.length || items.length}</span>;
 }
 
 function AssignedRequests({ requests, offset }: { requests: Promise<AssignedPage>; offset: number }) {
