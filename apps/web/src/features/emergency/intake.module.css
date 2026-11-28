@@ -106,6 +106,10 @@
 .locationSummary small { margin-top: 2px; color: #66758a; font-size: 11px; }
 .step .secondary { background: #f7f8fa; color: #111827; border: 1px solid #dce1e9; font-size: 12px; font-weight: 750; }
 .locationFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 8px; }
+.locationReview { margin-top: 12px; padding-top: 12px; border-top: 1px solid #dce2ea; }
+.locationReview h3 { margin: 0 0 7px; font-size: .875rem; }
+.locationRegion { grid-column: 1 / -1; margin: 0; color: #475569; font-size: .8125rem; }
+.locationRegion strong { color: #111827; }
 .locationFields :is(fieldset, div) { margin: 0; }
 .consent { display: flex; gap: 8px; align-items: baseline; margin-block: 9px; }
 .categories, .extraCategories { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }

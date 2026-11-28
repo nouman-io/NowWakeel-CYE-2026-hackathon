@@ -30,7 +30,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
     <WorkspaceDashboard role="client" title="Welcome to WakeelNow." description="Take the next step with confidence.">
       {params.error === "bookings" && <DashboardNotice error>New booking access is restricted for this account.</DashboardNotice>}
       <ServiceCards items={[
-        { tag: "Planned legal help", title: <>The right expertise.<br />On your terms.</>, description: "Explore legal services and choose a verified advocate for your matter.", href: plannedStart, label: "Find a lawyer", icon: "briefcase", artwork: "planned" },
+        { tag: "Planned legal help", title: <>The right expertise.<br />On your terms.</>, description: "Explore legal services and choose a verified advocate for your matter.", href: plannedStart, label: "Find a lawyer", icon: "briefcase", artwork: "court" },
         { tag: "Urgent legal help", title: <>When every<br />minute matters.</>, description: "Discover nearby available advocates and request immediate legal assistance.", href: urgentStart, label: "Get urgent help", icon: "siren", artwork: "urgent" },
       ]} />
       <Suspense fallback={<Loading />}>

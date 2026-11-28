@@ -286,6 +286,12 @@
   pointer-events: none;
 }
 
+.legalArt { right: 3%; bottom: 8%; width: 33%; height: 79%; }
+.breadcrumbArt { width: 28px; height: 28px; }
+@media (max-width: 540px) {
+  .dashboard .service .legalArt { inset: auto 14px 13px auto; width: 92px; height: 82px; opacity: .85; }
+}
+
 .sectionHead {
   display: flex;
   justify-content: space-between;

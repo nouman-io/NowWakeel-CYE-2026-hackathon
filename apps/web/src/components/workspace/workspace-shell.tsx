@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { AccountPicture } from "@/components/profile/picture";
 import { BrandLogo } from "@/components/brand-logo";
+import { LegalArt } from "@/components/legal-art";
+import { legalMotifForPath } from "@/components/legal-motifs";
 import { signOut } from "@/lib/auth/actions";
 import { MobileMenu, QuickJump } from "./dashboard-controls";
 import { WorkspaceIcon } from "./icons";
@@ -70,6 +72,7 @@ export function WorkspaceShell({ role, children }: { role: WorkspaceRole; childr
             <Link prefetch={false} href={`/${role}/dashboard`} className={styles.muted}>Workspace</Link>
             <WorkspaceIcon name="chevron" />
             <strong>{emergencyEntry ? "Emergency assistance" : current?.label ?? account.title}</strong>
+            {pathname !== `/${role}/dashboard` && <LegalArt className={styles.breadcrumbArt} motif={legalMotifForPath(pathname)} size={28} />}
           </div>
           <div className={styles.headerActions}>
             {emergencyEntry ? <span className={styles.choiceBadge}><WorkspaceIcon name="shield" /><span>Client choice first</span></span> : <QuickJump />}

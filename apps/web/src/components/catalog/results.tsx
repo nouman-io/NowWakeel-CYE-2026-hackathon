@@ -17,7 +17,11 @@ export function SearchFilters({ areas, query, action, intake }: {
         <option value="">All practice areas</option>{areas.map((area) => <option key={area.id} value={area.slug}>{area.name}</option>)}
       </select></label></p>}
       <PakistanLocationFields key={query.get("city") ?? ""} initialCity={query.get("city") ?? ""} compactLocationClassName={intake ? styles.region : undefined} />
-      <p><label>Jurisdiction <input name="jurisdiction" defaultValue={query.get("jurisdiction") ?? ""} maxLength={120} /></label></p>
+      <p><label>{intake ? "Court name (optional)" : "Jurisdiction"} <input name="jurisdiction" defaultValue={query.get("jurisdiction") ?? ""} maxLength={120}
+        placeholder={intake ? "e.g. Lahore Bench" : undefined}
+        aria-describedby={intake ? "planned-court-help" : undefined} /></label>
+        {intake && <small id="planned-court-help" className={styles.fieldHelp}>Use the court or bench name as listed on the lawyer’s profile.</small>}
+      </p>
       <p><label>Consultation mode <select name="mode" aria-label="Consultation mode" defaultValue={query.get("mode") ?? ""}>
         <option value="">Any mode</option>{modes.map((mode) => <option key={mode.value} value={mode.value}>{mode.label}</option>)}
       </select></label></p>

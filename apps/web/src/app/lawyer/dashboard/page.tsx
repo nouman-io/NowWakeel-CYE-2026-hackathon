@@ -40,7 +40,7 @@ export default async function Page() {
       {demo ? <DashboardNotice>Demo account · Professional verification is unverified.</DashboardNotice>
         : "error" in result && <DashboardNotice error>Verification status could not be loaded. Refresh to try again.</DashboardNotice>}
       <ServiceCards items={[
-        { tag: "Planned consultations", title: <>Manage your<br />legal practice.</>, description: "Publish your services and manage your consultation availability.", href: servicesHref, label: "Manage services", icon: "briefcase", artwork: "planned" },
+        { tag: "Planned consultations", title: <>Manage your<br />legal practice.</>, description: "Publish your services and manage your consultation availability.", href: servicesHref, label: "Manage services", icon: "briefcase", artwork: "brief" },
         { tag: "Urgent assistance", title: <>Be available when<br />it matters.</>, description: "Manage your emergency availability and review assigned urgent requests.", href: urgent, label: "Open urgent workspace", icon: "siren", artwork: "urgent" },
       ]} />
       <Suspense fallback={<Loading />}>

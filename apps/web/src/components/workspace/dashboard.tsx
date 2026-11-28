@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LegalArt } from "@/components/legal-art";
 import { WorkspaceIcon } from "./icons";
 import { AdminHeadingArt } from "./admin-heading-art";
 import type { Destination, WorkspaceRole } from "./navigation";
@@ -26,7 +26,7 @@ export function WorkspaceDashboard({ role, title, description, children }: {
   );
 }
 
-export function ServiceCards({ items }: { items: (Destination & { tag: string; title: ReactNode; description: string; artwork: "planned" | "urgent" })[] }) {
+export function ServiceCards({ items }: { items: (Destination & { tag: string; title: ReactNode; description: string; artwork: "planned" | "urgent" | "court" | "brief" })[] }) {
   return <div className={styles.services}>{items.map(item => {
     const urgent = item.artwork === "urgent";
     return (
@@ -35,7 +35,9 @@ export function ServiceCards({ items }: { items: (Destination & { tag: string; t
         <h2>{item.title}</h2>
         <p>{item.description}</p>
         <Link className={`${styles.btn}${urgent ? ` ${styles.gold}` : ""}`} href={item.href}>{item.label}<WorkspaceIcon name="external" /></Link>
-        <Image className={styles.art} src={`/workspace/${item.artwork}.svg`} alt="" width={190} height={220} loading="eager" />
+        <LegalArt className={`${styles.art} ${styles.legalArt}`} size={188} animated
+          motif={item.icon === "shield" || item.icon === "user" ? "credentials" :
+            urgent ? "location" : item.artwork === "brief" ? "briefcase" : item.artwork === "court" ? "courthouse" : "case-file"} />
       </article>
     );
   })}</div>;

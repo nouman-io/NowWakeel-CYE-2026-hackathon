@@ -1,5 +1,6 @@
 ﻿import Link from "next/link";
 import { AuthIcon } from "@/components/auth-icon";
+import { LegalArt } from "@/components/legal-art";
 import { ErrorState } from "@/components/shell";
 import { ActivationForm, ApplicationForm, DocumentLinks, DraftStart, EvidenceForms, SubmitForm } from "@/components/verification/forms";
 import { History, ProfessionalDetails } from "@/components/verification/detail";
@@ -109,8 +110,11 @@ async function ApplicationContent({ app, step }: { app: Application; step?: stri
         </div>
       </aside>
       <section className="dossier-card">
-        <p className="dossier-caption">Step {index + 1} of {stages.length}</p>
-        <h1>{title}</h1><p>{description}</p>
+        <div className="dossier-step-heading">
+          <div><p className="dossier-caption">Step {index + 1} of {stages.length}</p>
+            <h1>{title}</h1><p>{description}</p></div>
+          <LegalArt motif={(({ profile: "profile", credentials: "credentials", documents: "case-file", practice: "law-book", review: "agreement" }) as const)[key]} size={64} />
+        </div>
         {key === "documents" ? <EvidenceForms app={app} /> : key === "review" ? <>
           <ul className="dossier-review">{stages.slice(0, 4).map(([id, label]) => {
             if (id === "review") return null;

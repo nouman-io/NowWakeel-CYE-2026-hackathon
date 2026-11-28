@@ -71,7 +71,7 @@
   font-weight: 650;
 }
 
-.card :is(input, select) {
+.card :is(input, select, textarea) {
   width: 100%;
   min-width: 0;
   min-height: 44px;
@@ -82,6 +82,29 @@
   font-size: 1rem;
   font-weight: 400;
 }
+.card textarea { resize: vertical; font: inherit; }
+.actionButtons { display: flex; flex-wrap: wrap; gap: 8px; }
+.card .secondaryAction { background: #fff; border: 1px solid #aeb8c7; color: var(--brand-navy); }
+.card .secondaryAction:hover { background: #edf1f6; }
+.recordDetails {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 8px 14px;
+  margin: 8px 0 0;
+}
+.recordDetails dt { color: #475569; font-size: .8125rem; }
+.recordDetails dd { margin: 2px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.state {
+  padding: 3px 8px;
+  background: #e8edf4;
+  color: #263247;
+  font-size: .75rem;
+  font-weight: 750;
+  text-transform: capitalize;
+}
+.state:is([data-state="PENDING"], [data-state="REQUESTED"]) { background: #fff2c5; color: #684700; }
+.state:is([data-state="SUCCESS"], [data-state="APPROVED"]) { background: #e5f3e9; color: #17552e; }
+.state:is([data-state="FAILED"], [data-state="REJECTED"]) { background: #fbe9e7; color: #8a2630; }
 
 .card button { min-height: 44px; }
 .empty { padding: 14px; border: 1px dashed #aeb8c7; }

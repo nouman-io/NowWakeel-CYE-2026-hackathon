@@ -1,5 +1,6 @@
 import { RoutePage } from "@/components/route-page";
 import { ErrorState } from "@/components/shell";
+import { AppointmentEmptyState } from "@/components/legal-art";
 import { WindowForm } from "@/components/catalog/forms";
 import { getCatalog, localTime, type Window, type Page as Results } from "@/lib/catalog/api";
 import styles from "../management.module.css";
@@ -10,7 +11,7 @@ export default async function Page() {
     {!result.data ? <ErrorState>Activate approved professional access before managing availability, or reload to retry.</ErrorState>
       : <div className={styles.records}>
         <section className={styles.editor}><h2>New availability window</h2><WindowForm /></section>
-        {!result.data.items.length && <p className={styles.empty}>No future availability windows.</p>}
+        {!result.data.items.length && <AppointmentEmptyState className={styles.empty} message="No future availability windows." />}
         {result.data.items.map((item) => <details key={item.id}>
           <summary>{localTime(item.startsAt)} to {localTime(item.endsAt)} · {item.mode} · {item.active ? "Active" : "Inactive"}</summary>
           <WindowForm item={item} />

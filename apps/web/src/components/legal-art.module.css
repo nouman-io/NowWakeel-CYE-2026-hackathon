@@ -1,0 +1,11 @@
+.object { display: block; flex: none; object-fit: contain; pointer-events: none; }
+.appointmentEmpty { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.appointmentEmpty p { margin: 0; }
+.appointmentEmpty img { width: clamp(46px, 15vw, 76px); height: auto; }
+.animated { transform: perspective(500px) rotateY(-3deg); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .animated { transition: transform 280ms ease-out; }
+  :is(article:hover, article:focus-within) > .animated {
+    transform: perspective(500px) translateY(-5px) rotateY(5deg);
+  }
+}

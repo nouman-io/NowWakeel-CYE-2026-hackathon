@@ -233,10 +233,10 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
             {places.length > 0 && <ul className={styles.placeResults}>{places.map((place, index) => (
               <li key={`${place.label}-${index}`}><button type="button" data-no-loading onClick={() => choose(place)}><WorkspaceIcon name="pin" /><span>{place.label}</span></button></li>
             ))}</ul>}
-            <details open={!area || undefined} onInvalidCapture={event => { event.currentTarget.open = true; }}>
-              <summary>Review city, district and pin</summary>
+            <div className={styles.locationReview}>
+              <h3>Service area</h3>
               <div className={styles.locationFields}>
-                <PakistanLocationFields initialCity={initialCity} value={location} onChange={setLocation} required />
+                <PakistanLocationFields initialCity={initialCity} value={location} onChange={setLocation} required compactLocationClassName={styles.locationRegion} />
               </div>
               {coords && <div className="emergency-actions">
                 <button type="button" data-no-loading className={styles.secondary} disabled={busy} onClick={() => void lookup(true)}>Look up pin address</button>
@@ -246,7 +246,7 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
                   setGps("Pin removed. Matching will use the selected service area.");
                 }}>Remove pin</button>
               </div>}
-            </details>
+            </div>
           </section>
 
           <section className={styles.step} aria-labelledby="urgent-problem">

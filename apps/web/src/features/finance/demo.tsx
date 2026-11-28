@@ -216,13 +216,15 @@ export function ReportReview({id}:{id:string}){
 
 function AdminAction({label,disabled,onAction,alternative}:{label:string;disabled:boolean;
   onAction:(reason:string,approve:boolean)=>void;alternative?:string}){
-  return <form onSubmit={event=>{
+  return <form aria-label={label} onSubmit={event=>{
     event.preventDefault();const fields=new FormData(event.currentTarget);
     const button=(event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement|null;
     onAction(String(fields.get("reason")),button?.value!=="no");
-  }}><label>Reason <input required name="reason" maxLength={500}/></label>
-    <button type="submit" value="yes" disabled={disabled}>{label}</button>
-    {alternative&&<button type="submit" value="no" disabled={disabled}>{alternative}</button>}
+  }}><label>Decision reason <textarea required name="reason" maxLength={500} rows={2}/></label>
+    <div className={styles.actionButtons}>
+      <button type="submit" value="yes" disabled={disabled}>{label}</button>
+      {alternative&&<button className={styles.secondaryAction} type="submit" value="no" disabled={disabled}>{alternative}</button>}
+    </div>
   </form>;
 }
 type AdminFinanceView = "payments" | "reviews" | "disputes" | "accounts" | "audit";
@@ -264,8 +266,11 @@ function AdminFinanceContent({ view }: { view: AdminFinanceView }) {
       audit: () => data.audit.map(row => <li key={row.id}>
         <div className={styles.recordHeader}><strong>{row.action}</strong>
           <time dateTime={row.created_at}>{stamp(row.created_at)}</time></div>
-        <p>Subject <code>{row.subject_id}</code> · Actor <code>{row.actor_id}</code></p>
-        {row.detail.reason && <p>{row.detail.reason}</p>}
+        <dl className={styles.recordDetails}>
+          <div><dt>Actor</dt><dd><code>{row.actor_id}</code></dd></div>
+          <div><dt>Subject</dt><dd><code>{row.subject_id}</code></dd></div>
+          {row.detail.reason && <div><dt>Reason</dt><dd>{row.detail.reason}</dd></div>}
+        </dl>
       </li>),
     }[view]()} />}
   </div>;
@@ -302,12 +307,28 @@ function AdminPayments({ state }: { state: ReturnType<typeof useResource<Overvie
       </dl>
       <div className={styles.paymentSections}>
         <FinanceRecords id="transactions" title="Transactions" empty="No demo transactions." rows={data.payments.map(row => (
-          <li key={row.id}><strong>{row.service_name} · {pkr(row.amount_minor)}</strong>
-            <p>{row.state.replaceAll("_", " ")}</p><code>{row.id}</code></li>
+          <li key={row.id}>
+            <div className={styles.recordHeader}>
+              <strong>{row.service_name}</strong>
+              <span className={styles.state} data-state={row.state}>{row.state.replaceAll("_", " ").toLowerCase()}</span>
+            </div>
+            <dl className={styles.recordDetails}>
+              <div><dt>Amount</dt><dd>{pkr(row.amount_minor)}</dd></div>
+              <div><dt>Recorded</dt><dd><time dateTime={row.created_at}>{stamp(row.created_at)}</time></dd></div>
+              <div><dt>Transaction reference</dt><dd><code>{row.id}</code></dd></div>
+            </dl>
+          </li>
         ))} />
         <FinanceRecords id="refunds" title="Refund requests" empty="No demo refund requests." rows={data.refunds.map(item => (
-          <li key={item.id}><strong>{pkr(item.amount_minor)} · {item.state.replaceAll("_", " ")}</strong>
-            <p>Payment <code>{item.payment_id}</code></p><p>{item.reason}</p>
+          <li key={item.id}>
+            <div className={styles.recordHeader}>
+              <strong>{pkr(item.amount_minor)}</strong>
+              <span className={styles.state} data-state={item.state}>{item.state.replaceAll("_", " ").toLowerCase()}</span>
+            </div>
+            <dl className={styles.recordDetails}>
+              <div><dt>Payment reference</dt><dd><code>{item.payment_id}</code></dd></div>
+              <div><dt>Request reason</dt><dd>{item.reason}</dd></div>
+            </dl>
             {item.state === "REQUESTED" && <AdminAction label="Approve demo refund" alternative="Reject refund"
               disabled={busy} onAction={(reason, approve) => void send(`admin/demo-refunds/${item.id}/decision`, { reason, approve })} />}
           </li>
@@ -363,15 +384,22 @@ function AccountRestrictions({ state }: { state: ReturnType<typeof useResource<O
         <section className={styles.card} aria-labelledby="active-restrictions">
           <h2 id="active-restrictions">Active restrictions <span className={styles.count}>{data.restrictions.length}</span></h2>
           {data.restrictions.length === 0 ? <p className={styles.empty}>No active restrictions.</p> : (
-            <ul className={styles.records}>{data.restrictions.map(row => (
-              <li key={row.id}>
-                <strong>{row.user_id}</strong>
-                <p>{row.scope === "ACCOUNT" ? "Account access suspended" : row.scope === "BOOKINGS" ? "Booking activity restricted" : row.scope}</p>
-                <p>{row.reason}</p>
+            <ul className={styles.records}>{data.restrictions.map(row => {
+              const account = data.accounts.find(item => item.id === row.user_id);
+              return <li key={row.id}>
+                <div className={styles.recordHeader}>
+                  <strong>{account?.display_name || "Restricted account"}</strong>
+                  <span className={styles.state}>{row.scope === "ACCOUNT" ? "Account access suspended" : row.scope === "BOOKINGS" ? "Booking activity restricted" : row.scope}</span>
+                </div>
+                <dl className={styles.recordDetails}>
+                  <div><dt>Account reference</dt><dd><code>{row.user_id}</code></dd></div>
+                  {!!account?.roles.length && <div><dt>Roles</dt><dd>{account.roles.join(", ")}</dd></div>}
+                  <div><dt>Restriction reason</dt><dd>{row.reason}</dd></div>
+                </dl>
                 <AdminAction label="Revoke restriction" disabled={busy}
                   onAction={reason => void send(`admin/demo-restrictions/${row.id}/revoke`, { reason })} />
-              </li>
-            ))}</ul>
+              </li>;
+            })}</ul>
           )}
         </section>
       </>}

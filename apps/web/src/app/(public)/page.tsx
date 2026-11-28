@@ -1,3 +1,4 @@
+import { LegalArt } from "@/components/legal-art";
 import type { Metadata } from "next";
 import { BrandLogo } from "@/components/brand-logo";
 import Image from "next/image";
@@ -112,14 +113,14 @@ export default function HomePage() {
           </div>
           <div className={styles.paths}>
             <article className={`${styles.path} ${styles.urgent}`} id="urgent">
-              <div className={styles.eyebrow}>Urgent assistance</div>
+              <div className={styles.pathHeading}><div className={styles.eyebrow}>Urgent assistance</div><LegalArt motif="location" size={66} /></div>
               <h3>Legal emergencies don’t wait for referrals.</h3>
               <p>When time is short, discover eligible advocates who are available nearby, review their profiles and send an urgent request to the lawyer you choose.</p>
               <MapPreview />
               <Link className={`${styles.btn} ${styles.gold}`} href="/urgent-help">Request Urgent Help ↗</Link>
             </article>
             <article className={styles.path} id="planned">
-              <div className={styles.eyebrow}>Planned assistance</div>
+              <div className={styles.pathHeading}><div className={styles.eyebrow}>Planned assistance</div><LegalArt motif="advocate" size={66} /></div>
               <h3>Choose an advocate who fits your matter.</h3>
               <p>From family and property matters to business and civil disputes, explore relevant professionals and compare their published services and fees before choosing an advocate.</p>
               <div className={styles.preview}>
@@ -140,7 +141,9 @@ export default function HomePage() {
                 <h2>Different legal problems require different expertise.</h2>
                 <p>Explore WakeelNow’s practice areas to find advocates whose expertise fits your situation.</p>
               </div>
-              <Link className={`${styles.btn} ${styles.outline}`} href="/practice-areas">Explore All Practice Areas ↗</Link>
+              <div className={styles.pathHeading}><LegalArt motif="law-book" size={66} />
+                <Link className={`${styles.btn} ${styles.outline}`} href="/practice-areas">Explore All Practice Areas ↗</Link>
+              </div>
             </div>
             <div className={styles.areaGrid}>
               {areas.map(({ name, query, icon }) => (

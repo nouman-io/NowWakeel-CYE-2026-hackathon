@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandLogo } from "./brand-logo";
 import { AuthIcon } from "./auth-icon";
+import { LegalArt } from "./legal-art";
 import styles from "./auth.module.css";
 
 export function AuthShell({ children }: { children: ReactNode }) {
@@ -54,7 +55,9 @@ export function AuthCard({
       <div className={styles.center}>
         <section className={styles.authCard} aria-labelledby="auth-title">
           <header className={styles.authHeader}>
-            <span className={styles.tag}><AuthIcon name="lock" />{label}</span>
+            <div className={styles.authArtRow}><span className={styles.tag}><AuthIcon name="lock" />{label}</span>
+              <LegalArt motif={label === "Advocate registration" ? "advocate" : "credentials"} size={46} />
+            </div>
             <h1 id="auth-title">{title}</h1>
             <p>{description}</p>
           </header>

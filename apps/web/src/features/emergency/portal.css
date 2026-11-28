@@ -174,7 +174,7 @@
   width: 31px;
   height: 31px;
   border: 2px solid #fff;
-  border-radius: 50%;
+  border-radius: 50% !important;
   background: #141b2b;
   color: #f5c518;
   box-shadow: 0 2px 8px #1725374a;

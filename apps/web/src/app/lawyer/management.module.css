@@ -14,6 +14,8 @@
 }
 .records h2 { margin: 0 0 10px; }
 .empty { background: #f5f7fa; }
+.pagination { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.pagination a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid #dce2ea; }
 .records form :is(input:not([type="checkbox"], [type="hidden"]), select, button) {
   min-height: 44px;
 }

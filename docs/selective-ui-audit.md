@@ -163,3 +163,31 @@ The emergency map, address providers, routing and tracking code were reviewed in
 | `/client/cases/[id]`, `/client/cases/[id]/feedback` | Existing case handoff and shared post-assistance feedback retained. There is no dedicated emergency feedback or case creation confirmation route. Populated handoff and feedback submission are BLOCKED. |
 
 The local Chrome captures are in the temp folder `wakeelnow-emergency-audit`. The production web build, TypeScript, lint, and all six web unit tests passed. No real requests, cancellations, calls, or tracking sessions were initiated.
+
+### Lawyer and admin portal follow-up
+
+The [lawyer portal audit](lawyer-ui-audit.md) remains the route-by-route baseline. This pass adds a styled empty state and touch-sized pagination to the existing planned-request list. The booking details, lawyer dashboard, onboarding and emergency maps retain their existing layouts.
+
+| Admin route | Classification and source finding |
+| --- | --- |
+| `/admin/dashboard` | PASS. Existing administration cards and role-dependent operations links. |
+| `/admin/profile` | PASS. Existing account and security sections. |
+| `/admin/verifications` | PASS. Incoming and approved tables, dates, status indicators and pagination already styled. |
+| `/admin/verifications/[id]` | PASS for rendered review. Existing professional details, protected evidence links and decision controls. |
+| `/admin/client-verifications` | PASS. Existing incoming and approved identity queues. |
+| `/admin/client-verifications/[id]` | PASS for rendered review. Existing identity details, protected evidence links and decision controls. |
+| `/admin/operations` | PASS. Existing responsive planned booking and emergency monitoring tables. |
+| `/admin/users` | PARTIAL. Existing restriction records now show the available account name, reference, roles, scope and reason with readable spacing. |
+| `/admin/users/[id]` | Placeholder for account detail and role tools. Existing informational screen retained. |
+| `/admin/payments` | PARTIAL. Existing transactions and refund requests now have status badges, labeled amounts, dates or references, and separated refund decisions. Finance is demo-only. |
+| `/admin/content` | PARTIAL. Existing moderation actions received a labeled multiline reason field with consistent spacing. |
+| `/admin/disputes` | PARTIAL. Existing resolution action received the same form treatment. |
+| `/admin/audit` | PARTIAL. Existing event details now group actor, subject and reason with responsive wrapping. |
+| `/admin/settings` | PASS. Existing settings links and account panels. |
+| `/admin/catalog` | Placeholder for catalog operations. Existing informational screen retained. |
+| `/admin/metrics` | Placeholder for aggregated metrics. Existing informational screen retained. |
+| `/admin/support` | Placeholder for support queue. Existing informational screen retained. |
+
+Admin changes are scoped to `features/finance/demo.tsx` and `restrictions.module.css`. Lawyer changes are scoped to `app/lawyer/requests/page.tsx` and `management.module.css`. The existing operations and disputes routes cover the implemented request and case administration surfaces. There is no dedicated admin case browser or escrow interface.
+
+Chrome rendered all 17 admin routes and the lawyer planned-request list at 1440, 390 and 360 px using isolated browser fixtures. No page-level horizontal overflow was detected. The intercepted demo refund rejection submitted the existing reason and `approve: false` payload. The production web build, TypeScript, lint and six unit tests passed. Before-and-after screenshots of all six modified route views at three widths are bundled in the local temp archive `wakeelnow-admin-audit-screenshots.zip`. The archive contains the updated captures at its root and the baseline captures in its before folder. Real admin mutations, private evidence access, and remaining authenticated lawyer workflows still require authorized isolated accounts.

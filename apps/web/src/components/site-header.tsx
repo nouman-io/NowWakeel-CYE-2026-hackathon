@@ -1,4 +1,5 @@
-﻿import { BrandLogo } from "./brand-logo";
+import { PublicLegalArt } from "@/components/public-legal-art";
+import { BrandLogo } from "./brand-logo";
 import { getSignedInPortal } from "@/lib/auth/server";
 import { MobileHeaderControls } from "./mobile-header";
 import { Navigation } from "./navigation";
@@ -27,7 +28,7 @@ export async function Header() {
 export function Footer() {
   return <footer className="site-footer">
     <div className="site-footer-grid">
-      <div><BrandLogo onDark /><p>Find independent legal professionals and choose who to contact.</p></div>
+      <div><BrandLogo onDark /><p>Find independent legal professionals and choose who to contact.</p><PublicLegalArt /></div>
       <Navigation label="Explore" links={[
         { href: "/lawyers", label: "Find a lawyer" }, { href: "/practice-areas", label: "Practice areas" },
         { href: "/urgent-help", label: "Urgent help" }, { href: "/how-it-works", label: "How it works" },

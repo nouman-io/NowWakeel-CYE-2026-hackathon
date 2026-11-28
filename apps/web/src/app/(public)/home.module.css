@@ -581,3 +581,4 @@
 @media (max-width: 650px) {
   .logo { --brand-logo-width: 138px; }
 }
+.pathHeading { display: flex; min-height: 66px; align-items: center; justify-content: space-between; gap: 12px; }

@@ -21,6 +21,7 @@
   font-size: .875rem;
 }
 .region strong { color: var(--brand-navy); }
+.fieldHelp { display: block; margin-top: 5px; color: #475569; font-size: .8125rem; }
 
 .filters > p > label {
   display: grid;
