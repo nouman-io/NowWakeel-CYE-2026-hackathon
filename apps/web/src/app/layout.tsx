@@ -8,8 +8,8 @@ export const metadata: Metadata = {
   title: "WakeelNow",
   description: "WakeelNow legal assistance platform",
   icons: {
-    icon: { url: "/brand/wakeelnow-icon.png", type: "image/png", sizes: "512x512" },
-    apple: "/brand/wakeelnow-icon.png",
+    icon: { url: "/brand/wakeelnow-w-icon.png", type: "image/png", sizes: "512x512" },
+    apple: "/brand/wakeelnow-w-icon.png",
   },
 };
 

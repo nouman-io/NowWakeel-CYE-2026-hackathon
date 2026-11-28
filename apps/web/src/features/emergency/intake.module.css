@@ -45,7 +45,7 @@
   border: 1px solid #e1e6ed;
   border-radius: 8px;
   background: #fff;
-  color: #111827;
+  color: #0b182b;
   box-shadow: 0 4px 16px #17253718;
 }
 
@@ -89,10 +89,10 @@
   padding-inline: 10px;
   background: #fbfcfd;
 }
-.addressSearch input { flex: 1; min-width: 0; padding: 9px 0; border: 0; background: transparent; color: #111827; }
+.addressSearch input { flex: 1; min-width: 0; padding: 9px 0; border: 0; background: transparent; color: #0b182b; }
 .addressSearch button, .step .gps {
   background: transparent;
-  color: #111827;
+  color: #0b182b;
   border: 0;
   font-weight: 800;
   font-size: 12px;
@@ -104,12 +104,12 @@
 .locationSummary span { min-width: 0; }
 .locationSummary strong, .locationSummary small { display: block; overflow-wrap: anywhere; }
 .locationSummary small { margin-top: 2px; color: #66758a; font-size: 11px; }
-.step .secondary { background: #f7f8fa; color: #111827; border: 1px solid #dce1e9; font-size: 12px; font-weight: 750; }
+.step .secondary { background: #f7f8fa; color: #0b182b; border: 1px solid #dce1e9; font-size: 12px; font-weight: 750; }
 .locationFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 8px; }
 .locationReview { margin-top: 12px; padding-top: 12px; border-top: 1px solid #dce2ea; }
 .locationReview h3 { margin: 0 0 7px; font-size: .875rem; }
 .locationRegion { grid-column: 1 / -1; margin: 0; color: #475569; font-size: .8125rem; }
-.locationRegion strong { color: #111827; }
+.locationRegion strong { color: #0b182b; }
 .locationFields :is(fieldset, div) { margin: 0; }
 .consent { display: flex; gap: 8px; align-items: baseline; margin-block: 9px; }
 .categories, .extraCategories { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
@@ -129,7 +129,7 @@
   font-size: 12px;
   font-weight: 750;
 }
-.categories input:checked + span { border-color: #111827; background: #fff6d2; }
+.categories input:checked + span { border-color: #0b182b; background: #fff6d2; }
 .categories input:focus-visible + span { outline: 2px solid #a77c00; outline-offset: 2px; }
 .help { padding: 12px 20px; font-size: 12px; }
 .help a { font-weight: 800; text-decoration: underline; }
@@ -139,7 +139,7 @@
   margin: 10px 16px 14px;
   min-height: 43px;
   background: #ffc400;
-  color: #111827;
+  color: #0b182b;
   border-color: #ffc400;
   border-radius: 8px;
 }
@@ -190,7 +190,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: #111827;
+    color: #0b182b;
   }
 }
 

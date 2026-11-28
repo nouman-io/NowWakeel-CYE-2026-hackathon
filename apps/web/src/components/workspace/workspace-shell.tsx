@@ -59,6 +59,9 @@ export function WorkspaceShell({ role, children }: { role: WorkspaceRole; childr
   const current = workspaceDestination(role, pathname);
   const account = accounts[role];
   const emergencyEntry = role === "client" && /^\/client\/emergency\/(start|details|location)$/.test(pathname);
+  const motif = legalMotifForPath(pathname);
+  const dashboard = pathname === `/${role}/dashboard`;
+  const artInHeader = motif === "location" || pathname === account.href;
   const sidebar = <WorkspaceSidebar role={role} activeHref={current?.href} pathname={pathname} />;
 
   return (
@@ -72,7 +75,7 @@ export function WorkspaceShell({ role, children }: { role: WorkspaceRole; childr
             <Link prefetch={false} href={`/${role}/dashboard`} className={styles.muted}>Workspace</Link>
             <WorkspaceIcon name="chevron" />
             <strong>{emergencyEntry ? "Emergency assistance" : current?.label ?? account.title}</strong>
-            {pathname !== `/${role}/dashboard` && <LegalArt className={styles.breadcrumbArt} motif={legalMotifForPath(pathname)} size={28} />}
+            {!dashboard && artInHeader && <LegalArt className={styles.breadcrumbArt} motif={motif} size={42} />}
           </div>
           <div className={styles.headerActions}>
             {emergencyEntry ? <span className={styles.choiceBadge}><WorkspaceIcon name="shield" /><span>Client choice first</span></span> : <QuickJump />}
@@ -83,9 +86,12 @@ export function WorkspaceShell({ role, children }: { role: WorkspaceRole; childr
           </div>
         </header>
         <div className={styles.content}>
-          {emergencyEntry || pathname === `/${role}/dashboard` ? children : (
+          {emergencyEntry || dashboard ? children : (
             <div className={styles.detail}>
-              {pathname !== account.href && <div className="workspace-eyebrow">{current?.label ?? account.title + " workspace"}</div>}
+              {pathname !== account.href && <div className={styles.sectionArtRow}>
+                <div className="workspace-eyebrow">{current?.label ?? account.title + " workspace"}</div>
+                {!artInHeader && <LegalArt motif={motif} size={84} />}
+              </div>}
               {children}
             </div>
           )}

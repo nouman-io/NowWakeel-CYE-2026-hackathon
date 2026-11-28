@@ -113,7 +113,7 @@ async function ApplicationContent({ app, step }: { app: Application; step?: stri
         <div className="dossier-step-heading">
           <div><p className="dossier-caption">Step {index + 1} of {stages.length}</p>
             <h1>{title}</h1><p>{description}</p></div>
-          <LegalArt motif={(({ profile: "profile", credentials: "credentials", documents: "case-file", practice: "law-book", review: "agreement" }) as const)[key]} size={64} />
+          <LegalArt motif={(({ profile: "profile", credentials: "credentials", documents: "case-file", practice: "law-book", review: "agreement" }) as const)[key]} size={102} />
         </div>
         {key === "documents" ? <EvidenceForms app={app} /> : key === "review" ? <>
           <ul className="dossier-review">{stages.slice(0, 4).map(([id, label]) => {

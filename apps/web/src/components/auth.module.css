@@ -63,7 +63,7 @@
 }
 .strengthBars[data-score="1"] span:nth-child(1) { background: #8a2630; }
 .strengthBars[data-score="2"] span:nth-child(-n+2) { background: #b45309; }
-.strengthBars[data-score="3"] span:nth-child(-n+3) { background: #f5c518; }
+.strengthBars[data-score="3"] span:nth-child(-n+3) { background: #ffb20e; }
 .strengthBars[data-score="4"] span:nth-child(-n+4) { background: #0b543c; }
 .strengthLabel {
   font-size: .76rem;
@@ -221,14 +221,14 @@
 .brandPanel::before {
   z-index: -2;
   background:
-    linear-gradient(160deg, #111827 5%, #11182733 55%, #111827 96%),
+    linear-gradient(160deg, #0b182b 5%, #0b182b33 55%, #0b182b 96%),
     url("/figma/p01/2a2b8.png") center / cover;
   opacity: .7;
 }
 
 .brandPanel::after {
   z-index: -1;
-  background: linear-gradient(0deg, #111827 2%, #111827dd 26%, transparent 85%);
+  background: linear-gradient(0deg, #0b182b 2%, #0b182bdd 26%, transparent 85%);
 }
 
 .formPanel .mobileLogo { display: none; }
@@ -418,7 +418,7 @@
 .inputWrap input:focus {
   outline: none;
   border-color: #a88400;
-  box-shadow: 0 0 0 3px #f5c51830;
+  box-shadow: 0 0 0 3px #ffb20e30;
 }
 
 .passwordWrap input { padding-right: 60px; }
@@ -516,9 +516,10 @@
   padding: 0 12px;
   border: 1px solid #dce2ea;
   background: #f5f7fa;
-  color: #111827;
+  color: #0b182b;
 }
 .registrationGuide summary { min-height: 44px; padding-block: 11px; cursor: pointer; font-weight: 750; }
 .registrationGuide ol { padding-inline-start: 1.3rem; margin-top: 0; }
 .registrationGuide li + li { margin-top: 6px; }
 .authArtRow { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.authArtRow img { width: clamp(82px, 10vw, 116px); height: auto; }

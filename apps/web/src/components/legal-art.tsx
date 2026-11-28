@@ -19,6 +19,6 @@ export function LegalArt({ motif, size = 72, className, animated = false }: {
 export function AppointmentEmptyState({ className, message }: { className: string; message: string }) {
   return <div className={`${className} ${styles.appointmentEmpty}`}>
     <p>{message}</p>
-    <LegalArt motif="appointment" size={76} />
+    <LegalArt motif="appointment" size={112} />
   </div>;
 }

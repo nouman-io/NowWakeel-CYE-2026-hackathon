@@ -22,7 +22,7 @@
   padding: 25px 28px;
   margin-bottom: 24px;
   border-radius: 16px;
-  background: #111827;
+  background: #0b182b;
   color: #fff;
 }
 
@@ -46,7 +46,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #f5c518;
+  color: #ffb20e;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: .06em;
@@ -77,11 +77,11 @@
 
 .formActions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 17px 26px; font-size: 12px; }
 .formActions > div, .pictureActions { display: flex; flex-wrap: wrap; gap: 8px; }
-.formActions button, .pictureActions button { background: #fff; color: #111827; border: 1px solid #dce0e6; font-weight: 750; }
-.profile .formActions .save, .profile .formActions .save:hover:not(:disabled) { background: #f5c518; border-color: #f5c518; color: #111827; }
+.formActions button, .pictureActions button { background: #fff; color: #0b182b; border: 1px solid #dce0e6; font-weight: 750; }
+.profile .formActions .save, .profile .formActions .save:hover:not(:disabled) { background: #ffb20e; border-color: #ffb20e; color: #0b182b; }
 .profile :is(.pictureActions, .formActions) button:disabled { cursor: default; opacity: .6; }
 
-.avatar { position: relative; display: grid; place-items: center; width: 66px; height: 66px; overflow: hidden; border-radius: 0; background: #f5c518; color: #111827; }
+.avatar { position: relative; display: grid; place-items: center; width: 66px; height: 66px; overflow: hidden; border-radius: 0; background: #ffb20e; color: #0b182b; }
 .bannerIdentity { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .avatar { flex: none; }
 .avatar img { position: absolute; inset: 0; object-fit: cover; visibility: hidden; }
@@ -90,7 +90,7 @@
 .pictureForm { display: grid; gap: 8px; font-size: 12px; }
 .pictureForm label { font-weight: 800; }
 .pictureForm input { width: 100%; min-width: 0; font: inherit; }
-.pictureForm input::file-selector-button { border: 1px solid #dce0e6; border-radius: 7px; padding: 8px; background: #f7f8fa; color: #111827; cursor: pointer; }
+.pictureForm input::file-selector-button { border: 1px solid #dce0e6; border-radius: 7px; padding: 8px; background: #f7f8fa; color: #0b182b; cursor: pointer; }
 
 @media (max-width: 1050px) { .grid { grid-template-columns: 1fr; } .side { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); } }
 @media (max-width: 580px) { .fields { grid-template-columns: 1fr; } .formSection, .formActions, .banner { padding: 18px; } }

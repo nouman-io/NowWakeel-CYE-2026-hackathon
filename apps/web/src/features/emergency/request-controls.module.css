@@ -6,18 +6,18 @@
   padding: 9px 12px;
   border: 1px solid #cdd6e2;
   background: #f8fafc;
-  color: #111827;
+  color: #0b182b;
   cursor: pointer;
 }
-.consent input { flex: none; width: 18px; height: 18px; accent-color: #111827; }
+.consent input { flex: none; width: 18px; height: 18px; accent-color: #0b182b; }
 .notice {
   display: grid;
   justify-items: start;
   gap: 8px;
   padding: 12px 14px;
-  border-inline-start: 3px solid #f5c518;
+  border-inline-start: 3px solid #ffb20e;
   background: #f5f7fa;
-  color: #111827;
+  color: #0b182b;
 }
 .notice p { margin: 0; }
 .notice button, .cancelTrigger, .dialogActions button { min-height: 44px; }
@@ -29,7 +29,7 @@
   margin-top: 16px;
 }
 .dialogActions form { margin: 0; min-width: 0; }
-.keepRequest { background: #111827; color: #fff; }
+.keepRequest { background: #0b182b; color: #fff; }
 .history {
   display: grid;
   gap: 0;

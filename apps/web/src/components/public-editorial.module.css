@@ -16,7 +16,7 @@
 .hero nav a:hover { border-color: var(--brand-navy); transform: translateY(-1px); }
 .hero nav li:first-child a { background: var(--brand-gold); border-color: var(--brand-gold); }
 .hero nav li:first-child a:hover { background: #ffd539; }
-.art { position: relative; aspect-ratio: 4/3; border-radius: 0; overflow: hidden; border: 1px solid #e0e4ee; box-shadow: 0 .85rem 2.2rem #1118271c; }
+.art { position: relative; aspect-ratio: 4/3; border-radius: 0; overflow: hidden; border: 1px solid #e0e4ee; box-shadow: 0 .85rem 2.2rem #0b182b1c; }
 .art img { object-fit: cover; transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
 .art:hover img { transform: scale(1.025); }
 .dark { color: white; background: var(--brand-navy); }

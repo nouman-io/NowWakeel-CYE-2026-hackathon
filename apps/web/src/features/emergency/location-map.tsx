@@ -71,7 +71,7 @@ function createJusticePin(responded = false, live = false): HTMLDivElement {
       ? "dispatch-advocate-pin dispatch-advocate-pin--responded"
       : "dispatch-advocate-pin";
   if (live) {
-    el.innerHTML = `<svg class="tracking-lawyer-pulse" data-wakeel-svg="" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#F5C518" fill-opacity="0.22" stroke="#F5C518" stroke-width="1.5"/></svg><span class="tracking-lawyer-badge"><span class="tracking-lawyer-logo"><svg data-wakeel-svg="" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#F5C518" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg></span><span class="tracking-lawyer-wordmark">WakeelNow</span></span><span class="tracking-lawyer-tip" aria-hidden="true"></span>`;
+    el.innerHTML = `<svg class="tracking-lawyer-pulse" data-wakeel-svg="" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#ffb20e" fill-opacity="0.22" stroke="#ffb20e" stroke-width="1.5"/></svg><span class="tracking-lawyer-badge"><span class="tracking-lawyer-logo"><img src="/brand/wakeelnow-w-dark.svg" width="19" height="11" alt="" aria-hidden="true"/></span><span class="tracking-lawyer-wordmark">WakeelNow</span></span><span class="tracking-lawyer-tip" aria-hidden="true"></span>`;
     return el;
   }
   el.innerHTML = `<svg data-wakeel-svg="" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
@@ -521,7 +521,7 @@ export function LocationMap({
       <div ref={container} aria-label="Interactive map" style={{ height: "var(--urgent-map-height, 340px)", maxWidth: "100%" }} />
       {ready && tracking && distanceSummary && (
         <div className="tracking-distance-pill" role="status" aria-live="polite">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#F5C518" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffb20e" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
             <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
             <path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />

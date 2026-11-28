@@ -69,7 +69,7 @@
 
 .driverOnlineBtnOn {
   background: #141b2b;
-  color: #f5c518;
+  color: #ffb20e;
 }
 
 .driverOnlineBtnOff {
@@ -195,7 +195,7 @@
 .driverTabActive {
   color: #141b2b;
   background: #ffffff;
-  border-bottom-color: #f5c518;
+  border-bottom-color: #ffb20e;
 }
 
 .driverFeedScroll {
@@ -219,7 +219,7 @@
 
 .driverCardSelected {
   border-color: #141b2b;
-  box-shadow: 0 0 0 2px #f5c518;
+  box-shadow: 0 0 0 2px #ffb20e;
 }
 
 .driverCardHead {
@@ -234,7 +234,7 @@
   font-weight: 800;
   color: #141b2b;
   background: #fef3c7;
-  border: 1px solid #f5c518;
+  border: 1px solid #ffb20e;
   border-radius: 0.65rem;
   padding: 0.3rem 0.65rem;
   white-space: nowrap;
@@ -269,7 +269,7 @@
   border-radius: 0.7rem;
   padding: 0.68rem 0.85rem;
   background: #141b2b;
-  color: #f5c518;
+  color: #ffb20e;
   font-weight: 800;
   font-size: 0.9rem;
   cursor: pointer;

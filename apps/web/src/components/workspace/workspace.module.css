@@ -5,7 +5,7 @@
 .dashboard {
   min-height: 100svh;
   font-family: Manrope, Arial, sans-serif;
-  color: #111827;
+  color: #0b182b;
   background: #f7f8fa;
   font-size: 14px;
 }
@@ -71,17 +71,17 @@
   background: #f3f4f6;
 }
 
-.sidebar nav a:active { background: #e7edf5; color: #111827; }
+.sidebar nav a:active { background: #e7edf5; color: #0b182b; }
 .navPending { display: inline-flex; margin-inline-start: auto; }
 .navPending :global(.loading-spinner) { width: 12px; height: 12px; }
 
 .sidebar nav a.active {
-  background: #111827;
+  background: #0b182b;
   color: white;
 }
 
 .sidebar nav a.active svg {
-  color: #f5c518;
+  color: #ffb20e;
 }
 
 .dashboard svg:not(.brand svg, [data-wakeel-svg]) {
@@ -189,7 +189,7 @@
 }
 
 .secure svg {
-  color: #111827;
+  color: #0b182b;
 }
 
 .services {
@@ -215,9 +215,9 @@
 }
 
 .urgent {
-  background: #111827;
+  background: #0b182b;
   color: white;
-  border-color: #111827;
+  border-color: #0b182b;
 }
 
 .service h2 {
@@ -249,7 +249,7 @@
 }
 
 .urgent .tag {
-  color: #f5c518;
+  color: #ffb20e;
 }
 
 .service .btn {
@@ -265,15 +265,15 @@
   padding: 12px 16px;
   border-radius: 8px;
   border: 0;
-  background: #111827;
+  background: #0b182b;
   color: white;
   font-weight: 800;
   font-size: 12px;
 }
 
 .gold {
-  background: #f5c518;
-  color: #111827;
+  background: #ffb20e;
+  color: #0b182b;
 }
 
 .art {
@@ -286,10 +286,13 @@
   pointer-events: none;
 }
 
-.legalArt { right: 3%; bottom: 8%; width: 33%; height: 79%; }
-.breadcrumbArt { width: 28px; height: 28px; }
+.legalArt { right: 2%; bottom: 5%; width: 38%; height: 88%; }
+.breadcrumbArt { width: clamp(34px, 6vw, 42px); height: auto; }
+.sectionArtRow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-inline-end: 5px; }
+.sectionArtRow img { width: clamp(58px, 12vw, 84px); height: auto; }
 @media (max-width: 540px) {
-  .dashboard .service .legalArt { inset: auto 14px 13px auto; width: 92px; height: 82px; opacity: .85; }
+  .dashboard .service .legalArt { inset: auto 10px 11px auto; width: 117px; height: 104px; opacity: .9; }
+  .dashboard .service p { max-width: calc(100% - 86px); }
 }
 
 .sectionHead {
@@ -557,7 +560,7 @@
 
 .sidebar { overflow-y: auto; }
 .sidebar nav a.active { color: white; }
-.sidebar nav a.active svg { color: #f5c518; }
+.sidebar nav a.active svg { color: #ffb20e; }
 .sidebar nav a { color: #596171; }
 .sidebar .bottom { padding-top: 12px; }
 .bottom form { margin: 0; }
@@ -580,13 +583,13 @@
 .breadcrumb { display: flex; align-items: center; gap: 12px; }
 .breadcrumb > svg { width: 13px; color: #707987; }
 .dashboard .btn { color: white; }
-.dashboard .gold { color: #111827; }
+.dashboard .gold { color: #0b182b; }
 .dashboard .muted { color: #646d7e; }
-.dashboard .iconButton { color: #111827; }
+.dashboard .iconButton { color: #0b182b; }
 .dashboard .art { object-fit: contain; }
 .dashboard .tabs { gap: clamp(8px, 2vw, 20px); }
 .tabs button { border-radius: 0; text-align: left; }
-.dashboard .tabs button[aria-selected="true"] { border-bottom: 2px solid #111827; color: #111827; }
+.dashboard .tabs button[aria-selected="true"] { border-bottom: 2px solid #0b182b; color: #0b182b; }
 .dashboard .service > :is(h2, p, .tag) { position: relative; z-index: 1; }
 .dashboard .service .btn { margin-top: auto; }
 .dashboard .service p { margin-bottom: 24px; }
@@ -620,10 +623,10 @@
   height: 100%;
   max-height: none;
   background: white;
-  color: #111827;
+  color: #0b182b;
 }
 
-.drawer::backdrop { background: #11182780; }
+.drawer::backdrop { background: #0b182b80; }
 .drawer .sidebar { position: relative; min-height: 100%; width: 100%; border: 0; }
 .closeMenu { position: absolute; z-index: 6; top: 28px; right: 12px; }
 .drawer .brand { --brand-logo-width: 166px; }
@@ -675,7 +678,7 @@
   .menuButton { display: grid; }
   .dashboard .search { display: none; }
   .dashboard .breadcrumb { gap: 7px; }
-  .dashboard .service .art { opacity: .35; }
+  .dashboard .service .art { opacity: .9; }
 }
 
 @media (max-width: 380px) {
@@ -721,7 +724,7 @@
   min-height: 44px;
   border: 1px solid #cfd5de;
   background: #fff;
-  color: #111827;
+  color: #0b182b;
   border-radius: 8px;
   padding: 9px 12px;
 }
@@ -733,11 +736,11 @@
 }
 
 .detail fieldset { min-width: 0; border-color: var(--workspace-line); border-radius: 10px; }
-.detail legend { color: #111827; }
-.detail :is(input[type="checkbox"], input[type="radio"]) { accent-color: #111827; }
+.detail legend { color: #0b182b; }
+.detail :is(input[type="checkbox"], input[type="radio"]) { accent-color: #0b182b; }
 .detail form { min-width: 0; }
 .detail button { max-width: 100%; border-radius: 8px; white-space: normal; }
-.detail button[type="submit"]:not([class]) { background: #111827; border-color: #111827; color: #fff; font-weight: 750; }
+.detail button[type="submit"]:not([class]) { background: #0b182b; border-color: #0b182b; color: #fff; font-weight: 750; }
 .detail button[type="submit"]:not([class]):hover:not(:disabled) { background: #253147; }
 
 .detail a:not([class]) { text-underline-offset: 3px; }
@@ -752,7 +755,7 @@
 }
 
 .detail table { min-width: 420px; }
-.detail caption { padding: 12px 14px; color: #111827; }
+.detail caption { padding: 12px 14px; color: #0b182b; }
 .detail th { background: #f5f6f8; color: #3e4959; font-size: 12px; }
 .detail :is(th, td) { padding: 12px 14px; border-color: #edf0f2; }
 .detail tbody tr:last-child td { border-bottom: 0; }
@@ -768,7 +771,7 @@
   font-weight: 750;
 }
 
-.detail :global(.navigation) a[aria-current] { border-color: #111827; background: #111827; color: white; }
+.detail :global(.navigation) a[aria-current] { border-color: #0b182b; background: #0b182b; color: white; }
 .detail :is(:global(.workflow) > :global(.navigation), :global(.emergency-workflow-nav)) {
   margin: 0 0 22px;
   padding: 0;
@@ -787,7 +790,7 @@
 
 .detail :global(.emergency-status) p { color: #d6dcec; }
 .detail details { margin-top: 14px; padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 10px; }
-.detail details summary { color: #111827; font-weight: 750; cursor: pointer; }
+.detail details summary { color: #0b182b; font-weight: 750; cursor: pointer; }
 .detail details[open] summary { margin-bottom: 14px; }
 .detail :global(.route-page) > :global(.navigation):last-child { margin-top: 18px; }
 
@@ -836,7 +839,7 @@
 .detail :is(:global(.workspace-route-heading), :global(.portal-settings-heading)) {
   padding: clamp(17px, 2.3vw, 25px) clamp(18px, 2.7vw, 28px);
   border-radius: 16px;
-  background: radial-gradient(ellipse at 105% -20%, #2b3649, transparent 42%), #111827;
+  background: radial-gradient(ellipse at 105% -20%, #2b3649, transparent 42%), #0b182b;
   color: #fff;
 }
 
@@ -864,7 +867,7 @@
   border: 1px solid #e2e6ed;
   border-radius: 9px;
   background: white;
-  color: #111827;
+  color: #0b182b;
   font-size: 12px;
   font-weight: 800;
 }

@@ -35,7 +35,7 @@ export function ServiceCards({ items }: { items: (Destination & { tag: string; t
         <h2>{item.title}</h2>
         <p>{item.description}</p>
         <Link className={`${styles.btn}${urgent ? ` ${styles.gold}` : ""}`} href={item.href}>{item.label}<WorkspaceIcon name="external" /></Link>
-        <LegalArt className={`${styles.art} ${styles.legalArt}`} size={188} animated
+        <LegalArt className={`${styles.art} ${styles.legalArt}`} size={220} animated
           motif={item.icon === "shield" || item.icon === "user" ? "credentials" :
             urgent ? "location" : item.artwork === "brief" ? "briefcase" : item.artwork === "court" ? "courthouse" : "case-file"} />
       </article>

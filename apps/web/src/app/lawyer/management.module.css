@@ -20,5 +20,5 @@
   min-height: 44px;
 }
 .records form fieldset { margin: 0; padding: 10px 14px; border: 1px solid #dce2ea; }
-.records form input[type="checkbox"] { width: 17px; height: 17px; accent-color: #111827; }
-.records :global(.lawyer-service-region) { padding: 8px 12px; background: #f5f7fa; border-inline-start: 3px solid #f5c518; }
+.records form input[type="checkbox"] { width: 17px; height: 17px; accent-color: #0b182b; }
+.records :global(.lawyer-service-region) { padding: 8px 12px; background: #f5f7fa; border-inline-start: 3px solid #ffb20e; }

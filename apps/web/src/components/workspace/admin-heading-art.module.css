@@ -35,8 +35,8 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  background: #111827;
-  color: #f5c518;
+  background: #0b182b;
+  color: #ffb20e;
 }
 
 .lines {
@@ -53,7 +53,7 @@
   width: 17px;
   height: 17px;
   border: 2px solid #fff3c1;
-  background: #f5c518;
+  background: #ffb20e;
   transform: rotate(12deg);
 }
 

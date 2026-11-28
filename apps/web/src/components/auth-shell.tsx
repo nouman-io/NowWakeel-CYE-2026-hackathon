@@ -56,7 +56,7 @@ export function AuthCard({
         <section className={styles.authCard} aria-labelledby="auth-title">
           <header className={styles.authHeader}>
             <div className={styles.authArtRow}><span className={styles.tag}><AuthIcon name="lock" />{label}</span>
-              <LegalArt motif={label === "Advocate registration" ? "advocate" : "credentials"} size={46} />
+              <LegalArt motif={label === "Advocate registration" ? "advocate" : "credentials"} size={116} />
             </div>
             <h1 id="auth-title">{title}</h1>
             <p>{description}</p>

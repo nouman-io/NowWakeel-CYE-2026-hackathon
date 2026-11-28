@@ -11,9 +11,9 @@
   font-display: swap;
 }
 :root {
-  --brand-navy: #111827;
-  --brand-gold: #f5c518;
-  --surface-hover-shadow: 0 2px 5px #11182712, 0 7px 16px #11182714;
+  --brand-navy: #0b182b;
+  --brand-gold: #ffb20e;
+  --surface-hover-shadow: 0 2px 5px #0b182b12, 0 7px 16px #0b182b14;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -32,7 +32,7 @@
 body {
   margin: 0;
   background: #fafaf9;
-  color: #17231d;
+  color: var(--brand-navy);
   font: 1rem/1.5 system-ui, sans-serif;
 }
 
@@ -138,7 +138,7 @@ caption { font-weight: 650; }
 .location-choice { min-width: 0; margin: 0 0 .75rem; padding: .35rem .65rem .5rem; border: 1px solid #d6dcd8; border-radius: .375rem; }
 .location-choice legend { font-weight: 650; padding-inline: .25rem; }
 .location-choice label { display: inline-flex; align-items: center; gap: .4rem; }
-.location-choice input { margin: 0; accent-color: var(--brand-navy, #111827); }
+.location-choice input { margin: 0; accent-color: var(--brand-navy, #0b182b); }
 .field input, .field select, .field textarea {
   box-sizing: border-box;
   width: 100%;
@@ -186,14 +186,38 @@ caption { font-weight: 650; }
 .site-account { display: flex; gap: .9rem; align-items: center; font-size: .9rem; font-weight: 700; }
 .site-account a:last-child { padding: .65rem 1rem; background: #fdcc22; border-radius: .3rem; }
 .site-account a:hover { text-decoration: underline; }
-.site-footer { display: block; background: #111827; }
+.site-footer { display: block; background: radial-gradient(ellipse at 92% 5%, #3d2e15 0, #0b182b 49%); }
+.site-footer-inner { max-width: 1184px; margin-inline: auto; }
+.site-footer-feature {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  margin-bottom: clamp(24px, 5vw, 54px);
+  padding: clamp(18px, 4vw, 40px);
+  background: #ffffff0c;
+  border: 1px solid #ffffff28;
+  backdrop-filter: blur(12px);
+}
+.site-footer-feature h2 { margin: 0 0 6px; font: 750 clamp(23px, 3vw, 38px)/1.13 Manrope, sans-serif; letter-spacing: -.04em; }
+.site-footer .site-footer-feature p { margin: 0; color: #dbe1e9; }
+.site-footer .site-footer-cta {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 8px 17px;
+  background: var(--brand-gold); color: var(--brand-navy); font-weight: 750; text-decoration: none; border-radius: 999px !important;
+}
+.site-footer-mark { position: absolute; z-index: -1; right: 4%; bottom: -40%; width: min(34%, 300px); opacity: .09; pointer-events: none; }
 .site-footer-grid { display: grid; grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr)); gap: 2rem; }
-.site-footer-grid p { max-width: 31ch; color: #bcc5d5; font-size: .9rem; }
+.site-footer .site-footer-grid p { max-width: 31ch; color: #bcc5d5; font-size: .9rem; }
 .site-footer-grid nav::before { content: attr(aria-label); font-size: .72rem; text-transform: uppercase; font-weight: 750; letter-spacing: .07em; }
 .site-footer-grid nav ul { flex-direction: column; margin-top: .7rem; }
 .site-footer-grid a { text-decoration: none; font-size: .87rem; }
 .site-footer-grid a:hover { text-decoration: underline; }
-.site-footer > small { display: block; border-top: 1px solid #354052; padding-top: 1.25rem; margin-top: 2rem; color: #bcc5d5; }
+.site-footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 18px; border-top: 1px solid #354052; padding-top: 1.25rem; margin-top: 2rem; color: #bcc5d5; }
+.site-footer-bottom a { font-size: .875rem; }
 @media (max-width: 51rem) {
   .site-header > nav { order: 2; flex-basis: 100%; }
   .site-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -243,11 +267,6 @@ caption { font-weight: 650; }
 
 @keyframes wakeel-ring-spin {
   to { transform: rotate(360deg); }
-}
-
-@keyframes wakeel-scales-pulse {
-  0%, 100% { transform: scale(0.96); opacity: 0.9; }
-  50% { transform: scale(1.03); opacity: 1; }
 }
 
 .global-progress-bar {
@@ -317,17 +336,10 @@ html body .wakeel-logo-loader > svg[data-wakeel-svg] {
   animation: wakeel-ring-spin 0.9s linear infinite;
 }
 
-.wakeel-loader-scales {
-  transform-origin: 32px 32px;
-  will-change: transform, opacity;
-  animation: wakeel-scales-pulse 1.5s ease-in-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
   .global-progress-bar::after,
-  .wakeel-loader-ring,
-  .wakeel-loader-scales {
+  .wakeel-loader-ring {
     animation: none;
   }
   .global-progress-bar::after {
