@@ -81,7 +81,7 @@
 }
 
 .hero {
-  padding: 76px 0 60px;
+  padding: clamp(48px, 5vw, 72px) 0 52px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 62px;
@@ -128,8 +128,9 @@
 }
 
 .hero p {
-  font-size: 18px;
-  max-width: 480px;
+  font-size: clamp(16px, 1.35vw, 18px);
+  max-width: 48ch;
+  text-wrap: pretty;
 }
 
 .ctas {
@@ -139,9 +140,9 @@
 }
 
 .micro {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
-  margin-top: 24px;
+  margin-top: 18px;
 }
 
 .visual {
@@ -171,10 +172,10 @@
 .photoCaption {
   position: absolute;
   z-index: 1;
-  left: 30px;
-  bottom: 30px;
+  inset-inline: clamp(18px, 2.5vw, 30px);
+  bottom: clamp(18px, 2.5vw, 30px);
   color: white;
-  font-size: 24px;
+  font-size: clamp(20px, 2vw, 24px);
   line-height: 1.2;
   letter-spacing: -.6px;
   font-weight: 650;
@@ -207,6 +208,8 @@
   border-block: 1px solid var(--line);
   padding: 24px 0;
   gap: 20px;
+  background: #f8f9fa;
+  padding-inline: clamp(16px, 2.5vw, 32px);
 }
 
 .trust header { grid-column: 1 / -1; }
@@ -272,7 +275,13 @@
   border-radius: 18px;
   padding: 30px;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
+
+.path > :is(.map, .preview) { align-self: stretch; }
+.path > .btn { margin-top: auto; }
 
 .path.urgent {
   background: var(--navy);
