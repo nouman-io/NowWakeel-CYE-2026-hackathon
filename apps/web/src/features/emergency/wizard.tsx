@@ -276,7 +276,7 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
               {mode === "ON_SITE" && <>
                 <InputField label="Meeting address" name="address" required value={address} onChange={e => setAddress(e.target.value)} maxLength={400} />
                 <label className={styles.consent}><input type="checkbox" name="shareLocation" value="yes" required defaultChecked={initial?.shareLocation} /> Share the meeting location with the advocate you choose.</label>
-                {coords && <label className={styles.consent}><input type="checkbox" name="allowRouting" value="yes" defaultChecked={initial?.allowRouting} /> Allow road routing after acceptance.</label>}
+                {coords && <label className={styles.consent}><input type="checkbox" name="allowRouting" value="yes" defaultChecked={initial?.allowRouting ?? true} /> Allow road routing after acceptance.</label>}
               </>}
               <InputField name="offerPkr" label="Optional consultation offer (PKR)" type="number" min={500} max={1000000} step={1}
                 value={offerPkr} onChange={e => setOfferPkr(e.target.value)} />

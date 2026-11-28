@@ -98,7 +98,7 @@ class LocationProviders:
         points = (f"{origin.longitude:.6f},{origin.latitude:.6f};"
                   f"{destination.longitude:.6f},{destination.latitude:.6f}")
         data = self._get(f"{self.osrm.rstrip('/')}/route/v1/driving/{points}", {
-            "overview": "simplified", "geometries": "geojson", "alternatives": "false", "steps": "false",
+            "overview": "full", "geometries": "geojson", "alternatives": "false", "steps": "false",
         }, route=True)
         if data.get("code") in {"NoRoute", "NoSegment"}:
             raise HTTPException(404, "ROAD_ROUTE_NOT_FOUND")

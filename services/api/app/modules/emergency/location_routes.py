@@ -64,9 +64,12 @@ def road_route(request: Request, user: CurrentUser, db: Db, requestId: UUID):
     db.rollback()
     route = request.app.state.location_providers.route(position, destination)
     # Recheck permissions and freshness after the outbound call, which holds no DB lock.
-    coordination(db, requestId, user)
-    if fresh_position(db, requestId) != position:
-        raise HTTPException(409, "LAWYER_POSITION_CHANGED")
+    _, latest_meeting = coordination(db, requestId, user)
+    latest_pos = fresh_position(db, requestId)
+    if latest_pos is None:
+        raise HTTPException(409, "LAWYER_POSITION_UNAVAILABLE")
+    if not latest_meeting.allow_routing or not latest_pos.allowRouting:
+        raise HTTPException(403, "ROUTING_CONSENT_REQUIRED")
     return route
 
 

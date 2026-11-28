@@ -399,8 +399,36 @@ def accept(db,row,user):
     row=jump(db,row,"ACTIVE",user,False)
     if row.mode=="ON_SITE":
         save_progress(db,row,user,"PREPARING")
+        seed_trip_position(db,row)
     publish(db,row)
     return row
+
+
+def seed_trip_position(db,row):
+    if row.mode != "ON_SITE":
+        return
+    if not db.scalar(text("""
+        SELECT tracking_confirmed_at IS NOT NULL FROM wakeelnow.urgent_meetings
+        WHERE request_id=:id AND revoked_at IS NULL
+    """), {"id": row.id}):
+        return
+    pres = db.execute(text("""
+        SELECT latitude, longitude, accuracy_m FROM wakeelnow.urgent_presence
+        WHERE lawyer_id=:lawyer AND latitude IS NOT NULL AND longitude IS NOT NULL
+          AND heartbeat_at > clock_timestamp() - interval '5 minutes'
+          AND location_updated_at > clock_timestamp() - interval '30 minutes'
+    """), {"lawyer": row.lawyer_id}).mappings().one_or_none()
+    if not pres:
+        return
+    db.execute(text("""
+        INSERT INTO wakeelnow.urgent_positions
+            (request_id, sharing_id, allow_routing, latitude, longitude, accuracy_m, observed_at, captured_at, version)
+        VALUES
+            (:id, gen_random_uuid(), true, :lat, :lon, LEAST(1000, GREATEST(0, COALESCE(:acc, 25))),
+             clock_timestamp() - interval '15 seconds', clock_timestamp() - interval '5 seconds',
+             nextval('wakeelnow.urgent_position_versions'))
+        ON CONFLICT (request_id) DO NOTHING
+    """), {"id": row.id, "lat": pres.latitude, "lon": pres.longitude, "acc": pres.accuracy_m})
 
 
 def save_progress(db,row,lawyer,step):
@@ -516,6 +544,34 @@ def heartbeat(db,user,coords=None):
         WHERE EXCLUDED.latitude IS NOT NULL
            OR wakeelnow.urgent_presence.heartbeat_at<clock_timestamp()-interval '10 seconds'
     """), {"id":user.id,"lat":lat,"lon":lon,"acc":acc})
+    if written.rowcount:
+        synced = db.execute(text("""
+            UPDATE wakeelnow.urgent_positions p
+            SET latitude=h.latitude,
+                longitude=h.longitude,
+                accuracy_m=LEAST(1000, GREATEST(0, COALESCE(h.accuracy_m, p.accuracy_m, 25))),
+                observed_at=clock_timestamp(),
+                captured_at=clock_timestamp(),
+                version=nextval('wakeelnow.urgent_position_versions')
+            FROM wakeelnow.urgent_requests r
+            JOIN wakeelnow.urgent_presence h ON h.lawyer_id=r.lawyer_id
+            JOIN wakeelnow.urgent_meetings m ON m.request_id=r.id
+            WHERE p.request_id=r.id
+              AND r.lawyer_id=:id
+              AND r.state='ACTIVE'
+              AND r.mode='ON_SITE'
+              AND m.revoked_at IS NULL
+              AND m.tracking_confirmed_at IS NOT NULL
+              AND p.sharing_id IS NOT NULL
+              AND h.latitude IS NOT NULL
+              AND h.longitude IS NOT NULL
+              AND h.location_updated_at IS NOT NULL
+              AND (p.observed_at IS NULL OR h.location_updated_at > p.observed_at)
+              AND (p.observed_at IS NULL OR p.observed_at < clock_timestamp() - interval '15 seconds')
+            RETURNING r.id, r.client_id, r.lawyer_id, p.version
+        """), {"id": user.id}).all()
+        for synced_row in synced:
+            publish(db, synced_row, event="position", version=synced_row.version)
     result=presence(db,user)
     if not written.rowcount and not result["accepting"]:
         raise HTTPException(409,"URGENT_OPT_IN_REQUIRED")
@@ -966,6 +1022,7 @@ def choose_offer(db, user, intake_id, offer_id, data):
             "allow_routing": intake_row.allow_routing,
         })
         save_progress(db, req_row, offer.lawyer_id, "PREPARING")
+        seed_trip_position(db, req_row)
 
     for index, state in enumerate(("DRAFT", "SEARCHING", "LAWYER_SELECTED", "PENDING_ACCEPTANCE"), 1):
         record(db, req_row, state, user.id, index)

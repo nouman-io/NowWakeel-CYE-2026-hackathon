@@ -4,7 +4,78 @@ export type Position = Coordinates & { expiresAt: string; observedAt: string; ac
 export type RoadRoute = {
   distanceKm: number; durationSeconds: number;
   geometry: { type: "LineString"; coordinates: [number, number][] };
+  approximate?: boolean;
 };
+
+export function haversineKm(a: Coordinates, b: Coordinates): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(b.latitude - a.latitude);
+  const dLon = toRad(b.longitude - a.longitude);
+  const sinLat = Math.sin(dLat / 2);
+  const sinLon = Math.sin(dLon / 2);
+  const h =
+    sinLat * sinLat +
+    Math.cos(toRad(a.latitude)) * Math.cos(toRad(b.latitude)) * sinLon * sinLon;
+  return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+export function directRouteFallback(origin: Coordinates, destination: Coordinates): RoadRoute {
+  const distanceKm = Math.round(haversineKm(origin, destination) * 100) / 100;
+  return {
+    distanceKm,
+    durationSeconds: Math.max(60, Math.round((distanceKm / 30) * 3600)),
+    geometry: {
+      type: "LineString",
+      coordinates: [
+        [origin.longitude, origin.latitude],
+        [destination.longitude, destination.latitude],
+      ],
+    },
+    approximate: true,
+  };
+}
+
+export async function osrmBrowserFallback(
+  origin: Coordinates,
+  destination: Coordinates,
+  signal?: AbortSignal,
+): Promise<RoadRoute> {
+  const controller = new AbortController();
+  const timeoutId = globalThis.setTimeout(() => controller.abort(), 6500);
+  const onAbort = () => controller.abort();
+  signal?.addEventListener("abort", onAbort, { once: true });
+  try {
+    const points = `${origin.longitude.toFixed(6)},${origin.latitude.toFixed(6)};${destination.longitude.toFixed(6)},${destination.latitude.toFixed(6)}`;
+    const url = `https://router.project-osrm.org/route/v1/driving/${points}?overview=full&geometries=geojson&alternatives=false&steps=false`;
+    const upstream = await fetch(url, { signal: controller.signal, cache: "no-store" });
+    if (!upstream.ok) {
+      throw new LocationRequestError(locationErrors.LOCATION_PROVIDER_UNAVAILABLE, upstream.status, "LOCATION_PROVIDER_UNAVAILABLE");
+    }
+    const data = (await upstream.json().catch(() => null)) as {
+      code?: string;
+      routes?: { distance?: number; duration?: number; geometry?: { type?: string; coordinates?: unknown[] } }[];
+    } | null;
+    const first = data?.code === "Ok" && Array.isArray(data.routes) ? data.routes[0] : null;
+    const coords = first?.geometry?.type === "LineString" && Array.isArray(first.geometry.coordinates)
+      ? first.geometry.coordinates.filter(
+          (pt): pt is [number, number] =>
+            Array.isArray(pt) && pt.length >= 2 && typeof pt[0] === "number" && typeof pt[1] === "number" &&
+            Number.isFinite(pt[0]) && Number.isFinite(pt[1]),
+        )
+      : null;
+    if (!first || typeof first.distance !== "number" || typeof first.duration !== "number" || !coords || coords.length < 2) {
+      throw new LocationRequestError(locationErrors.ROAD_ROUTE_NOT_FOUND, 404, "ROAD_ROUTE_NOT_FOUND");
+    }
+    return {
+      distanceKm: first.distance / 1000,
+      durationSeconds: first.duration,
+      geometry: { type: "LineString", coordinates: coords },
+    };
+  } finally {
+    globalThis.clearTimeout(timeoutId);
+    signal?.removeEventListener("abort", onAbort);
+  }
+}
 
 export const locationErrors: Record<string, string> = {
   MAPTILER_NOT_CONFIGURED: "Address search is unavailable. Use GPS, a map pin, or your service area.",

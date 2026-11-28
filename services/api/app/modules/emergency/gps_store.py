@@ -37,6 +37,7 @@ def confirm(db, row):
         WHERE request_id=:id AND tracking_confirmed_at IS NULL
     """), {"id": row.id})
     if changed.rowcount:
+        service.seed_trip_position(db, row)
         announce(db, row)
 
 
@@ -69,8 +70,16 @@ def start(db, row, routing):
         INSERT INTO wakeelnow.urgent_positions(request_id,sharing_id,allow_routing,version)
         VALUES (:id,:sharing,:routing,nextval('wakeelnow.urgent_position_versions'))
         ON CONFLICT (request_id) DO UPDATE SET sharing_id=excluded.sharing_id,
-          allow_routing=excluded.allow_routing,captured_at=clock_timestamp(),
-          latitude=NULL,longitude=NULL,observed_at=NULL,accuracy_m=NULL,version=excluded.version
+          allow_routing=excluded.allow_routing,
+          captured_at=CASE
+            WHEN wakeelnow.urgent_positions.observed_at IS NULL THEN clock_timestamp()
+            ELSE clock_timestamp() - interval '5 seconds'
+          END,
+          latitude=COALESCE(wakeelnow.urgent_positions.latitude, excluded.latitude),
+          longitude=COALESCE(wakeelnow.urgent_positions.longitude, excluded.longitude),
+          observed_at=COALESCE(wakeelnow.urgent_positions.observed_at, excluded.observed_at),
+          accuracy_m=COALESCE(wakeelnow.urgent_positions.accuracy_m, excluded.accuracy_m),
+          version=excluded.version
         RETURNING version
     """), {"id": row.id, "sharing": sharing, "routing": routing})
     announce(db, row, version)

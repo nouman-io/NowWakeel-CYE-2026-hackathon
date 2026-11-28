@@ -91,8 +91,8 @@
 .emergency-trip-map { --urgent-map-height: clamp(25rem, 58vw, 49rem); }
 .emergency-trip-map [aria-label="Interactive map"] { border-radius: .55rem; }
 .emergency-tracking-legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; font-size: .85rem; font-weight: 650; }
-.emergency-tracking-legend span:first-child { color: #9f1e26; }
-.emergency-tracking-legend span:last-child { color: #765800; }
+.emergency-tracking-legend span:first-child { color: #059669; }
+.emergency-tracking-legend span:last-child { color: #111827; }
 @media (max-width: 52rem) {
   .emergency-trip-grid { grid-template-columns: minmax(0, 1fr); }
   .emergency-trip-map { --urgent-map-height: clamp(20rem, 75vw, 32rem); }
@@ -168,7 +168,7 @@
   background: #ffbf00;
   box-shadow: 0 0 0 8px #ffc51566, 0 2px 5px #6c4b0044;
 }
-.dispatch-advocate-pin, .tracking-lawyer-pin {
+.dispatch-advocate-pin {
   display: grid;
   place-items: center;
   width: 31px;
@@ -185,10 +185,77 @@
   box-shadow: 0 0 0 5px #22c55e44, 0 2px 8px #1725374a;
 }
 .tracking-lawyer-pin {
-  width: 34px;
-  height: 34px;
-  border: 2.5px solid #f5c518;
-  box-shadow: 0 0 0 6px #f5c5184d, 0 3px 10px #141b2b55;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.tracking-lawyer-pulse {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.tracking-lawyer-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px 4px 5px;
+  background: #111827;
+  color: #ffffff;
+  border: 2px solid #f5c518;
+  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.38);
+  white-space: nowrap;
+}
+.tracking-lawyer-logo {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: #1f2937;
+}
+.tracking-lawyer-wordmark {
+  font-family: Manrope, Inter, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #f5c518;
+}
+.tracking-lawyer-tip {
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #f5c518;
+}
+.tracking-meeting-pin {
+  display: block;
+  filter: drop-shadow(0 3px 8px rgba(17, 24, 39, 0.35));
+  cursor: pointer;
+}
+.tracking-distance-pill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  background: rgba(17, 24, 39, 0.92);
+  color: #ffffff;
+  border: 1.5px solid #f5c518;
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: 0 4px 16px rgba(17, 24, 39, 0.25);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
 }
 .dispatch-client-pin {
   width: 18px;
