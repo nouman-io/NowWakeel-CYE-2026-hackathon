@@ -32,14 +32,15 @@ function readPresencePin(): Coordinates | null {
   return null;
 }
 
-export function CoordinationMap({ requestId, viewer, meeting, tracking = false }: {
-  requestId: string; viewer: "client" | "lawyer"; meeting: Coordinates | null; tracking?: boolean;
+export function CoordinationMap({ requestId, viewer, meeting, tracking = false, initialLawyer = null }: {
+  requestId: string; viewer: "client" | "lawyer"; meeting: Coordinates | null; tracking?: boolean; initialLawyer?: Coordinates | null;
 }) {
   const query = useMemo(() => new URLSearchParams({ requestId }), [requestId]);
   const [position, setPosition] = useState<PositionView | null>(null);
   const [route, setRoute] = useState<RoadRoute | null>(null);
   const routed = useRef<{ point: Coordinates; at: number; refresh: number } | null>(null);
   const stopWatch = useRef<(() => void) | null>(null);
+  const stopKeepalive = useRef<(() => void) | null>(null);
   const activeSharingId = useRef<string | null>(null);
   const generation = useRef(0);
   const [sharing, setSharing] = useState(false);
@@ -52,11 +53,11 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
   const [requested, setRequested] = useState(Boolean(tracking));
   const [showRoute, setShowRoute] = useState(true);
   const [refresh, setRefresh] = useState(0);
-  const [allowRouting, setAllowRouting] = useState(Boolean(meeting));
+  const [allowRouting, setAllowRouting] = useState(Boolean(meeting ?? true));
   const [busy, setBusy] = useState(false);
   const autoStarted = useRef(false);
   useEffect(()=>{
-    const stop=()=>{generation.current++;stopWatch.current?.();stopWatch.current=null;activeSharingId.current=null};
+    const stop=()=>{generation.current++;stopKeepalive.current?.();stopKeepalive.current=null;stopWatch.current?.();stopWatch.current=null;activeSharingId.current=null};
     const leave=()=>{stop();setSharing(false);setBusy(false)};
     const disconnected=()=>setOffline(true);
     const connected=()=>setOffline(false);
@@ -140,7 +141,7 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
     const point=position?.lawyer;
     if (!routeEnabled || !canRoute || !point || !meeting || offline) {routed.current=null;return}
     const previous=routed.current;
-    if(previous?.refresh===refresh && Date.now()-previous.at<20_000 && movement(previous.point,point)<50)return;
+    if(route && !route.approximate && previous?.refresh===refresh && Date.now()-previous.at<15_000 && movement(previous.point,point)<40)return;
     const controller = new AbortController();
     locationRequest<RoadRoute>("route", query, { signal: controller.signal }).then((result) => {
       if (!controller.signal.aborted) { routed.current={point,at:Date.now(),refresh};setRoute(result); setRouteStatus("") }
@@ -158,13 +159,15 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
       }
     });
     return () => controller.abort();
-  }, [routeEnabled, canRoute, meeting, position, offline, query, refresh]);
+  }, [routeEnabled, canRoute, meeting, position, offline, query, refresh, route]);
 
   const publishPin = useCallback(async (point: Coordinates) => {
     if (offline || needsConsent) return;
     setBusy(true);
     setSharingStatus("");
     try {
+      stopKeepalive.current?.();
+      stopKeepalive.current = null;
       let sharingId = activeSharingId.current;
       if (!sharingId) {
         const created = await locationRequest<{ sharingId: string }>("position", query, {
@@ -175,6 +178,8 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
         sharingId = created.sharingId;
         activeSharingId.current = sharingId;
         stopWatch.current = () => {
+          stopKeepalive.current?.();
+          stopKeepalive.current = null;
           const currentId = activeSharingId.current;
           activeSharingId.current = null;
           if (currentId) {
@@ -185,18 +190,27 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
           }
         };
       }
-      const updated = await locationRequest<PositionView>("position", query, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          latitude: point.latitude,
-          longitude: point.longitude,
-          sharingId,
-          observedAt: new Date().toISOString(),
-          accuracyM: 25,
-        }),
-      });
-      setPosition(updated);
+      const pushPinFix = async () => {
+        if (!sharingId) return null;
+        return await locationRequest<PositionView>("position", query, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            latitude: point.latitude,
+            longitude: point.longitude,
+            sharingId,
+            observedAt: new Date().toISOString(),
+            accuracyM: 25,
+          }),
+        });
+      };
+      const updated = await pushPinFix();
+      if (updated) setPosition(updated);
+      const timer = window.setInterval(() => {
+        if (document.visibilityState !== "visible" || !navigator.onLine || !activeSharingId.current) return;
+        void pushPinFix().then((pos) => { if (pos) setPosition(pos); }).catch(() => {});
+      }, 25_000);
+      stopKeepalive.current = () => window.clearInterval(timer);
       setSharing(true);
       setPinMode(false);
       setSharingStatus("Pinned location active for client route tracking.");
@@ -210,6 +224,8 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
   async function share(stop=false, auto=false) {
     if(stop){
       generation.current++;
+      stopKeepalive.current?.();
+      stopKeepalive.current=null;
       stopWatch.current?.();
       stopWatch.current=null;
       activeSharingId.current=null;
@@ -257,11 +273,11 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
           setSharingStatus("Sharing live GPS while this page is visible.");
           return;
         } catch {
-          // Fall back to saved driver-console pin or manual map pin if GPS is unavailable.
+          // Fall back to saved driver-console pin, server presence, or manual map pin if GPS is unavailable.
         }
       }
       if (generation.current !== attempt) return;
-      const savedPin = readPresencePin();
+      const savedPin = readPresencePin() ?? initialLawyer;
       if (savedPin) {
         await publishPin(savedPin);
         return;

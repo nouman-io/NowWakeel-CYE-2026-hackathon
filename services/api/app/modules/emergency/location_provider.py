@@ -35,6 +35,12 @@ class RoadRoute(BaseModel):
     geometry: LineString
 
 
+PUBLIC_OSRM_FALLBACKS = (
+    "https://router.project-osrm.org",
+    "https://routing.openstreetmap.de/routed-car",
+)
+
+
 class LocationProviders:
     def __init__(self, http: httpx.Client, key: str | None, osrm: str | None):
         self.http = http
@@ -43,7 +49,7 @@ class LocationProviders:
 
     def _get(self, url: str, params: dict, *, route=False):
         try:
-            response = self.http.get(url, params=params)
+            response = self.http.get(url, params=params, headers={"User-Agent": "WakeelNow/1.0"})
             if response.status_code == 429:
                 raise HTTPException(429, "LOCATION_PROVIDER_RATE_LIMIT")
             if not route and response.status_code in {401, 403}:
@@ -97,16 +103,33 @@ class LocationProviders:
             raise HTTPException(503, "OSRM_NOT_CONFIGURED")
         points = (f"{origin.longitude:.6f},{origin.latitude:.6f};"
                   f"{destination.longitude:.6f},{destination.latitude:.6f}")
-        data = self._get(f"{self.osrm.rstrip('/')}/route/v1/driving/{points}", {
-            "overview": "full", "geometries": "geojson", "alternatives": "false", "steps": "false",
-        }, route=True)
-        if data.get("code") in {"NoRoute", "NoSegment"}:
-            raise HTTPException(404, "ROAD_ROUTE_NOT_FOUND")
-        try:
-            if data.get("code") != "Ok":
-                raise ValueError
-            route = data["routes"][0]
-            return RoadRoute(distanceKm=float(route["distance"]) / 1000,
-                             durationSeconds=route["duration"], geometry=route["geometry"])
-        except (ValidationError, KeyError, ValueError, TypeError, IndexError):
-            raise HTTPException(503, "LOCATION_PROVIDER_UNAVAILABLE") from None
+        candidates = [self.osrm.rstrip("/")]
+        for fallback in PUBLIC_OSRM_FALLBACKS:
+            normalized = fallback.rstrip("/")
+            if normalized not in candidates:
+                candidates.append(normalized)
+
+        last_error: HTTPException | None = None
+        for base_url in candidates:
+            try:
+                data = self._get(f"{base_url}/route/v1/driving/{points}", {
+                    "overview": "full", "geometries": "geojson", "alternatives": "false", "steps": "false",
+                }, route=True)
+            except HTTPException as exc:
+                if exc.status_code == 404:
+                    raise
+                last_error = exc
+                continue
+            if data.get("code") in {"NoRoute", "NoSegment"}:
+                raise HTTPException(404, "ROAD_ROUTE_NOT_FOUND")
+            try:
+                if data.get("code") != "Ok":
+                    raise ValueError
+                route = data["routes"][0]
+                return RoadRoute(distanceKm=float(route["distance"]) / 1000,
+                                 durationSeconds=route["duration"], geometry=route["geometry"])
+            except (ValidationError, KeyError, ValueError, TypeError, IndexError):
+                last_error = HTTPException(503, "LOCATION_PROVIDER_UNAVAILABLE")
+                continue
+
+        raise last_error or HTTPException(503, "LOCATION_PROVIDER_UNAVAILABLE")

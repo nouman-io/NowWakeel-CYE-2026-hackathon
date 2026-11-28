@@ -24,9 +24,9 @@ def announce(db, row, version=None):
 def current(db, key):
     data = db.execute(text("""
         SELECT latitude,longitude,observed_at AS "observedAt",accuracy_m AS "accuracyM",
-               observed_at+interval '90 seconds' AS "expiresAt",allow_routing AS "allowRouting",version
+               observed_at+interval '5 minutes' AS "expiresAt",allow_routing AS "allowRouting",version
         FROM wakeelnow.urgent_positions
-        WHERE request_id=:id AND observed_at>clock_timestamp()-interval '90 seconds'
+        WHERE request_id=:id AND observed_at>clock_timestamp()-interval '5 minutes'
     """), {"id": key}).mappings().one_or_none()
     return GpsPosition(**data) if data else None
 
@@ -44,22 +44,22 @@ def confirm(db, row):
 def clear_stale(db, key):
     db.execute(text("""
         DELETE FROM wakeelnow.urgent_positions
-        WHERE request_id=:id AND captured_at<=clock_timestamp()-interval '5 minutes'
+        WHERE request_id=:id AND captured_at<=clock_timestamp()-interval '15 minutes'
     """), {"id": key})
     db.execute(text("""
         UPDATE wakeelnow.urgent_positions SET latitude=NULL,longitude=NULL,accuracy_m=NULL,observed_at=NULL
-        WHERE request_id=:id AND observed_at<=clock_timestamp()-interval '90 seconds'
+        WHERE request_id=:id AND observed_at<=clock_timestamp()-interval '5 minutes'
     """), {"id": key})
 
 
 def purge_stale_positions(db):
     db.execute(text("""
         DELETE FROM wakeelnow.urgent_positions
-        WHERE captured_at<=clock_timestamp()-interval '5 minutes'
+        WHERE captured_at<=clock_timestamp()-interval '15 minutes'
     """))
     db.execute(text("""
         UPDATE wakeelnow.urgent_positions SET latitude=NULL,longitude=NULL,accuracy_m=NULL,observed_at=NULL
-        WHERE observed_at<=clock_timestamp()-interval '90 seconds'
+        WHERE observed_at<=clock_timestamp()-interval '5 minutes'
     """))
     db.commit()
 
@@ -88,13 +88,13 @@ def start(db, row, routing):
 
 def sample(db, row, data):
     now = service.clock(db)
-    if not now-timedelta(seconds=30) <= data.observedAt <= now+timedelta(seconds=5):
+    if not now-timedelta(seconds=60) <= data.observedAt <= now+timedelta(seconds=15):
         raise HTTPException(422, "GPS_SAMPLE_STALE")
     last = db.execute(text("""
         SELECT observed_at,captured_at FROM wakeelnow.urgent_positions
         WHERE request_id=:id AND sharing_id=:sharing
     """), {"id": row.id, "sharing": data.sharingId}).one_or_none()
-    if last is None or now-last.captured_at >= timedelta(minutes=5):
+    if last is None or now-last.captured_at >= timedelta(minutes=15):
         raise HTTPException(409, "GPS_SHARING_ENDED")
     if last.observed_at is not None and (
         data.observedAt <= last.observed_at or now-last.captured_at < timedelta(seconds=3)

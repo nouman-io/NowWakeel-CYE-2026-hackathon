@@ -71,7 +71,7 @@ function createJusticePin(responded = false, live = false): HTMLDivElement {
       ? "dispatch-advocate-pin dispatch-advocate-pin--responded"
       : "dispatch-advocate-pin";
   if (live) {
-    el.innerHTML = `<svg class="tracking-lawyer-pulse" data-wakeel-svg="" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#ffb20e" fill-opacity="0.22" stroke="#ffb20e" stroke-width="1.5"/></svg><span class="tracking-lawyer-badge"><span class="tracking-lawyer-logo"><img src="/brand/wakeelnow-w-dark.svg" width="19" height="11" alt="" aria-hidden="true"/></span><span class="tracking-lawyer-wordmark">WakeelNow</span></span><span class="tracking-lawyer-tip" aria-hidden="true"></span>`;
+    el.innerHTML = `<svg class="tracking-lawyer-pulse" data-wakeel-svg="" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#ffb20e" fill-opacity="0.24" stroke="#ffb20e" stroke-width="1.5"/></svg><span class="tracking-lawyer-badge"><span class="tracking-lawyer-logo" aria-hidden="true"><svg data-wakeel-svg="" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffb20e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2-5h11l4 5v5h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg></span><span class="tracking-lawyer-wordmark">Advocate</span></span><span class="tracking-lawyer-tip" aria-hidden="true"></span>`;
     return el;
   }
   el.innerHTML = `<svg data-wakeel-svg="" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
@@ -93,6 +93,7 @@ export function LocationMap({
   selectedClientRequestId,
   onSelectClientRequest,
   radiusKm,
+  radiusCenter,
   route,
   onPick,
   tracking = false,
@@ -107,6 +108,7 @@ export function LocationMap({
   selectedClientRequestId?: string | null;
   onSelectClientRequest?: (id: string) => void;
   radiusKm?: number | null;
+  radiusCenter?: Coordinates | null;
   route?: RoadRoute | null;
   onPick?: (point: Coordinates) => void;
   tracking?: boolean;
@@ -185,7 +187,7 @@ export function LocationMap({
         if (!useOsm && tileKey) {
           setReady(false);
           setUseOsm(true);
-        } else {
+        } else if (!instance.loaded()) {
           setFailed(true);
         }
       });
@@ -248,10 +250,13 @@ export function LocationMap({
       bounds.extend([req.longitude, req.latitude]);
       hasBounds = true;
     }
-    if (meeting && radiusKm) {
-      const poly = circlePolygon(meeting, radiusKm);
+    const hasRoute = Boolean(route?.geometry?.coordinates && route.geometry.coordinates.length >= 2);
+    const circleCenter = radiusCenter ?? meeting;
+    if (!hasRoute && circleCenter && radiusKm) {
+      const poly = circlePolygon(circleCenter, radiusKm);
       for (const pt of (poly.features[0]?.geometry as GeoJSON.Polygon | undefined)?.coordinates[0] ?? []) {
         bounds.extend(pt as [number, number]);
+        hasBounds = true;
       }
     }
     for (const point of route?.geometry?.coordinates ?? []) {
@@ -259,14 +264,14 @@ export function LocationMap({
       hasBounds = true;
     }
 
-    if (hasBounds && ((meeting && (lawyer || (nearbyLawyers?.length ?? 0) > 0 || radiusKm)) || (lawyer && (meeting || (clientRequests?.length ?? 0) > 0)) || ((clientRequests?.length ?? 0) > 0))) {
-      instance.fitBounds(bounds, { padding: 48, maxZoom: 14, duration });
+    if (hasBounds && (hasRoute || (meeting && (lawyer || (nearbyLawyers?.length ?? 0) > 0 || radiusKm)) || (lawyer && (meeting || (clientRequests?.length ?? 0) > 0 || radiusKm)) || ((clientRequests?.length ?? 0) > 0))) {
+      instance.fitBounds(bounds, { padding: hasRoute ? 58 : 48, maxZoom: hasRoute ? 15 : 14, duration });
     } else if (meeting) {
       instance.easeTo({ center: [meeting.longitude, meeting.latitude], zoom: 14, duration });
     } else if (lawyer) {
       instance.easeTo({ center: [lawyer.longitude, lawyer.latitude], zoom: 13, duration });
     }
-  }, [ready, meeting, lawyer, nearbyLawyers, clientRequests, radiusKm, route]);
+  }, [ready, meeting, lawyer, nearbyLawyers, clientRequests, radiusKm, radiusCenter, route]);
 
   useEffect(() => {
     const instance = map.current;
@@ -279,14 +284,14 @@ export function LocationMap({
       // 1. Meeting / Client Pin
       if (meeting) {
         if (!meetingMarkerRef.current) {
-          const element = dispatch
-            ? (() => {
-                const div = document.createElement("div");
-                div.className = "dispatch-selected-pin";
-                return div;
-              })()
-            : tracking
-              ? createMeetingPin()
+          const element = tracking
+            ? createMeetingPin()
+            : dispatch
+              ? (() => {
+                  const div = document.createElement("div");
+                  div.className = "dispatch-selected-pin";
+                  return div;
+                })()
               : undefined;
           const marker = new Marker({
             element,
@@ -428,8 +433,9 @@ export function LocationMap({
       }
 
       // 5. Search Radius GeoJSON Layer
-      const radiusCollection: GeoJSON.FeatureCollection = meeting && radiusKm
-        ? circlePolygon(meeting, radiusKm)
+      const circleCenter = radiusCenter ?? meeting;
+      const radiusCollection: GeoJSON.FeatureCollection = circleCenter && radiusKm
+        ? circlePolygon(circleCenter, radiusKm)
         : { type: "FeatureCollection", features: [] };
       const radiusSource = instance.getSource<GeoJSONSource>("urgent-radius");
       if (radiusSource) {
@@ -470,14 +476,14 @@ export function LocationMap({
           type: "line",
           source: "urgent-road",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#ffffff", "line-width": 9, "line-opacity": 0.92 },
+          paint: { "line-color": "#ffffff", "line-width": 10, "line-opacity": 0.95 },
         });
         instance.addLayer({
           id: "urgent-road",
           type: "line",
           source: "urgent-road",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": tracking ? "#16a34a" : "#225baa", "line-width": 5.5 },
+          paint: { "line-color": "#0b182b", "line-width": 5.5 },
         });
       }
       const approxSource = instance.getSource<GeoJSONSource>("urgent-road-approx");
@@ -490,12 +496,18 @@ export function LocationMap({
           type: "line",
           source: "urgent-road-approx",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": tracking ? "#16a34a" : "#225baa", "line-width": 4.5, "line-dasharray": [2, 1.5] },
+          paint: { "line-color": "#0b182b", "line-width": 4.5, "line-dasharray": [2, 1.5] },
         });
       }
 
-      // 7. Auto-fit only on initial data appearance, radius change, or explicit Recenter
-      const fitSignature = `${Boolean(meeting)}-${Boolean(lawyer)}-${radiusKm ?? 0}-${(nearbyLawyers?.length ?? 0) > 0}-${(clientRequests?.length ?? 0) > 0}-${Boolean(route)}-${Boolean(route?.approximate)}-${mapLayout}`;
+      // 7. Auto-fit only on initial data appearance, target/route appearance, radius change, or explicit Recenter
+      const routeStart = route?.geometry?.coordinates?.[0];
+      const routeEnd = route?.geometry?.coordinates?.[route.geometry.coordinates.length - 1];
+      const routeSig = route && routeStart && routeEnd
+        ? `${routeStart[0].toFixed(3)},${routeStart[1].toFixed(3)}->${routeEnd[0].toFixed(3)},${routeEnd[1].toFixed(3)}:${route.approximate ? 1 : 0}`
+        : "";
+      const meetingSig = meeting ? `${meeting.latitude.toFixed(3)},${meeting.longitude.toFixed(3)}` : "";
+      const fitSignature = `${meetingSig}-${Boolean(lawyer)}-${radiusKm ?? 0}-${(nearbyLawyers?.length ?? 0) > 0}-${(clientRequests?.length ?? 0) > 0}-${routeSig}-${mapLayout}`;
       if (!hasFittedRef.current || lastFitSignatureRef.current !== fitSignature) {
         hasFittedRef.current = true;
         lastFitSignatureRef.current = fitSignature;
@@ -504,22 +516,22 @@ export function LocationMap({
     }).catch(() => { if (active) setFailed(true); });
 
     return () => { active = false; };
-  }, [ready, meeting, lawyer, nearbyLawyers, clientRequests, selectedClientRequestId, radiusKm, route, meetingDraggable, tracking, dispatch, mapLayout, fitCurrentBounds]);
+  }, [ready, meeting, lawyer, nearbyLawyers, clientRequests, selectedClientRequestId, radiusKm, radiusCenter, route, meetingDraggable, tracking, dispatch, mapLayout, fitCurrentBounds]);
 
   useEffect(() => {
-    if (!ready || !map.current || !selectedClientRequestId) return;
+    if (!ready || !map.current || !selectedClientRequestId || route || lawyer) return;
     const match = clientRequests?.find((item) => item.id === selectedClientRequestId);
     if (match) {
       map.current.easeTo({ center: [match.longitude, match.latitude], zoom: Math.max(map.current.getZoom(), 13), duration: 450 });
     }
-  }, [ready, selectedClientRequestId, clientRequests]);
+  }, [ready, selectedClientRequestId, clientRequests, route, lawyer]);
 
   const hasAnyPoint = Boolean(meeting || lawyer || (nearbyLawyers?.length ?? 0) > 0 || (clientRequests?.length ?? 0) > 0);
 
   return (
     <section className={dispatch ? "dispatch-location-map" : "emergency-map-wrap"} aria-label="Emergency location map">
       <div ref={container} aria-label="Interactive map" style={{ height: "var(--urgent-map-height, 340px)", maxWidth: "100%" }} />
-      {ready && tracking && distanceSummary && (
+      {ready && distanceSummary && (
         <div className="tracking-distance-pill" role="status" aria-live="polite">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffb20e" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />

@@ -77,6 +77,30 @@ export async function osrmBrowserFallback(
   }
 }
 
+export async function fetchPreviewRoute(
+  origin: Coordinates,
+  destination: Coordinates,
+  signal?: AbortSignal,
+): Promise<RoadRoute> {
+  const query = new URLSearchParams({
+    originLat: origin.latitude.toFixed(6),
+    originLon: origin.longitude.toFixed(6),
+    destLat: destination.latitude.toFixed(6),
+    destLon: destination.longitude.toFixed(6),
+  });
+  try {
+    return await locationRequest<RoadRoute>("route-preview", query, { signal });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    try {
+      return await osrmBrowserFallback(origin, destination, signal);
+    } catch {
+      if (signal?.aborted) throw error;
+      return directRouteFallback(origin, destination);
+    }
+  }
+}
+
 export const locationErrors: Record<string, string> = {
   MAPTILER_NOT_CONFIGURED: "Address search is unavailable. Use GPS, a map pin, or your service area.",
   MAPTILER_CREDENTIALS_REJECTED: "The configured MapTiler key was rejected. Use GPS, a map pin, or your service area.",

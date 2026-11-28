@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { InputField, SelectField, TextField } from "@/components/form-fields";
 import { PakistanLocationFields } from "@/components/pakistan-location-fields";
@@ -62,6 +62,8 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
   );
   const [gps, setGps] = useState("");
   const [onlineLawyers, setOnlineLawyers] = useState<OnlineLawyerPin[]>([]);
+  const [allowRouting, setAllowRouting] = useState(initial?.allowRouting ?? true);
+  const removedPinRef = useRef(false);
 
   useEffect(() => {
     if (coords) return;
@@ -105,12 +107,27 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
       }))
   ), [onlineLawyers]);
 
+  async function resolveFallbackPin(queryText: string) {
+    if (coords || removedPinRef.current || queryText.trim().length < 2) return;
+    try {
+      const results = await geocodePlaces("search", new URLSearchParams({ q: queryText.trim() }));
+      if (!removedPinRef.current && results[0]) {
+        setCoords({ latitude: results[0].latitude, longitude: results[0].longitude });
+        setPlaceLabel((prev) => prev || results[0].label);
+        setGps("Location pinned for turn-by-turn routing. Drag the pin to refine.");
+      }
+    } catch {
+      // Optional auto-pin; user can still pick a pin on the map manually.
+    }
+  }
+
   async function locate() {
     setLocating(true);
     setGps("Detecting your current location…");
     try {
       const point = await deviceLocation();
       const nextCoords = { latitude: point.latitude, longitude: point.longitude };
+      removedPinRef.current = false;
       setCoords(nextCoords);
       setPlaceLabel("Current location");
       setGps("GPS location selected. Review the service area before searching.");
@@ -144,6 +161,7 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
     const match = punjabLocation(place.district ?? "") ?? punjabLocation(place.city ?? "");
     if (match) setLocation(match);
     if (mode === "ON_SITE" || !address.trim()) setAddress(place.label);
+    removedPinRef.current = false;
     setCoords({ latitude: place.latitude, longitude: place.longitude });
     setPlaceLabel(place.label);
     setPlaces([]);
@@ -151,6 +169,7 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
   }
 
   function pickFromMap(point: Coordinates) {
+    removedPinRef.current = false;
     setCoords(point);
     setPlaceLabel("Selected map pin");
     setGps("Search location selected. Choose your city or look up the pin address.");
@@ -236,11 +255,17 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
             <div className={styles.locationReview}>
               <h3>Service area</h3>
               <div className={styles.locationFields}>
-                <PakistanLocationFields initialCity={initialCity} value={location} onChange={setLocation} required compactLocationClassName={styles.locationRegion} />
+                <PakistanLocationFields initialCity={initialCity} value={location} onChange={(next) => {
+                  setLocation(next);
+                  if (mode === "ON_SITE" && !coords && !removedPinRef.current && next.district) {
+                    void resolveFallbackPin(`${address.trim() ? `${address.trim()}, ` : ""}${next.district}, Punjab, Pakistan`);
+                  }
+                }} required compactLocationClassName={styles.locationRegion} />
               </div>
               {coords && <div className="emergency-actions">
                 <button type="button" data-no-loading className={styles.secondary} disabled={busy} onClick={() => void lookup(true)}>Look up pin address</button>
                 <button type="button" data-no-loading className={styles.secondary} onClick={() => {
+                  removedPinRef.current = true;
                   setCoords(null);
                   setPlaceLabel("");
                   setGps("Pin removed. Matching will use the selected service area.");
@@ -274,9 +299,16 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
               <SelectField name="mode" label="Assistance mode" value={mode} required onChange={e => setMode(e.target.value)}
                 options={urgentModes.map(([value, label]) => ({ value, label }))} />
               {mode === "ON_SITE" && <>
-                <InputField label="Meeting address" name="address" required value={address} onChange={e => setAddress(e.target.value)} maxLength={400} />
-                <label className={styles.consent}><input type="checkbox" name="shareLocation" value="yes" required defaultChecked={initial?.shareLocation} /> Share the meeting location with the advocate you choose.</label>
-                {coords && <label className={styles.consent}><input type="checkbox" name="allowRouting" value="yes" defaultChecked={initial?.allowRouting ?? true} /> Allow road routing after acceptance.</label>}
+                <InputField label="Meeting address" name="address" required value={address}
+                  onChange={e => setAddress(e.target.value)}
+                  onBlur={() => {
+                    if (!coords && !removedPinRef.current && address.trim().length >= 4) {
+                      void resolveFallbackPin(`${address.trim()}, ${area || "Punjab"}, Pakistan`);
+                    }
+                  }}
+                  maxLength={400} />
+                <label className={styles.consent}><input type="checkbox" name="shareLocation" value="yes" required defaultChecked={initial?.shareLocation ?? true} /> Share the meeting location with the advocate you choose.</label>
+                {coords && <label className={styles.consent}><input type="checkbox" name="allowRouting" value="yes" checked={allowRouting} onChange={e => setAllowRouting(e.target.checked)} /> Allow road routing after acceptance.</label>}
               </>}
               <InputField name="offerPkr" label="Optional consultation offer (PKR)" type="number" min={500} max={1000000} step={1}
                 value={offerPkr} onChange={e => setOfferPkr(e.target.value)} />

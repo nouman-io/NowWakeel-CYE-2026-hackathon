@@ -56,7 +56,13 @@ export type Presence = {
   latitude: number | null; longitude: number | null; accuracyM: number | null;
   locationUpdatedAt: string | null; locationFresh: boolean;
 };
-export type RadarView = { presence: Presence; items: BroadcastFeedItem[] };
+export type ActiveTripSummary = {
+  requestId: string; intakeId: string; category: string; mode: string; state: string;
+  city: string; district: string | null; situation: string | null; amountMinor: number;
+  progress: string | null; meetingAddress: string | null;
+  clientLatitude: number | null; clientLongitude: number | null; allowRouting: boolean;
+};
+export type RadarView = { presence: Presence; items: BroadcastFeedItem[]; activeTrip?: ActiveTripSummary | null };
 
 export const intakeLookup = (id: string) => getCatalog<Intake>(`${urgentApi}/intakes/${id}`, true);
 export const dispatchLookup = (id: string) => getCatalog<DispatchView>(`${urgentApi}/intakes/${id}/dispatch`, true);

@@ -20,8 +20,15 @@ async function forward(request: Request, { params }: { params: Promise<{ operati
   }
   else if (operation === "position-consent" && request.method === "POST" && uuid.test(id)) {
     path = `/emergency/requests/${id}/position-consent`;
-  } else if (request.method === "GET" && ["search", "reverse", "route"].includes(operation)) {
-    const keys = operation === "search" ? ["q"] : operation === "reverse" ? ["latitude", "longitude"] : ["requestId"];
+  } else if (request.method === "GET" && ["search", "reverse", "route", "route-preview"].includes(operation)) {
+    const keys =
+      operation === "search"
+        ? ["q"]
+        : operation === "reverse"
+          ? ["latitude", "longitude"]
+          : operation === "route-preview"
+            ? ["originLat", "originLon", "destLat", "destLon"]
+            : ["requestId"];
     const fields = new URLSearchParams(keys.map((key) => [key, query.get(key) ?? ""]));
     path = `/locations/${operation}?${fields}`;
   } else return new Response(null, { status: 404 });

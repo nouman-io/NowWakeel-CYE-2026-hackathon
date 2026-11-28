@@ -205,19 +205,21 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 8px 4px 5px;
+  gap: 6px;
+  padding: 4px 9px 4px 5px;
+  border-radius: 999px;
   background: #0b182b;
   color: #ffffff;
   border: 2px solid #ffb20e;
-  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.38);
+  box-shadow: 0 6px 16px rgba(17, 24, 39, 0.42);
   white-space: nowrap;
 }
 .tracking-lawyer-logo {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
   background: #1f2937;
 }
 .tracking-lawyer-wordmark {

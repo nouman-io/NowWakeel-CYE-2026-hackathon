@@ -4,6 +4,7 @@ import { CaseLink } from "@/features/cases/case-link";
 import { fee } from "@/lib/catalog/format";
 import { updateRequest } from "./actions";
 import type { UrgentRequest } from "./api";
+import type { Coordinates } from "./locations";
 import { CallPanel } from "./call-panel";
 import { CancelUrgentDialog } from "./cancel-dialog";
 import { categoryLabel, modeLabel } from "./constants";
@@ -37,7 +38,7 @@ function StepAction({ row, label, operation, step }: { row: UrgentRequest; label
   );
 }
 
-export function LawyerTripView({ row }: { row: UrgentRequest }) {
+export function LawyerTripView({ row, initialLawyer = null }: { row: UrgentRequest; initialLawyer?: Coordinates | null }) {
   if (row.state !== "ACTIVE") {
     return (
       <>
@@ -117,7 +118,7 @@ export function LawyerTripView({ row }: { row: UrgentRequest }) {
 
           <section className="emergency-card emergency-trip-map" aria-label="Driver navigation map">
             {row.meeting ? (
-              <CoordinationMap requestId={row.id} viewer="lawyer" meeting={meeting} tracking />
+              <CoordinationMap requestId={row.id} viewer="lawyer" meeting={meeting} initialLawyer={initialLawyer} tracking />
             ) : (
               <p>Client meeting pin is unavailable. Use live chat to coordinate the meeting point.</p>
             )}

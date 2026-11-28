@@ -50,6 +50,20 @@ def reverse(request: Request, user: Client, latitude: Latitude, longitude: Longi
     return request.app.state.location_providers.geocode(f"{longitude:.6f},{latitude:.6f}", reverse=True)
 
 
+@router.get("/locations/route-preview", response_model=RoadRoute)
+def preview_road_route(
+    request: Request,
+    user: CurrentUser,
+    originLat: Latitude,
+    originLon: Longitude,
+    destLat: Latitude,
+    destLon: Longitude,
+):
+    origin = Coordinates(latitude=originLat, longitude=originLon)
+    destination = Coordinates(latitude=destLat, longitude=destLon)
+    return request.app.state.location_providers.route(origin, destination)
+
+
 @router.get("/locations/route", response_model=RoadRoute)
 def road_route(request: Request, user: CurrentUser, db: Db, requestId: UUID):
     _, meeting = coordination(db, requestId, user)

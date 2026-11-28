@@ -398,6 +398,11 @@ def accept(db,row,user):
     row=jump(db,row,"CONFIRMED",user,False)
     row=jump(db,row,"ACTIVE",user,False)
     if row.mode=="ON_SITE":
+        db.execute(text("""
+            UPDATE wakeelnow.urgent_meetings
+            SET tracking_confirmed_at=COALESCE(tracking_confirmed_at, clock_timestamp())
+            WHERE request_id=:id AND revoked_at IS NULL
+        """), {"id": row.id})
         save_progress(db,row,user,"PREPARING")
         seed_trip_position(db,row)
     publish(db,row)
@@ -415,8 +420,8 @@ def seed_trip_position(db,row):
     pres = db.execute(text("""
         SELECT latitude, longitude, accuracy_m FROM wakeelnow.urgent_presence
         WHERE lawyer_id=:lawyer AND latitude IS NOT NULL AND longitude IS NOT NULL
-          AND heartbeat_at > clock_timestamp() - interval '5 minutes'
-          AND location_updated_at > clock_timestamp() - interval '30 minutes'
+          AND (heartbeat_at > clock_timestamp() - interval '30 minutes'
+               OR location_updated_at > clock_timestamp() - interval '2 hours')
     """), {"lawyer": row.lawyer_id}).mappings().one_or_none()
     if not pres:
         return
@@ -425,7 +430,7 @@ def seed_trip_position(db,row):
             (request_id, sharing_id, allow_routing, latitude, longitude, accuracy_m, observed_at, captured_at, version)
         VALUES
             (:id, gen_random_uuid(), true, :lat, :lon, LEAST(1000, GREATEST(0, COALESCE(:acc, 25))),
-             clock_timestamp() - interval '15 seconds', clock_timestamp() - interval '5 seconds',
+             clock_timestamp(), clock_timestamp(),
              nextval('wakeelnow.urgent_position_versions'))
         ON CONFLICT (request_id) DO NOTHING
     """), {"id": row.id, "lat": pres.latitude, "lon": pres.longitude, "acc": pres.accuracy_m})
@@ -546,29 +551,51 @@ def heartbeat(db,user,coords=None):
     """), {"id":user.id,"lat":lat,"lon":lon,"acc":acc})
     if written.rowcount:
         synced = db.execute(text("""
-            UPDATE wakeelnow.urgent_positions p
-            SET latitude=h.latitude,
-                longitude=h.longitude,
-                accuracy_m=LEAST(1000, GREATEST(0, COALESCE(h.accuracy_m, p.accuracy_m, 25))),
-                observed_at=clock_timestamp(),
-                captured_at=clock_timestamp(),
-                version=nextval('wakeelnow.urgent_position_versions')
-            FROM wakeelnow.urgent_requests r
-            JOIN wakeelnow.urgent_presence h ON h.lawyer_id=r.lawyer_id
-            JOIN wakeelnow.urgent_meetings m ON m.request_id=r.id
-            WHERE p.request_id=r.id
-              AND r.lawyer_id=:id
-              AND r.state='ACTIVE'
-              AND r.mode='ON_SITE'
-              AND m.revoked_at IS NULL
-              AND m.tracking_confirmed_at IS NOT NULL
-              AND p.sharing_id IS NOT NULL
-              AND h.latitude IS NOT NULL
-              AND h.longitude IS NOT NULL
-              AND h.location_updated_at IS NOT NULL
-              AND (p.observed_at IS NULL OR h.location_updated_at > p.observed_at)
-              AND (p.observed_at IS NULL OR p.observed_at < clock_timestamp() - interval '15 seconds')
-            RETURNING r.id, r.client_id, r.lawyer_id, p.version
+            WITH synced AS (
+                INSERT INTO wakeelnow.urgent_positions
+                    (request_id, sharing_id, allow_routing, latitude, longitude, accuracy_m,
+                     observed_at, captured_at, version)
+                SELECT r.id,
+                       gen_random_uuid(),
+                       true,
+                       h.latitude,
+                       h.longitude,
+                       LEAST(1000, GREATEST(0, COALESCE(h.accuracy_m, 25))),
+                       clock_timestamp(),
+                       clock_timestamp(),
+                       nextval('wakeelnow.urgent_position_versions')
+                FROM wakeelnow.urgent_requests r
+                JOIN wakeelnow.urgent_presence h ON h.lawyer_id=r.lawyer_id
+                JOIN wakeelnow.urgent_meetings m ON m.request_id=r.id
+                LEFT JOIN wakeelnow.urgent_positions p ON p.request_id=r.id
+                WHERE r.lawyer_id=:id
+                  AND r.state='ACTIVE'
+                  AND r.mode='ON_SITE'
+                  AND m.revoked_at IS NULL
+                  AND m.tracking_confirmed_at IS NOT NULL
+                  AND h.latitude IS NOT NULL
+                  AND h.longitude IS NOT NULL
+                  AND (
+                      p.request_id IS NULL
+                      OR p.observed_at IS NULL
+                      OR (h.location_updated_at IS NOT NULL AND h.location_updated_at > p.observed_at
+                          AND p.observed_at < clock_timestamp() - interval '15 seconds')
+                      OR p.observed_at < clock_timestamp() - interval '25 seconds'
+                  )
+                ON CONFLICT (request_id) DO UPDATE SET
+                    sharing_id=COALESCE(wakeelnow.urgent_positions.sharing_id, excluded.sharing_id),
+                    allow_routing=COALESCE(wakeelnow.urgent_positions.allow_routing, true),
+                    latitude=excluded.latitude,
+                    longitude=excluded.longitude,
+                    accuracy_m=excluded.accuracy_m,
+                    observed_at=excluded.observed_at,
+                    captured_at=excluded.captured_at,
+                    version=excluded.version
+                RETURNING request_id, version
+            )
+            SELECT s.request_id AS id, r.client_id, r.lawyer_id, s.version
+            FROM synced s
+            JOIN wakeelnow.urgent_requests r ON r.id=s.request_id
         """), {"id": user.id}).all()
         for synced_row in synced:
             publish(db, synced_row, event="position", version=synced_row.version)
@@ -719,11 +746,46 @@ def cancel_broadcast(db, user, intake_id, data):
     return dispatch_view(db, row)
 
 
+def _active_trip(db, lawyer_id):
+    row = db.execute(text(f"""
+        SELECT r.id, r.intake_id, r.category, r.mode, r.state, r.city, r.district, r.situation,
+               r.amount_minor, m.address AS meeting_address,
+               m.latitude::double precision AS client_latitude,
+               m.longitude::double precision AS client_longitude,
+               COALESCE(m.allow_routing, false) AS allow_routing,
+               ({CURRENT_PROGRESS.replace(":id", "r.id")}) AS progress
+        FROM wakeelnow.urgent_requests r
+        LEFT JOIN wakeelnow.urgent_meetings m ON m.request_id=r.id AND m.revoked_at IS NULL
+        WHERE r.lawyer_id=:lawyer AND r.state='ACTIVE'
+        ORDER BY r.accepted_at DESC NULLS LAST, r.created_at DESC
+        LIMIT 1
+    """), {"lawyer": lawyer_id}).mappings().one_or_none()
+    if not row:
+        return None
+    return {
+        "requestId": row.id,
+        "intakeId": row.intake_id,
+        "category": row.category,
+        "mode": row.mode,
+        "state": row.state,
+        "city": row.city,
+        "district": row.district,
+        "situation": row.situation,
+        "amountMinor": row.amount_minor,
+        "progress": row.progress,
+        "meetingAddress": row.meeting_address,
+        "clientLatitude": float(row.client_latitude) if row.client_latitude is not None else None,
+        "clientLongitude": float(row.client_longitude) if row.client_longitude is not None else None,
+        "allowRouting": bool(row.allow_routing),
+    }
+
+
 def lawyer_radar(db, user):
     approved_owner(db, user)
     pres = presence(db, user)
+    active_trip = _active_trip(db, user.id)
     if not pres["accepting"] or not pres["fresh"]:
-        return {"presence": pres, "items": []}
+        return {"presence": pres, "items": [], "activeTrip": active_trip}
     rows = db.execute(text(f"""
         WITH my_offerings AS (
             {OFFERING_FIELDS}
@@ -846,7 +908,7 @@ def lawyer_radar(db, user):
             "myOffer": my_offer,
             "acceptedRequestId": r.accepted_request_id,
         })
-    return {"presence": pres, "items": items}
+    return {"presence": pres, "items": items, "activeTrip": active_trip}
 
 
 def respond_broadcast(db, user, intake_id, data):

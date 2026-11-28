@@ -47,11 +47,8 @@ class Settings(BaseSettings):
         )
 
     @property
-    def routing_base_url(self) -> str | None:
-        if (self.osrm_base_url and self.app_environment != "development"
-                and urlsplit(self.osrm_base_url).hostname.rstrip(".").lower() == "router.project-osrm.org"):
-            return None
-        return self.osrm_base_url
+    def routing_base_url(self) -> str:
+        return self.osrm_base_url or "https://router.project-osrm.org"
 
     @field_validator("database_url", "database_ca_file", "supabase_url", "supabase_publishable_key",
                      "supabase_storage_secret", "verification_scan_executable",

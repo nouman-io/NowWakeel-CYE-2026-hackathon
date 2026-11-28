@@ -11,7 +11,7 @@ import { categories, categoryLabel, modeLabel, urgentModes } from "./constants";
 import { urgentConnectedEvent, urgentRefreshEvent } from "./events";
 import { UrgentLive } from "./live";
 import { LocationMap, type ClientRequestPin } from "./location-map";
-import { deviceLocation, type Coordinates } from "./locations";
+import { deviceLocation, fetchPreviewRoute, type Coordinates, type RoadRoute } from "./locations";
 import styles from "./driver.module.css";
 
 const PRESENCE_LOC_STORAGE = "wakeelnow:lawyer-presence-loc";
@@ -82,10 +82,14 @@ export function LawyerDriverConsole({
   const [errorMsg, setErrorMsg] = useState("");
   const [feedUnavailable, setFeedUnavailable] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [previewRoute, setPreviewRoute] = useState<RoadRoute | null>(null);
 
   const current = useRef(initialRadar);
   const refreshing = useRef(false);
   const responseRevision = useRef(0);
+  const initialActiveTripId = useRef(initialRadar.activeTrip?.requestId ?? null);
+  const redirectedTripId = useRef<string | null>(null);
+  const routedPairRef = useRef<{ key: string; at: number } | null>(null);
 
   useEffect(() => {
     try {
@@ -95,7 +99,7 @@ export function LawyerDriverConsole({
       }
       window.sessionStorage.setItem(
         PRESENCE_LOC_STORAGE,
-        JSON.stringify({ source: locationSource, coords: locationSource === "pin" ? coords : null })
+        JSON.stringify({ source: locationSource, coords: coords ?? null })
       );
     } catch {
       // Ignore storage access errors.
@@ -327,12 +331,65 @@ export function LawyerDriverConsole({
     }
   }
 
+  const activeTrip = radar.activeTrip ?? null;
+
+  useEffect(() => {
+    const nextTripId = activeTrip?.requestId ?? null;
+    if (!nextTripId) return;
+    if (nextTripId !== initialActiveTripId.current && redirectedTripId.current !== nextTripId) {
+      redirectedTripId.current = nextTripId;
+      router.push(`/lawyer/urgent/${nextTripId}`);
+    }
+  }, [activeTrip?.requestId, router]);
+
   const lawyerCoords = useMemo(() => {
     if (coords) return coords;
     return typeof presence.latitude === "number" && typeof presence.longitude === "number"
       ? { latitude: presence.latitude, longitude: presence.longitude }
       : null;
   }, [coords, presence.latitude, presence.longitude]);
+
+  const selectedRadarItem = useMemo(
+    () => radar.items.find((item) => item.intakeId === selectedId) ?? radar.items[0] ?? null,
+    [radar.items, selectedId]
+  );
+
+  const routeDestination = useMemo<Coordinates | null>(() => {
+    if (activeTrip?.clientLatitude != null && activeTrip?.clientLongitude != null) {
+      return { latitude: activeTrip.clientLatitude, longitude: activeTrip.clientLongitude };
+    }
+    if (selectedRadarItem?.clientLatitude != null && selectedRadarItem?.clientLongitude != null) {
+      return { latitude: selectedRadarItem.clientLatitude, longitude: selectedRadarItem.clientLongitude };
+    }
+    return null;
+  }, [activeTrip, selectedRadarItem]);
+
+  useEffect(() => {
+    if (!lawyerCoords || !routeDestination) {
+      routedPairRef.current = null;
+      return;
+    }
+    const pairKey = `${lawyerCoords.latitude.toFixed(4)},${lawyerCoords.longitude.toFixed(4)}->${routeDestination.latitude.toFixed(4)},${routeDestination.longitude.toFixed(4)}`;
+    const prev = routedPairRef.current;
+    if (prev && prev.key === pairKey && Date.now() - prev.at < 20_000) return;
+
+    const controller = new AbortController();
+    fetchPreviewRoute(lawyerCoords, routeDestination, controller.signal)
+      .then((nextRoute) => {
+        if (controller.signal.aborted) return;
+        routedPairRef.current = { key: pairKey, at: Date.now() };
+        setPreviewRoute(nextRoute);
+      })
+      .catch(() => {
+        // Retry cleanly on next coordinate update.
+      });
+    return () => controller.abort();
+  }, [lawyerCoords, routeDestination]);
+
+  const activePreviewRoute = lawyerCoords && routeDestination ? previewRoute : null;
+  const previewDistanceSummary = activePreviewRoute
+    ? `${activePreviewRoute.approximate ? "~" : ""}${activePreviewRoute.distanceKm.toFixed(1)} km · ${Math.max(1, Math.round(activePreviewRoute.durationSeconds / 60))} min`
+    : null;
 
   const clientPins = useMemo<ClientRequestPin[]>(
     () =>
@@ -504,10 +561,15 @@ export function LawyerDriverConsole({
 
           <LocationMap
             appearance="dispatch"
-            meeting={lawyerCoords}
-            radiusKm={presence.accepting && lawyerCoords ? radarRadiusKm : null}
-            clientRequests={presence.accepting ? clientPins : []}
+            meeting={activeTrip && routeDestination ? routeDestination : null}
+            lawyer={lawyerCoords}
+            radiusCenter={lawyerCoords}
+            radiusKm={presence.accepting && lawyerCoords && !activeTrip ? radarRadiusKm : null}
+            clientRequests={presence.accepting && !activeTrip ? clientPins : []}
             selectedClientRequestId={selectedId}
+            route={activePreviewRoute}
+            tracking={Boolean(activeTrip)}
+            distanceSummary={previewDistanceSummary}
             onSelectClientRequest={(id) => {
               setSelectedId(id);
               setTab("radar");
@@ -526,11 +588,13 @@ export function LawyerDriverConsole({
 
           <div className={styles.driverMapBanner} role="status">
             <span>
-              {!presence.accepting
-                ? "Offline — switch Online to broadcast your radar presence."
-                : presence.locationFresh
-                  ? `${locStatus || "Location active"} · ${clientPins.length} nearby broadcast${clientPins.length === 1 ? "" : "s"}`
-                  : locStatus || "Location OFF — tap Use GPS or Move pin to appear in 5–10 km radar."}
+              {activeTrip
+                ? `Active ${modeLabel(activeTrip.mode)} trip · ${activeTrip.city}${previewDistanceSummary ? ` · ${previewDistanceSummary}` : ""}`
+                : !presence.accepting
+                  ? "Offline — switch Online to broadcast your radar presence."
+                  : presence.locationFresh
+                    ? `${locStatus || "Location active"} · ${clientPins.length} nearby broadcast${clientPins.length === 1 ? "" : "s"}${previewDistanceSummary ? ` · Route ${previewDistanceSummary}` : ""}`
+                    : locStatus || "Location OFF — tap Use GPS or Move pin to appear in 5–10 km radar."}
             </span>
             {feedUnavailable && <span className={styles.driverBannerReconnecting}>Reconnecting…</span>}
           </div>
@@ -567,6 +631,31 @@ export function LawyerDriverConsole({
               <p className="emergency-live" role="alert" style={{ margin: 0 }}>
                 {errorMsg}
               </p>
+            )}
+
+            {activeTrip && (
+              <div className={styles.driverActiveTripCard}>
+                <div className={styles.driverCardHead}>
+                  <div>
+                    <span className={styles.driverActiveTripTag}>Active Trip</span>
+                    <div className={styles.driverMetaRow} style={{ marginTop: "6px", color: "#e2e8f0" }}>
+                      <strong>{categoryLabel(activeTrip.category)}</strong>
+                      <span>{modeLabel(activeTrip.mode)}</span>
+                      <span>{activeTrip.city}</span>
+                    </div>
+                  </div>
+                  <div className={styles.driverOfferPrice}>{fee(activeTrip.amountMinor)}</div>
+                </div>
+                {activeTrip.meetingAddress && (
+                  <p className={styles.driverActiveTripAddr}>{activeTrip.meetingAddress}</p>
+                )}
+                {previewDistanceSummary && (
+                  <p className={styles.driverActiveTripEta}>Estimated route: {previewDistanceSummary}</p>
+                )}
+                <Link className={styles.driverChosenBanner} href={`/lawyer/urgent/${activeTrip.requestId}`}>
+                  Open Live Navigation & Controls →
+                </Link>
+              </div>
             )}
 
             {tab === "radar" ? (

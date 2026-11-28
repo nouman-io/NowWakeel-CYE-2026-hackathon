@@ -286,9 +286,27 @@ class PresenceView(Presence):
     locationFresh: bool = False
 
 
+class ActiveTripSummary(BaseModel):
+    requestId: UUID
+    intakeId: UUID
+    category: Category
+    mode: Mode
+    state: State
+    city: str
+    district: str | None = None
+    situation: str | None = None
+    amountMinor: int
+    progress: Step | None = None
+    meetingAddress: str | None = None
+    clientLatitude: float | None = None
+    clientLongitude: float | None = None
+    allowRouting: bool = False
+
+
 class RadarView(BaseModel):
     presence: PresenceView
     items: list[BroadcastFeedItem]
+    activeTrip: ActiveTripSummary | None = None
 
 class RequestSummary(BaseModel):
     id: UUID
