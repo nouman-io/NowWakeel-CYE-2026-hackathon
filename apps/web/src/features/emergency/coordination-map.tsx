@@ -50,6 +50,7 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
   const [routeStatus, setRouteStatus] = useState("");
   const [sharingStatus, setSharingStatus] = useState("");
   const [requested, setRequested] = useState(Boolean(tracking));
+  const [showRoute, setShowRoute] = useState(true);
   const [refresh, setRefresh] = useState(0);
   const [allowRouting, setAllowRouting] = useState(Boolean(meeting));
   const [busy, setBusy] = useState(false);
@@ -134,7 +135,7 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
   }, [expiry]);
 
   const canRoute = !!(meeting && position?.routingAllowed);
-  const routeEnabled = tracking || requested;
+  const routeEnabled = showRoute && (tracking || requested);
   useEffect(() => {
     const point=position?.lawyer;
     if (!routeEnabled || !canRoute || !point || !meeting || offline) {routed.current=null;return}
@@ -300,15 +301,51 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false }
     : null;
 
   return <div className="emergency-map-layout">
-    {tracking && <div className="emergency-tracking-legend" aria-label="Map legend">
-      <span>● Client meeting point</span><span>● WakeelNow advocate</span>
-    </div>}
+    {tracking && (
+      <div className="emergency-tracking-bar">
+        <div className="emergency-tracking-legend" aria-label="Map legend">
+          <span>● Client meeting point</span><span>● WakeelNow advocate</span>
+        </div>
+        <div className="emergency-tracking-actions">
+          <button
+            type="button"
+            data-no-loading
+            className={`emergency-route-toggle${showRoute ? " emergency-route-toggle--active" : ""}`}
+            onClick={() => {
+              if (!showRoute) {
+                setShowRoute(true);
+                setRequested(true);
+                setRefresh((n) => n + 1);
+              } else {
+                setShowRoute(false);
+              }
+            }}
+          >
+            {showRoute ? "Route visible" : "Show route"}
+          </button>
+          {meeting && position?.lawyer && showRoute && (
+            <button
+              type="button"
+              data-no-loading
+              className="emergency-route-refresh"
+              onClick={() => {
+                setRequested(true);
+                setRouteStatus("Calculating the road route…");
+                setRefresh((n) => n + 1);
+              }}
+            >
+              Refresh route
+            </button>
+          )}
+        </div>
+      </div>
+    )}
     <LocationMap
       meeting={meeting}
       lawyer={offline ? null : position?.lawyer}
-      route={displayedRoute}
+      route={showRoute ? displayedRoute : null}
       tracking={tracking}
-      distanceSummary={distanceSummary}
+      distanceSummary={showRoute ? distanceSummary : null}
       onPick={viewer === "lawyer" && pinMode ? (point) => void publishPin(point) : undefined}
     />
     <div className="emergency-map-controls">

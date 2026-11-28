@@ -241,7 +241,7 @@ def start(key: UUID, data: Start, user: CurrentUser, db: Db):
         raise HTTPException(429,"CALL_RATE_LIMIT")
     row = db.execute(text("""
         INSERT INTO wakeelnow.urgent_calls(request_id,caller_id,recipient_id,attempt_id,mode,state,expires_at)
-        VALUES (:key,:user,:other,:attempt,:mode,'ringing',clock_timestamp()+interval '40 seconds') RETURNING *
+        VALUES (:key,:user,:other,:attempt,:mode,'ringing',clock_timestamp()+interval '60 seconds') RETURNING *
     """), {"key":key,"user":user.id,"other":other,"attempt":data.attemptId,"mode":data.mode}).one()
     notify(db,request,row)
     db.commit()

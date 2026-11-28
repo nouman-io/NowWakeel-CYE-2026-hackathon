@@ -66,7 +66,7 @@ main:has(> [data-public-editorial]), main:has(> [data-how-it-works]), main:has(>
 
 /* Apply square corners across public pages, auth screens, and workspaces. */
 :where(:not(.loading-spinner, input[type="radio"])),
-:where(:not(button:disabled, button[data-loading="true"]))::before,
+*::before,
 *::after {
   border-radius: 0 !important;
 }
@@ -107,21 +107,11 @@ button {
 :where(button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"])):active {
   opacity: .82;
 }
-button:disabled { opacity: .65; cursor: wait; }
-button:disabled::before,
-button[data-loading="true"]::before {
-  content: "";
-  width: .85em;
-  height: .85em;
-  flex-shrink: 0;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: wakeel-spin .65s linear infinite;
-}
+button:disabled { opacity: .58; cursor: not-allowed; }
+button[data-loading="true"] { opacity: .82; cursor: progress; }
 a[data-loading="true"] {
   opacity: .72;
-  cursor: wait;
+  cursor: progress;
 }
 :focus-visible { outline: 3px solid #0b543c; outline-offset: 3px; }
 .skip-link { position: absolute; transform: translateY(-200%); }
@@ -256,8 +246,18 @@ caption { font-weight: 650; }
 }
 
 @keyframes wakeel-pill-in {
-  from { opacity: 0; transform: translateY(.5rem) scale(.96); }
+  from { opacity: 0; transform: translateY(.45rem) scale(.96); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes wakeel-logo-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 197, 24, .36); }
+  50% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(245, 197, 24, 0); }
+}
+
+@keyframes wakeel-scales-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
 }
 
 .global-progress-bar {
@@ -290,9 +290,12 @@ caption { font-weight: 650; }
 
 .global-loading-overlay {
   position: fixed;
-  inset: auto 1rem 1rem auto;
-  max-width: calc(100vw - 2rem);
+  inset: 0;
   z-index: 9998;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 23, 42, .22);
+  backdrop-filter: blur(4px);
   pointer-events: none;
 }
 
@@ -300,24 +303,47 @@ caption { font-weight: 650; }
   pointer-events: none;
   display: inline-flex;
   align-items: center;
-  gap: .75rem;
-  padding: .9rem 1.45rem;
-  border-radius: .85rem;
-  background: var(--brand-navy);
+  gap: .95rem;
+  padding: 1rem 1.5rem;
+  background: #111827;
   color: #fff;
-  border: 1px solid rgba(245, 197, 24, .5);
-  box-shadow: 0 18px 44px rgba(17, 24, 39, .32);
+  border: 1.5px solid rgba(245, 197, 24, .72);
+  box-shadow: 0 22px 54px rgba(17, 24, 39, .42);
   font-family: Inter, system-ui, sans-serif;
-  font-size: .95rem;
-  font-weight: 700;
-  animation: wakeel-pill-in .16s ease-out;
+  animation: wakeel-pill-in .18s ease-out;
 }
 
-.global-loading-pill .loading-spinner {
-  width: 1.2em;
-  height: 1.2em;
-  border-width: 2.5px;
+.wakeel-loader-badge {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: #1f2937;
+  border: 1px solid rgba(245, 197, 24, .45);
+  animation: wakeel-logo-pulse 1.5s ease-in-out infinite;
+}
+
+.wakeel-loader-badge svg {
+  animation: wakeel-scales-breathe 1.5s ease-in-out infinite;
+}
+
+.wakeel-loader-copy {
+  display: grid;
+  gap: .15rem;
+}
+
+.wakeel-loader-brand {
+  font-family: Manrope, Inter, sans-serif;
+  font-size: .98rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
   color: var(--brand-gold);
+}
+
+.wakeel-loader-text {
+  font-size: .82rem;
+  font-weight: 500;
+  color: #cbd5e1;
 }
 
 .loading-state {
@@ -329,8 +355,8 @@ caption { font-weight: 650; }
 
 .loading-spinner {
   display: inline-block;
-  width: 1em;
-  height: 1em;
+  width: .9em;
+  height: .9em;
   flex-shrink: 0;
   border: 2px solid currentColor;
   border-right-color: transparent;
@@ -353,11 +379,11 @@ caption { font-weight: 650; }
 
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
-  button:disabled::before,
-  button[data-loading="true"]::before,
   .loading-spinner,
   .global-progress-bar::after,
-  .global-loading-pill {
+  .global-loading-pill,
+  .wakeel-loader-badge,
+  .wakeel-loader-badge svg {
     animation: none;
   }
   .global-progress-bar::after {
