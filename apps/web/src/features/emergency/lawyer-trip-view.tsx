@@ -103,6 +103,10 @@ export function LawyerTripView({ row }: { row: UrgentRequest }) {
 
             <UrgentLiveChat requestId={row.id} viewer="lawyer" title="Live chat with client" />
 
+            <div className="emergency-inset">
+              <CallPanel requestId={row.id} mode="voice" />
+            </div>
+
             <div className="emergency-actions" style={{ justifyContent: "space-between", alignItems: "center" }}>
               {row.handoff === "READY" && <CaseLink kind="urgent" id={row.id} viewer="lawyer" />}
               <CancelUrgentDialog key={row.version}>

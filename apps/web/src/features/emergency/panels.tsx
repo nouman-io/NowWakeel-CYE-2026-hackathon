@@ -96,7 +96,7 @@ export function RequestPanel({row}:{row:UrgentRequest}){
     </div>
     </section>
     {row.mode==="ON_SITE"&&active&&<section className="emergency-card"><Coordination row={row}/></section>}
-    {active&&(row.mode==="PHONE"||row.mode==="VIDEO")&&<section className="emergency-card"><CallPanel requestId={row.id} mode={row.mode==="PHONE"?"voice":"video"}/></section>}
+    {active&&<section className="emergency-card"><CallPanel requestId={row.id} mode={row.mode==="VIDEO"?"video":"voice"}/></section>}
     </div>
     <aside className="emergency-stack">
     <section className="emergency-card">

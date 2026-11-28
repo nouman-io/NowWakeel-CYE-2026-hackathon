@@ -91,7 +91,7 @@ class Incoming(BaseModel):
 def authorize(db, key, user):
     request = service.request_row(db, key, user.id, True)
     viewer = side(request, user)
-    if request.state != "ACTIVE" or request.mode not in {"PHONE", "VIDEO"}:
+    if request.state != "ACTIVE" or request.mode not in {"PHONE", "VIDEO", "ON_SITE"}:
         raise HTTPException(409, "CALL_ENGAGEMENT_UNAVAILABLE")
     client = read_identity(db, request.client_id)
     if (user.permissions.bookingsRestricted or client.permissions.bookingsRestricted or not client.profileComplete
@@ -222,7 +222,7 @@ def relay(key: UUID, request: Request, user: CurrentUser, db: Db):
 @router.post("/session", response_model=Call, status_code=201)
 def start(key: UUID, data: Start, user: CurrentUser, db: Db):
     request, other, name = authorize(db,key,user)
-    if data.mode != ("voice" if request.mode=="PHONE" else "video"):
+    if data.mode == "video" and request.mode != "VIDEO":
         raise HTTPException(422,"CALL_MODE_UNAVAILABLE")
     prior = db.execute(text("""
         SELECT * FROM wakeelnow.urgent_calls WHERE request_id=:key AND caller_id=:user AND attempt_id=:attempt

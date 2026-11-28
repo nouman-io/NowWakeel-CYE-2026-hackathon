@@ -59,10 +59,16 @@ async function callApi<T>(base: string, path = "", method = "GET", body?: object
 
 function mediaError(error: unknown) {
   const name = (error as Error).name;
-  if (name === "NotAllowedError") return "Please allow camera and microphone access in your browser to join the call.";
+  if (name === "NotAllowedError") return "Please allow microphone and camera access in your browser to join the call.";
   if (name === "NotFoundError" || name === "NotReadableError") return "A required microphone or camera is unavailable.";
   if (name === "OperationError" || name === "InvalidStateError") return "Media negotiation failed. End the call and try again.";
   return (error as Error).message;
+}
+
+function formatDuration(seconds: number) {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
 export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }) {
@@ -72,6 +78,8 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
   const [remote, setRemote] = useState<MediaStream | null>(null);
   const [relay, setRelay] = useState<RTCIceServer[]>([]);
   const [link, setLink] = useState("idle");
+  const [elapsed, setElapsed] = useState(0);
+  const [audioBlocked, setAudioBlocked] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -86,6 +94,8 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
   const localView = useRef<HTMLVideoElement>(null);
   const remoteView = useRef<HTMLVideoElement>(null);
   const audioView = useRef<HTMLAudioElement>(null);
+
+  const activeMode: Mode = call?.mode ?? mode;
 
   const release = useCallback(() => {
     const peer = connection.current;
@@ -107,6 +117,7 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
         setLocal(null);
         setRemote(null);
         setLink("idle");
+        setAudioBlocked(false);
       }
     },
     [release],
@@ -199,6 +210,21 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
 
   const sessionId = call && mediaStates.has(call.state) ? call.id : null;
   const incoming = call?.incoming;
+
+  useEffect(() => {
+    if (link !== "connected" || !sessionId) {
+      return;
+    }
+    const startedAt = Date.now();
+    const tick = window.setInterval(() => {
+      setElapsed(Math.max(1, Math.floor((Date.now() - startedAt) / 1000)));
+    }, 1000);
+    return () => {
+      window.clearInterval(tick);
+      setElapsed(0);
+    };
+  }, [link, sessionId]);
+
   useEffect(() => {
     if (!sessionId || !local) return;
     const peer = new RTCPeerConnection({ iceServers: [...iceServers, ...relay] });
@@ -242,7 +268,7 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
     const received = new MediaStream();
     peer.ontrack = ({ track }) => {
       received.addTrack(track);
-      setRemote(received);
+      setRemote(new MediaStream(received.getTracks()));
     };
     peer.onconnectionstatechange = () => {
       if (!alive || connection.current !== peer) return;
@@ -324,21 +350,39 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
 
   useEffect(() => {
     if (localView.current) localView.current.srcObject = local;
-    if (remoteView.current) remoteView.current.srcObject = remote;
-    if (audioView.current) audioView.current.srcObject = remote;
+    if (remoteView.current) {
+      remoteView.current.srcObject = remote;
+      if (remote) {
+        void remoteView.current.play().catch(() => setAudioBlocked(true));
+      }
+    }
+    if (audioView.current) {
+      audioView.current.srcObject = remote;
+      if (remote) {
+        void audioView.current
+          .play()
+          .then(() => setAudioBlocked(false))
+          .catch(() => setAudioBlocked(true));
+      }
+    }
   }, [local, remote]);
 
-  async function acquireMedia(): Promise<{ stream: MediaStream; videoEnabled: boolean }> {
+  async function acquireMedia(callMode: Mode): Promise<{ stream: MediaStream; videoEnabled: boolean }> {
     if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) {
       throw Error("Calls require a supported browser and HTTPS or localhost.");
     }
+    const audioConstraints: MediaTrackConstraints = {
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true,
+    };
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: mode === "video" });
-      return { stream, videoEnabled: mode === "video" && stream.getVideoTracks().length > 0 };
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: callMode === "video" });
+      return { stream, videoEnabled: callMode === "video" && stream.getVideoTracks().length > 0 };
     } catch (failure) {
       const errName = (failure as Error).name;
-      if (mode === "video" && (errName === "NotFoundError" || errName === "NotReadableError" || errName === "OverconstrainedError")) {
-        const audioOnly = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      if (callMode === "video" && (errName === "NotFoundError" || errName === "NotReadableError" || errName === "OverconstrainedError")) {
+        const audioOnly = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false });
         setNotice("Camera unavailable — joined with audio only.");
         return { stream: audioOnly, videoEnabled: false };
       }
@@ -346,13 +390,15 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
     }
   }
 
-  async function operate(action: "session" | "accept" | "reject" | "end") {
+  async function operate(action: "session" | "accept" | "reject" | "end", selectedMode?: Mode) {
+    const requestedMode: Mode = action === "session" ? (selectedMode ?? mode) : activeMode;
     setBusy(true);
     setError("");
     setNotice("");
+    setAudioBlocked(false);
     try {
       if (action === "session" || action === "accept") {
-        const [servers, acquired] = await Promise.all([callApi<RTCIceServer[]>(base, "/relay"), acquireMedia()]);
+        const [servers, acquired] = await Promise.all([callApi<RTCIceServer[]>(base, "/relay"), acquireMedia(requestedMode)]);
         if (!mounted.current) {
           acquired.stream.getTracks().forEach((track) => track.stop());
           return;
@@ -370,7 +416,8 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
         setRemote(null);
         setLink("idle");
       }
-      const payload = action === "session" ? { mode, attemptId: crypto.randomUUID() } : { callId: current.current?.id };
+      const payload =
+        action === "session" ? { mode: requestedMode, attemptId: crypto.randomUUID() } : { callId: current.current?.id };
       const result = await callApi<Call>(base, `/${action}`, "POST", payload);
       if (mounted.current) apply(result);
       else if (action === "session" || action === "accept") {
@@ -383,7 +430,10 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
         setRemote(null);
         setLink("idle");
       }
-      if (failure instanceof CallApiError && (failure.code === "CALL_ALREADY_ACTIVE" || failure.code === "CALL_STATE_CONFLICT" || failure.status === 409)) {
+      if (
+        failure instanceof CallApiError &&
+        (failure.code === "CALL_ALREADY_ACTIVE" || failure.code === "CALL_STATE_CONFLICT" || failure.status === 409)
+      ) {
         await refreshCallRef.current?.();
         setNotice(
           failure.code === "CALL_ALREADY_ACTIVE"
@@ -438,7 +488,7 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
   const idle = !call || ended.has(call.state);
   const statusBadge = active
     ? link === "connected"
-      ? "Live connected"
+      ? `Live · ${formatDuration(elapsed)}`
       : link === "reconnecting"
         ? "Reconnecting"
         : "Connecting"
@@ -455,10 +505,13 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
       <div className="call-studio-header">
         <div>
           <span className="call-studio-eyebrow">Encrypted Consultation</span>
-          <h2>{mode === "video" ? "Video consultation" : "Voice consultation"}</h2>
+          <h2>{activeMode === "video" ? "Video & Audio Consultation" : "Audio Consultation"}</h2>
           {call && <p className="call-studio-participant">{call.participant}</p>}
         </div>
-        <span className={`call-status-chip${active && link === "connected" ? " call-status-chip--live" : ringing ? " call-status-chip--ringing" : ""}`} role="status">
+        <span
+          className={`call-status-chip${active && link === "connected" ? " call-status-chip--live" : ringing ? " call-status-chip--ringing" : ""}`}
+          role="status"
+        >
           {statusBadge}
         </span>
       </div>
@@ -467,11 +520,11 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
         <div className="call-incoming-banner" role="status">
           <div>
             <strong>{call.participant}</strong>
-            <span> is calling you ({mode === "video" ? "Video" : "Voice"})</span>
+            <span> is calling you ({activeMode === "video" ? "Video" : "Audio"})</span>
           </div>
           <div className="call-incoming-actions">
             <button type="button" data-no-loading className="call-btn call-btn--accept" disabled={busy} onClick={() => void operate("accept")}>
-              Accept {mode === "video" ? "video" : "voice"} call
+              Accept {activeMode === "video" ? "video" : "audio"} call
             </button>
             <button type="button" data-no-loading className="call-btn call-btn--decline" disabled={busy} onClick={() => void operate("reject")}>
               Decline
@@ -494,12 +547,30 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
           Call session is open in another window or awaiting media. End the call to start fresh.
         </p>
       )}
+      {audioBlocked && (
+        <div className="call-incoming-banner" role="status">
+          <span>Browser paused audio playback.</span>
+          <button
+            type="button"
+            data-no-loading
+            className="call-btn call-btn--accept"
+            onClick={() => {
+              void (activeMode === "video" ? remoteView.current : audioView.current)
+                ?.play()
+                .then(() => setAudioBlocked(false))
+                .catch(() => {});
+            }}
+          >
+            Tap to enable audio
+          </button>
+        </div>
+      )}
       {notice && <p className="call-notice" role="status">{notice}</p>}
       {error && <p className="call-alert" role="alert">{error}</p>}
 
       {(active || local || remote) && (
         <div className="call-stage">
-          {mode === "video" ? (
+          {activeMode === "video" ? (
             <>
               <video ref={remoteView} autoPlay playsInline className="call-remote-video" aria-label="Remote video and audio" />
               {!remote && (
@@ -511,10 +582,18 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
             </>
           ) : (
             <div className="call-voice-stage">
-              <div className="call-voice-avatar">{call?.participant?.slice(0, 1).toUpperCase() || "W"}</div>
-              <strong>{call?.participant ?? "Consultation"}</strong>
-              <span>{link === "connected" ? "Voice connected" : "Connecting audio…"}</span>
-              <audio ref={audioView} autoPlay hidden={!remote} aria-label="Remote audio" />
+              <div className={`call-voice-avatar${link === "connected" ? " call-voice-avatar--live" : ""}`}>
+                {call?.participant?.slice(0, 1).toUpperCase() || "W"}
+              </div>
+              <strong>{call?.participant ?? "Audio Consultation"}</strong>
+              <span>
+                {link === "connected"
+                  ? `Audio connected · ${formatDuration(elapsed)}`
+                  : link === "reconnecting"
+                    ? "Reconnecting audio…"
+                    : "Connecting encrypted audio…"}
+              </span>
+              <audio ref={audioView} autoPlay playsInline className="call-audio-element" aria-label="Remote audio" />
             </div>
           )}
         </div>
@@ -522,9 +601,28 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
 
       <div className="call-controls">
         {idle && (
-          <button type="button" data-no-loading className="call-btn call-btn--primary" disabled={busy || inactiveRequest === requestId} onClick={() => void operate("session")}>
-            {mode === "video" ? "Start video call" : "Start voice call"}
-          </button>
+          <>
+            <button
+              type="button"
+              data-no-loading
+              className="call-btn call-btn--primary"
+              disabled={busy || inactiveRequest === requestId}
+              onClick={() => void operate("session", mode)}
+            >
+              {mode === "video" ? "Start video call" : "Start audio call"}
+            </button>
+            {mode === "video" && (
+              <button
+                type="button"
+                data-no-loading
+                className="call-btn"
+                disabled={busy || inactiveRequest === requestId}
+                onClick={() => void operate("session", "voice")}
+              >
+                Audio call only
+              </button>
+            )}
+          </>
         )}
         {local && (
           <>
@@ -541,7 +639,7 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
             >
               {muted ? "Unmute mic" : "Mute mic"}
             </button>
-            {mode === "video" && local.getVideoTracks().length > 0 && (
+            {activeMode === "video" && local.getVideoTracks().length > 0 && (
               <>
                 <button
                   type="button"
