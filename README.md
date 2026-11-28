@@ -9,8 +9,8 @@ WakeelNow V6 is a full-stack legal assistance marketplace connecting clients wit
 
 | Resource | URL / Location |
 |---|---|
-| **Live Application** | https://wakeelnow.herokuapp.com |
-| **API Health Endpoint** | https://wakeelnow.herokuapp.com/api/v1/health |
+| **Live Application** | https://wakeelnow-68ee5580be98.herokuapp.com |
+| **API Health Endpoint** | https://wakeelnow-68ee5580be98.herokuapp.com/api/v1/health |
 | **GitHub Repository** | https://github.com/nouman-io/NowWakeel |
 | **Demo Video (≤ 2 min)** | https://drive.google.com/drive/folders/1S_YmeaVCN1TjLzlmKZKIr-fXcpHXwx2p?usp=sharing |
 | **Pitch Deck** | https://drive.google.com/drive/folders/10gQaQmHLQ2F1M9t4O_hyMMiivZa7jKaM?usp=sharing |
@@ -189,7 +189,7 @@ NowWakeel/
 | `SUPABASE_URL` | Yes | `https://<ref>.supabase.co` |
 | `SUPABASE_PUBLISHABLE_KEY` | Yes | `sb_publishable_...` key |
 | `SUPABASE_STORAGE_SECRET` | For uploads | `sb_secret_...` key for private verification/case bucket |
-| `CORS_ORIGINS` | Yes | JSON array of allowed origins (e.g. `["https://wakeelnow.herokuapp.com"]`) |
+| `CORS_ORIGINS` | Yes | JSON array of allowed origins (e.g. `["https://wakeelnow-68ee5580be98.herokuapp.com"]`) |
 | `MAPTILER_GEOCODING_KEY` | Optional | Server-side MapTiler geocoding key |
 | `OSRM_BASE_URL` | Optional | HTTPS OSRM routing service (`router.project-osrm.org` in dev) |
 | `WEBRTC_TURN_URLS` / `WEBRTC_TURN_SECRET` | Optional | Self-hosted Coturn URLs & HMAC secret |
@@ -202,7 +202,7 @@ NowWakeel/
 |---|---|---|
 | `SUPABASE_URL` | Yes | Same Supabase HTTPS project origin |
 | `SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable key |
-| `WAKEELNOW_SITE_ORIGIN` | Prod | Exact public HTTPS origin (`https://wakeelnow.herokuapp.com`) |
+| `WAKEELNOW_SITE_ORIGIN` | Prod | Exact public HTTPS origin (`https://wakeelnow-68ee5580be98.herokuapp.com`) |
 | `NEXT_PUBLIC_MAPTILER_KEY` | Optional | Origin-restricted MapTiler browser key |
 | `NEXT_PUBLIC_WEBRTC_STUN_URLS` | Optional | Comma-separated STUN URLs |
 | `NODE_OPTIONS` | Recommended | `--max-old-space-size=512` on Heroku `Standard-2X` dynos |
