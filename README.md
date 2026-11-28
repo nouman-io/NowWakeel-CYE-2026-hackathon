@@ -251,4 +251,4 @@ Configured out of the box for **Heroku (`heroku-24`)** via `app.json`, `Procfile
 | Name | GitHub / Commit Identity | Role & Contributions |
 |---|---|---|
 | **Nouman Sajid** | `@nouman-io` (`alfa546`) | Backend architecture, FastAPI modules, PostgreSQL/Alembic schema, Auth/Storage/Realtime integrations, Emergency & Planned workflows, Heroku deployment & performance tuning |
-| **Md. Talha** | `Md. Talha` | Frontend UI/UX polish, WakeelNow branding & 3D legal artwork, portal workflows, responsive styling & visual audit |
+| **Muhammad Talha** | `Md. Talha` | Product Engineering, System Design & Frontend Architecture — Frontend UI/UX polish, WakeelNow branding & 3D legal artwork, portal workflows, responsive styling & visual audit |
