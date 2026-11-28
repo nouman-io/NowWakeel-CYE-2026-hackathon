@@ -13,7 +13,7 @@ WakeelNow V6 is a full-stack legal assistance marketplace connecting clients wit
 | **API Health Endpoint** | https://wakeelnow-68ee5580be98.herokuapp.com/api/v1/health |
 | **GitHub Repository** | https://github.com/nouman-io/NowWakeel |
 | **Demo Video (≤ 2 min)** | https://drive.google.com/drive/folders/1S_YmeaVCN1TjLzlmKZKIr-fXcpHXwx2p?usp=sharing |
-| **Pitch Deck** | https://drive.google.com/drive/folders/10gQaQmHLQ2F1M9t4O_hyMMiivZa7jKaM?usp=sharing |
+| **Pitch Deck** | [WakeelNow_Hackathon_Pitch_Deck.pdf](docs/WakeelNow_Hackathon_Pitch_Deck.pdf) |
 
 ---
 

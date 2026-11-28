@@ -1,3 +1,15 @@
 node_modules
 .next/
 *.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+!apps/web/.env.example
+
+# Python / tests
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
