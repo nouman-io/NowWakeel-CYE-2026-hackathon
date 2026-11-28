@@ -86,7 +86,6 @@ export function WorkspaceShell({ role, children }: { role: WorkspaceRole; childr
               {children}
             </div>
           )}
-          {!emergencyEntry && <footer className={styles.foot}><span>WakeelNow · Legal access, reimagined.</span></footer>}
         </div>
       </div>
     </div>
