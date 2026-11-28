@@ -1,5 +1,5 @@
 @media (hover: hover) and (pointer: fine) {
-  :is(.brandPanel, .roleCard, .authCard):hover { box-shadow: var(--surface-hover-shadow); }
+  :is(.brandPanel, .roleCard):hover { box-shadow: var(--surface-hover-shadow); }
 }
 
 .authForm {
@@ -234,8 +234,8 @@
 .formPanel .mobileLogo { display: none; }
 
 .story {
-  max-width: 510px;
-  padding-top: 180px;
+  max-width: 570px;
+  padding-top: clamp(48px, 8vh, 110px);
 }
 
 .kicker {
@@ -259,17 +259,17 @@
 
 .story h2 {
   margin: 22px 0;
-  font-size: clamp(44px, 4.8vw, 76px);
+  font-size: clamp(36px, 3.65vw, 58px);
   font-weight: 700;
   line-height: 1.04;
   letter-spacing: -.062em;
 }
 
-.story h2 span { color: var(--brand-gold); }
+.story h2 span { display: block; color: var(--brand-gold); }
 
 .brandLead {
-  max-width: 385px;
-  margin: 0 0 32px;
+  max-width: 48ch;
+  margin: 0 0 26px;
   color: #d1d5db;
   font-size: 17px;
 }
@@ -321,13 +321,13 @@
   display: grid;
   flex: 1;
   place-items: center;
-  padding-block: 36px;
+  padding-block: clamp(28px, 4vh, 44px);
 }
 
 .authCard {
   width: 100%;
   min-width: 0;
-  max-width: 408px;
+  max-width: 432px;
 }
 
 .tag {
@@ -492,7 +492,6 @@
   .brandPanel { padding: 36px; }
   .formPanel { padding: 24px 20px; }
   .trust { gap: 12px; }
-  .story h2 { font-size: 54px; }
 }
 
 @media (max-width: 760px) {

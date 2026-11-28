@@ -11,12 +11,12 @@ export function AuthShell({ children }: { children: ReactNode }) {
         <BrandLogo onDark />
         <div className={styles.story}>
           <p className={styles.kicker}>Legal access, reimagined</p>
-          <h2>Justice begins<br />with <span>access.</span></h2>
-          <p className={styles.brandLead}>The right legal support. The confidence to take your next step.</p>
+          <h2>Finding the right lawyer shouldn’t depend on <span>who you know.</span></h2>
+          <p className={styles.brandLead}>From urgent legal emergencies to planned consultations, WakeelNow connects you with relevant legal professionals — without the endless search for referrals.</p>
           <div className={styles.trust}>
-            <span><AuthIcon name="shield" />Verified advocates</span>
+            <span><AuthIcon name="shield" />Professional verification</span>
             <span><AuthIcon name="lock" />Private case spaces</span>
-            <span>Transparent fees</span>
+            <span><AuthIcon name="receipt" />Transparent fees</span>
           </div>
         </div>
       </aside>
