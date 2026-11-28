@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     osrm_base_url: str | None = None
     webrtc_turn_urls: str = ""
     webrtc_turn_secret: SecretStr | None = None
+    webrtc_turn_username: str | None = None
+    webrtc_turn_credential: SecretStr | None = None
     planned_prepayment_required: bool = False
     app_environment: str = "production"
     demo_payments_enabled: bool = False
@@ -54,7 +56,8 @@ class Settings(BaseSettings):
     @field_validator("database_url", "database_ca_file", "supabase_url", "supabase_publishable_key",
                      "supabase_storage_secret", "verification_scan_executable",
                      "verification_scan_database_dir", "maptiler_geocoding_key",
-                     "osrm_base_url", "webrtc_turn_secret", mode="before")
+                     "osrm_base_url", "webrtc_turn_secret", "webrtc_turn_username",
+                     "webrtc_turn_credential", mode="before")
     @classmethod
     def blank_is_unset(cls, value):
         return None if value == "" else value
@@ -75,10 +78,13 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def validate_integrations(self):
         turn_urls = [value.strip() for value in self.webrtc_turn_urls.split(",") if value.strip()]
-        if bool(turn_urls) != bool(self.webrtc_turn_secret) or any(
+        has_secret = bool(self.webrtc_turn_secret)
+        has_static = bool(self.webrtc_turn_username) and bool(self.webrtc_turn_credential)
+        partial_static = bool(self.webrtc_turn_username) != bool(self.webrtc_turn_credential)
+        if partial_static or bool(turn_urls) != (has_secret or has_static) or any(
             not value.startswith(("turn:", "turns:")) or "@" in value for value in turn_urls
         ):
-            raise ValueError("Configure TURN URLs and a server-only Coturn shared secret together")
+            raise ValueError("Configure TURN URLs with a Coturn secret or username/credential together")
         if self.osrm_base_url:
             url = urlsplit(self.osrm_base_url)
             loopback = url.hostname in {"localhost", "127.0.0.1", "::1"} and url.scheme == "http"

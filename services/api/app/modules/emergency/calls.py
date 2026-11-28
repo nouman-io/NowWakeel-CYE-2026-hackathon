@@ -211,12 +211,17 @@ def read(key: UUID, user: CurrentUser, db: Db):
 def relay(key: UUID, request: Request, user: CurrentUser, db: Db):
     authorize(db,key,user)
     config = request.app.state.call_config
-    if not config.webrtc_turn_secret:
+    urls = [value.strip() for value in config.webrtc_turn_urls.split(",") if value.strip()]
+    if not urls:
         return []
-    username = f"{int(service.clock(db).timestamp()) + 7500}:{user.id}"
-    digest = hmac.digest(config.webrtc_turn_secret.get_secret_value().encode(),username.encode(),"sha1")
-    return [Relay(urls=[value.strip() for value in config.webrtc_turn_urls.split(",") if value.strip()],
-                  username=username,credential=base64.b64encode(digest).decode("ascii"))]
+    if config.webrtc_turn_secret:
+        username = f"{int(service.clock(db).timestamp()) + 7500}:{user.id}"
+        digest = hmac.digest(config.webrtc_turn_secret.get_secret_value().encode(),username.encode(),"sha1")
+        return [Relay(urls=urls,username=username,credential=base64.b64encode(digest).decode("ascii"))]
+    if config.webrtc_turn_username and config.webrtc_turn_credential:
+        return [Relay(urls=urls,username=config.webrtc_turn_username,
+                      credential=config.webrtc_turn_credential.get_secret_value())]
+    return []
 
 
 @router.post("/session", response_model=Call, status_code=201)
