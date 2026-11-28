@@ -3,41 +3,54 @@
 **Legal access, reimagined for Pakistan.**  
 WakeelNow V6 is a full-stack legal assistance marketplace connecting clients with Bar-verified advocates across Pakistan for **Planned Consultations**, **Real-Time Emergency Legal Dispatch**, and **Private Case Workspaces**.
 
-Built with a **Next.js 16** frontend and a **FastAPI** modular-monolith backend backed by **Supabase** (PostgreSQL, Auth, Storage, Realtime), **MapLibre GL**, **MapTiler / OpenStreetMap / OSRM**, and native **WebRTC** voice/video calling.
+---
+
+## Links
+
+| Resource | URL / Location |
+|---|---|
+| **Live Application** | https://wakeelnow.herokuapp.com |
+| **API Health Endpoint** | https://wakeelnow.herokuapp.com/api/v1/health |
+| **GitHub Repository** | https://github.com/nouman-io/NowWakeel |
+| **Demo Video (≤ 2 min)** | `[Add YouTube / Google Drive demo video link before final submission]` |
+| **Pitch Deck** | `[Add Pitch Deck link or upload PDF to docs/WakeelNow-Pitch.pdf]` |
 
 ---
 
-## Table of Contents
+## Problem & Solution
 
-1. [Core Capabilities](#core-capabilities)
-2. [System Architecture](#system-architecture)
-3. [A–Z Technology Stack](#a–z-technology-stack)
-4. [External APIs, Providers & Integrations (Where Everything Comes From)](#external-apis-providers--integrations-where-everything-comes-from)
-5. [Application Portals & Routes](#application-portals--routes)
-6. [Database Schema & Security Model](#database-schema--security-model)
-7. [Repository Structure](#repository-structure)
-8. [Environment Configuration](#environment-configuration)
-9. [Local Setup & Verification](#local-setup--verification)
-10. [Heroku Deployment](#heroku-deployment)
+### The Problem
+In Pakistan, finding a trustworthy lawyer still relies heavily on personal referrals and word-of-mouth. Clients face three major barriers:
+1. **No transparent discovery:** Citizens cannot easily compare verified Bar Council advocates, specialties, and upfront fees across cities or languages (English, Urdu, Roman Urdu).
+2. **No urgent legal response:** During emergencies (police detention, eviction threats, domestic safety, court deadlines, cyber threats), calling around wastes critical minutes.
+3. **Fragmented coordination:** Appointments, documents, case messaging, and on-site locations happen over scattered chats with no audit trail, malware scanning, or privacy boundary.
+
+### Our Solution
+WakeelNow replaces guesswork with a **client-choice-first, security-hardened legal marketplace**:
+- **Multilingual Practice Catalog:** Search **38 canonical legal practice areas** with English, Urdu script, and Roman-Urdu aliases, transparent PKR pricing, and verified advocate profiles.
+- **Planned Consultations:** Structured intake briefs, duration-aligned time slots in `Asia/Karachi`, conflict-free capacity holds, rescheduling, and case handoff.
+- **Emergency Legal Dispatch:** InDrive-style real-time dispatch across **8 urgent categories** with configurable search radius (`5–400 km`), advocate counter-offers, live MapLibre maps, OSRM road ETA, consented live GPS tracking, and peer-to-peer WebRTC voice/video calls.
+- **Private Case Workspace:** Participant-scoped case timelines, idempotent messaging with read receipts, private file sharing (scanned via ClamAV when configured), completion workflow, reviews, and dispute resolution.
 
 ---
 
-## Core Capabilities
+## Judge Walkthrough (How to Test)
 
-- **Client Choice First:** No opaque auto-assignment. Clients browse published advocate profiles, transparent PKR fees, and ratings, then explicitly select the advocate they want to contact.
-- **38 Canonical Practice Areas (Multilingual Search):** Covers Family Law, Criminal Law, Property & Real Estate, Cyber Law, Corporate Law, Tax Law, NAB & Anti-Corruption, Constitutional Law, and 30 more areas with **English, Urdu script, and Roman-Urdu aliases** (`services/api/app/modules/catalog/taxonomy.py`).
-- **Planned Legal Consultations:** Structured intake brief, eligible advocate search, dated availability windows in `Asia/Karachi` time, conflict-free capacity holds (serialized on lawyer capacity locks), reschedule proposals, acceptance, and case handoff.
-- **Emergency Legal Assistance (Real-Time Dispatch):**
-  - **8 Urgent Categories:** Police & Arrest, Property & Eviction, Family Safety & Protection, Court Deadlines, Accident & Liability, Business & Regulatory, Cybercrime & Digital Threats, and Other Urgent Matters.
-  - **Live Radar & Broadcast Dispatch:** InDrive-style emergency broadcast with configurable radius (`5–400 km`), live online lawyer pins, and advocate accept / counter-offer workflow.
-  - **Consented Live Location & Routing:** On-site cases support revocable meeting consent, live lawyer GPS sharing (auto-expiring after 90s without fresh samples), and road ETA/geometry via OSRM.
-  - **In-App Voice & Video Calls:** Peer-to-peer WebRTC calls with DB-authorized signaling, incoming call inbox, and optional HMAC-authenticated Coturn TURN relay support.
-- **Private Case Workspace:** Participant-scoped case summaries, activity timelines, cursor-paginated idempotent messaging with read receipts, private document sharing, case completion acknowledgment, client reviews, and dispute handling.
-- **Verification & Governance:**
-  - **Advocate Onboarding:** Multi-step credential dossier, Bar Council enrollment claims, private evidence upload (PDF/JPEG/PNG up to 20 MiB), and reviewer claim/decision workflow with full audit logs.
-  - **Client Identity Verification:** Profile completion, terms consent, and CNIC review queue before protected booking access.
-  - **Admin Operations:** Account/booking restrictions, role grants, review moderation, support/dispute queues, operations overview, and audit trails.
-- **Demo Finance Ledger (Development Mode):** Integer PKR minor-unit ledger with configurable commission (`500 bps` default), cumulative-rounding refund reversals, and simulated receipts (`DEMO — NO REAL MONEY`).
+Open the live URL in a **private/incognito window** to verify both public and authenticated flows:
+
+1. **Public Discovery (No Login Required):**
+   - Landing page `/` → **Explore Legal Services** (`/lawyers`) and **Practice Areas** (`/practice-areas` — supports English, Urdu, and Roman Urdu search such as `"talaq"`, `"jaidad"`, `"faujdari"`).
+   - Check `/how-it-works`, `/fees`, `/verification`, and `/urgent-help`.
+   - Verify live backend health at `/api/v1/health` (`{"status":"OK"}`).
+2. **Client Onboarding & Planned Booking:**
+   - Sign up via `/auth/signup/client` → confirm email → complete profile & terms (`/auth/complete-profile`).
+   - Browse `/client/non-emergency/start` → create brief → choose advocate → pick Pakistan-time slot → submit request.
+3. **Emergency Legal Dispatch:**
+   - Open `/client/emergency/start` → pick one of 8 categories → select phone, video, or on-site → view nearby online advocates on the MapLibre map (`/client/emergency/available-lawyers`) → broadcast or send a direct request.
+   - Accepted on-site requests unlock consented GPS tracking and OSRM road route ETA; accepted phone/video requests unlock in-app WebRTC calling.
+4. **Advocate & Admin Verification Portals:**
+   - Advocates register at `/auth/signup/lawyer`, submit Bar Council credentials & documents at `/lawyer/onboarding`, configure PKR services (`/lawyer/services`), availability (`/lawyer/calendar`), and go online on the Emergency Driver Console (`/lawyer/urgent`).
+   - Reviewers/Admins manage applications, client CNIC checks, user restrictions, operations, and audit logs under `/admin/*`.
 
 ---
 
@@ -70,78 +83,62 @@ flowchart LR
   FastAPI -->|"clamscan"| Scan
 ```
 
-### Runtime Topology
-- **Single-Dyno Mode (`WAKEELNOW_HEROKU_ROLE=all`, default):** `scripts/heroku_start.py` boots Uvicorn (`127.0.0.1:8000`), polls `/api/v1/health`, and launches Next.js (`0.0.0.0:$PORT`) so frontend and backend run cleanly under one origin.
-- **Split-Process Mode (`web` / `api`):** Supported via `WAKEELNOW_HEROKU_ROLE` and `WAKEELNOW_INTERNAL_API_ORIGIN` / `NEXT_PUBLIC_API_ORIGIN`.
-- **Observability:** Every API response attaches `X-Request-Id` and `Server-Timing` (`api;dur=..., auth;dur=...`), and Next.js proxy attaches `session;dur=...` and `identity;dur=...`.
+- **Unified Launcher (`scripts/heroku_start.py`):** Runs FastAPI (`uvicorn`) on loopback port `8000`, waits for `/api/v1/health`, and launches Next.js (`0.0.0.0:$PORT`) in single-dyno mode (`WAKEELNOW_HEROKU_ROLE=all`), or splits cleanly into separate `web` and `api` dynos.
+- **Observability:** Structured JSON logs, `X-Request-Id` correlation, and `Server-Timing` headers (`api;dur=..., auth;dur=...`, `session;dur=..., identity;dur=...`).
 
 ---
 
 ## A–Z Technology Stack
 
-| Layer | Technology / Package | Version / Spec | Purpose in WakeelNow |
+| Layer | Technology / Package | Version / Spec | Purpose |
 |---|---|---|---|
 | **Frontend Framework** | Next.js (App Router, Turbopack) | `16.1.0` | SSR, static public routes, API proxy handlers, Server Actions |
-| **UI Library & Language** | React & TypeScript | React `19.2.0`, TS `5.9` | Strongly typed client/server UI components |
-| **Styling & Visuals** | CSS Modules + Global CSS (`styles.css`) | Custom | Editorial & workspace UI, custom SVG brand marks, 3D WebP legal artwork |
-| **Interactive Maps** | MapLibre GL JS (`maplibre-gl`) | `6.19.0` | Vector/raster maps, radius polygons, live pins, road polylines + `/api/map-worker` |
-| **Browser Real-Time** | Server-Sent Events (SSE) + WebRTC | Native Browser APIs | Live dispatch/case invalidations & peer-to-peer voice/video |
-| **Backend Framework** | FastAPI + Uvicorn | FastAPI `>=0.115`, Uvicorn `>=0.34` | Modular REST API (`/api/v1`), OpenAPI schema, lifespan cleanup loops |
-| **Validation & Config** | Pydantic & `pydantic-settings` | `>=2.8` | Strict payload validation (`extra="forbid"`), fail-closed env settings |
-| **Database ORM & Driver** | SQLAlchemy + Psycopg 3 (`psycopg[binary]`) | SQLAlchemy `2.0`, Psycopg `3.2+` | Connection pooling, parameterized SQL, transactional locks |
-| **Migrations** | Alembic | `>=1.15` | 22 versioned schema migrations (`0001_baseline` → `0022_urgent_radius_range`) |
-| **Auth Client & JWT** | `@supabase/ssr`, `@supabase/supabase-js`, `PyJWT` | `0.12.7`, `2.119.2`, `2.10+` | HttpOnly session cookies, OAuth callback, JWT claim inspection |
-| **HTTP Client** | `httpx` | `>=0.28` | Outbound calls to Supabase Auth/Storage, MapTiler, and OSRM |
-| **Document & Media Inspection** | `Pillow` (`>=13.0`) & `pypdf` (`>=6.10`) | Latest | Strict image/PDF header & pixel validation, JPEG profile picture normalization |
-| **Malware Scanning** | ClamAV (`clamscan` / `freshclam`) | Optional (`1.5.5` tested) | Fail-closed virus scan on verification & case uploads when configured |
-| **Testing & QA** | Playwright (`1.56`), Pytest (`8+`), Node Test, ESLint `9` | Full stack | E2E browser tests, backend unit/integration tests, typegen, lint |
-| **Deployment** | Heroku (`heroku-24` Cedar) | Node.js `24.x` + Python | `Procfile` release migration + unified `scripts/heroku_start.py` launcher |
+| **UI & Language** | React & TypeScript | React `19.2.0`, TS `5.9` | Type-safe UI components & domain workflows |
+| **Styling & Visuals** | CSS Modules + Global CSS (`styles.css`) | Custom | Editorial & workspace UI, custom SVG marks, 3D WebP legal artwork |
+| **Maps Engine** | MapLibre GL JS (`maplibre-gl`) | `6.19.0` | Interactive vector/raster maps, radius circles, live pins + `/api/map-worker` |
+| **Real-Time & Media** | SSE (`ReadableStream`) + WebRTC | Browser Native APIs | Live broadcast invalidations & DTLS-SRTP peer-to-peer calls |
+| **Backend Framework** | FastAPI + Uvicorn | FastAPI `>=0.115`, Uvicorn `>=0.34` | Modular REST API (`/api/v1`), OpenAPI docs, retention cleanup loop |
+| **Validation & Config** | Pydantic & `pydantic-settings` | `>=2.8` | Strict schema validation (`extra="forbid"`), environment config |
+| **Database & Pooling** | SQLAlchemy + Psycopg 3 (`psycopg[binary]`) | SQLAlchemy `2.0`, Psycopg `3.2+` | Connection pooling, parameterized SQL, row-level locks |
+| **Schema Migrations** | Alembic | `>=1.15` | 22 versioned migrations (`0001_baseline` → `0022_urgent_radius_range`) |
+| **Auth & JWT** | `@supabase/ssr`, `@supabase/supabase-js`, `PyJWT` | `0.12.7`, `2.119.2`, `2.10+` | HttpOnly session cookies, OAuth callback, JWT verification |
+| **HTTP Client** | `httpx` | `>=0.28` | Outbound integrations (Supabase Auth/Storage, MapTiler, OSRM) |
+| **File Inspection** | `Pillow` (`>=13.0`) & `pypdf` (`>=6.10`) | Latest | Pixel/container image verification, JPEG normalization, strict PDF check |
+| **Malware Scanning** | ClamAV (`clamscan` / `freshclam`) | Optional | Fail-closed virus scan on evidence & case documents |
+| **Testing & Lint** | Playwright (`1.56`), Pytest (`8+`), Node Test, ESLint `9` | Full stack | E2E tests, backend tests, unit tests, typecheck, zero-warning lint |
+| **Deployment** | Heroku (`heroku-24` Cedar) | Node `24.x` + Python | `Procfile` release migrations + `scripts/heroku_start.py` |
 
 ---
 
 ## External APIs, Providers & Integrations (Where Everything Comes From)
 
-Every external API, third-party service, and browser/OS capability used in the codebase is listed below with its exact source and fallback behavior:
-
-| Service / API | Provider / Source | Endpoint / Protocol | Purpose | Fallback / Notes |
+| Service / API | Source / Provider | Endpoint / Protocol | Purpose in Project | Fallback / Notes |
 |---|---|---|---|---|
-| **Authentication & OAuth** | **Supabase Auth** | `https://<ref>.supabase.co/auth/v1` (`/user`, OAuth PKCE callback) | Signup, email verification, Google Sign-In, login, password recovery, token verification | Required for signed-in portals (`services/api/app/core/auth.py`, `apps/web/src/lib/auth/`) |
-| **Managed PostgreSQL** | **Supabase PostgreSQL** | `aws-1-ap-southeast-1.pooler.supabase.com:5432` (TLS `verify-full`) | Primary relational database (`wakeelnow` private schema, 49+ tables, RLS) | Custom CA supported via `services/api/certs/supabase-ca.crt` |
-| **Private File Storage** | **Supabase Storage** | `https://<ref>.supabase.co/storage/v1` (Bucket: `wakeelnow-verification`) | Private lawyer verification evidence & case documents (PDF/JPEG/PNG up to 20 MiB) | Server-only access via `SUPABASE_STORAGE_SECRET`; no public bucket grants |
-| **Realtime Invalidation** | **Supabase Realtime** | `realtime.send(...)` → Private topic `wakeelnow:urgent:<auth.uid>` | Real-time `refresh`, `position`, `call`, and `case` push invalidations | Bridged via Next.js SSE (`/api/urgent-events`); resilient polling fallback if disconnected |
-| **Forward & Reverse Geocoding** | **MapTiler Geocoding API** *(Primary)* | `https://api.maptiler.com/geocoding/{query}.json` (`country=pk`) | Address search & reverse coordinate lookup on Emergency on-site intake | Falls back to **OpenStreetMap Nominatim** if server/browser MapTiler key is absent |
-| **Fallback Geocoding** | **OpenStreetMap Nominatim** *(Fallback)* | `https://nominatim.openstreetmap.org/search` & `/reverse` (`countrycodes=pk`) | Client-side address/reverse lookup when MapTiler is unconfigured | Automatic fallback in `apps/web/src/features/emergency/locations.ts` |
-| **Map Tiles & Rendering** | **MapTiler** *(Primary)* / **OpenStreetMap** *(Fallback)* | MapTiler style JSON or `https://tile.openstreetmap.org/{z}/{x}/{y}.png` | Interactive MapLibre GL map display, coverage radius, and live tracking | Uses OSM raster tiles automatically when `NEXT_PUBLIC_MAPTILER_KEY` is unset |
-| **Road Routing & ETA** | **OSRM (Open Source Routing Machine)** | `OSRM_BASE_URL` (Dev default: `https://router.project-osrm.org/route/v1/driving/...`) | Driving distance, duration ETA, and GeoJSON `LineString` geometry | Disabled in production unless custom `OSRM_BASE_URL` is set; browser OSRM + Haversine fallback available |
-| **WebRTC ICE / STUN** | **Google STUN & Cloudflare STUN** | `stun:stun.l.google.com:19302` (`stun1`, `stun2`), `stun:stun.cloudflare.com:3478` | Peer-to-peer NAT discovery for emergency voice & video calls | Configurable via `NEXT_PUBLIC_WEBRTC_STUN_URLS` |
-| **WebRTC TURN Relay** | **Coturn** *(Optional Self-Hosted)* | `WEBRTC_TURN_URLS` (`turn:` / `turns:`) + HMAC `WEBRTC_TURN_SECRET` | Cross-network media relay for restrictive NAT/mobile networks | Generates ephemeral HMAC credentials on `/api/v1/emergency/calls` |
-| **Malware Scanning** | **ClamAV** *(Optional Local/Host Binary)* | `clamscan` CLI (`VERIFICATION_SCAN_EXECUTABLE`) | Fail-closed scanning of uploaded documents (`--alert-encrypted`, CVD age check) | Keeps document quarantined/unavailable when unconfigured (`503`) |
-| **Device Location** | **W3C Browser Geolocation API** | `navigator.geolocation.getCurrentPosition` | Explicit, user-consented lawyer live GPS sharing & client meeting pin | Manual city/district/address entry always works without GPS |
-
----
-
-## Application Portals & Routes
-
-- **Public Website (`/`):** Homepage (`/`), How It Works (`/how-it-works`), Practice Areas (`/practice-areas`), Public Lawyer Directory (`/lawyers`, `/lawyers/[id]`), Urgent Safety Guidance (`/urgent-help`), Fees (`/fees`), Verification Standards (`/verification`), Help (`/help`), Contact (`/contact`), Legal Pages (`/legal/[slug]`).
-- **Authentication (`/auth/*`):** Role-aware Signup (`/auth/signup`, `/auth/signup/client`, `/auth/signup/lawyer`), Login (`/auth/login`), Email Verification (`/auth/verify`), Password Recovery (`/auth/recover`), OAuth Callback (`/auth/callback`), Profile & CNIC Completion (`/auth/complete-profile`).
-- **Client Portal (`/client/*`):** Dashboard (`/client/dashboard`), Planned Flow (`/client/non-emergency/start` → `intake` → `lawyers` → `appointment` → `review` → `requests/[id]`), Bookings (`/client/bookings`), Emergency Flow (`/client/emergency/start` → `details` → `location` → `available-lawyers` → `lawyers/[id]` → `requests/[id]` → `tracking`), Case Workspace (`/client/cases`, `[id]`, `messages`, `documents`, `feedback`), Payments (`/client/payments`), Profile & Settings.
-- **Lawyer Portal (`/lawyer/*`):** Onboarding (`/lawyer/onboarding`), Verification Status (`/lawyer/verification`), Dashboard (`/lawyer/dashboard`), Services & PKR Fees (`/lawyer/services`), Availability Calendar (`/lawyer/calendar`), Planned Requests (`/lawyer/requests`), Urgent Driver Console (`/lawyer/urgent`, `[id]`), Cases (`/lawyer/cases`), Earnings (`/lawyer/earnings`), Profile & Settings.
-- **Admin / Reviewer Portal (`/admin/*`):** Dashboard (`/admin/dashboard`), Advocate Verification Queue (`/admin/verifications`), Client CNIC Queue (`/admin/client-verifications`), User & Restriction Controls (`/admin/users`), Booking & Urgent Operations (`/admin/operations`), Payments & Refunds (`/admin/payments`), Support & Disputes (`/admin/support`, `/admin/disputes`), Catalog, Content, Settings, Metrics, and Audit Logs (`/admin/audit`).
-
-*(Internal BFF & proxy endpoints live under `apps/web/src/app/api/*`, including `/api/v1/[...path]`, `/api/urgent-events`, `/api/emergency-dispatch/[operation]`, `/api/emergency-locations/[operation]`, `/api/emergency-calls/[id]/[[...operation]]`, `/api/case-workspace/[[...path]]`, `/api/profile-picture`, and `/api/map-worker`.)*
+| **Authentication & OAuth** | **Supabase Auth** | `https://<ref>.supabase.co/auth/v1` | Signup, email confirmation, Google Sign-In, recovery, token verification | Required for protected portals (`services/api/app/core/auth.py`) |
+| **Relational Database** | **Supabase PostgreSQL** | `aws-1-ap-southeast-1.pooler.supabase.com:5432` | Private `wakeelnow` schema (49+ tables), RLS, transactional locks | `verify-full` TLS (`services/api/certs/supabase-ca.crt`) |
+| **Private Object Storage** | **Supabase Storage** | `https://<ref>.supabase.co/storage/v1` | Private `wakeelnow-verification` bucket (PDF/JPEG/PNG up to 20 MiB) | Server-mediated via `SUPABASE_STORAGE_SECRET` |
+| **Realtime Broadcast** | **Supabase Realtime** | `realtime.send(...)` (`wakeelnow:urgent:<uid>`) | Private `refresh`, `position`, `call`, `case` event invalidations | Next.js SSE bridge (`/api/urgent-events`) + polling fallback |
+| **Geocoding (Primary)** | **MapTiler Geocoding API** | `https://api.maptiler.com/geocoding/{q}.json` | Pakistan (`country=pk`) forward & reverse address lookup | Falls back to OpenStreetMap Nominatim when unconfigured |
+| **Geocoding (Fallback)** | **OpenStreetMap Nominatim** | `https://nominatim.openstreetmap.org/search` & `/reverse` | Client address search & reverse lookup when MapTiler is unset | Built into `apps/web/src/features/emergency/locations.ts` |
+| **Map Tiles** | **MapTiler** / **OpenStreetMap** | MapTiler Style JSON / `tile.openstreetmap.org` | Map tiles rendered via MapLibre GL JS | Automatically uses OSM raster tiles if `NEXT_PUBLIC_MAPTILER_KEY` is unset |
+| **Road Routing & ETA** | **OSRM** | `OSRM_BASE_URL` (dev: `router.project-osrm.org`) | Consented driving distance, duration ETA, and GeoJSON polyline | Browser OSRM + Haversine fallback (`directRouteFallback`) |
+| **WebRTC STUN** | **Google & Cloudflare STUN** | `stun.l.google.com:19302`, `stun.cloudflare.com:3478` | Peer-to-peer NAT traversal for voice & video calls | Configurable via `NEXT_PUBLIC_WEBRTC_STUN_URLS` |
+| **WebRTC TURN** | **Coturn** *(Optional Self-Hosted)* | `WEBRTC_TURN_URLS` + HMAC `WEBRTC_TURN_SECRET` | Cross-network media relay on strict NAT/cellular networks | Issues ephemeral HMAC credentials server-side |
+| **Malware Scan** | **ClamAV** *(Optional Binary)* | `clamscan` (`VERIFICATION_SCAN_EXECUTABLE`) | Fail-closed upload scanning (`--alert-encrypted`, CVD age check) | Rejects/quarantines uploads (`503`) if scanner required & missing |
+| **Device Location** | **W3C Geolocation API** | `navigator.geolocation` | Consented lawyer live GPS sharing & client meeting pin | Manual city/district/address always works without GPS |
 
 ---
 
 ## Database Schema & Security Model
 
-- **22 Sequential Alembic Migrations (`services/api/alembic/versions/`):** `0001_baseline` through `0022_urgent_radius_range` managing the private `wakeelnow` PostgreSQL schema (49+ tables).
-- **Zero Browser Table Grants:** All `wakeelnow.*` tables enable Row-Level Security (RLS) with no direct browser `SELECT`/`INSERT`/`UPDATE`/`DELETE` grants — FastAPI owns every business read/write.
-- **Concurrency & Data Integrity:**
-  - `Idempotency-Key` request deduplication with canonical request hashing.
-  - Optimistic concurrency control (`version` integer checks returning `409 Conflict` on stale updates).
-  - Serialized lawyer capacity locks (`FOR UPDATE`) shared across Planned Bookings and Emergency Requests to prevent double-booking.
-  - Strict `20 MiB` (`20,971,520 bytes`) upload enforcement across frontend forms, Next.js `proxyClientMaxBodySize`, FastAPI validators, Supabase Storage bucket rules, and PostgreSQL check constraints.
-- **TLS & Session Security:** `sslmode=verify-full` PostgreSQL connections, `HttpOnly` + `SameSite=Lax` + HTTPS-`Secure` session cookies, strict `CORS_ORIGINS` validation, and sanitized RFC 9457 `application/problem+json` errors.
+- **22 Alembic Migrations (`services/api/alembic/versions/`):** `0001_baseline` through `0022_urgent_radius_range`.
+- **Private Schema & RLS:** All application tables live in the private `wakeelnow` schema with Row-Level Security enabled and zero direct browser grants (`docs/database.md`).
+- **Consistency & Concurrency Guards:**
+  - `Idempotency-Key` header deduplication with canonical payload hashing.
+  - Optimistic concurrency control (`version` integer checks returning `409 Conflict`).
+  - Shared lawyer capacity locks (`FOR UPDATE`) preventing overlap between Planned Bookings and Emergency Requests.
+  - `20 MiB` (`20,971,520 bytes`) upload caps enforced across UI, Next.js, FastAPI, Storage bucket, and DB checks.
+- **Session & Transport Hardening:** `HttpOnly`, `SameSite=Lax`, HTTPS-`Secure` cookies (`@supabase/ssr`), strict `CORS_ORIGINS`, `sslmode=verify-full` PostgreSQL TLS, and sanitized RFC 9457 `application/problem+json` errors.
 
 ---
 
@@ -149,32 +146,32 @@ Every external API, third-party service, and browser/OS capability used in the c
 
 ```text
 NowWakeel/
-├── Procfile                       # Heroku release (alembic migrate) & web process
-├── app.json                       # Heroku buildpacks (nodejs + python) & env manifest
-├── package.json                   # Root npm workspace configuration (Node 24.x)
-├── requirements.txt               # Points to services/api/requirements.txt
-├── .env.example                   # Backend environment template
+├── Procfile                       # Heroku release (Alembic migrate) & web process
+├── app.json                       # Heroku stack (heroku-24), buildpacks & env manifest
+├── package.json                   # Root npm workspace (Node 24.x)
+├── requirements.txt               # References services/api/requirements.txt
+├── .env.example                   # Backend env template
 ├── scripts/
-│   ├── heroku_start.py            # Unified Heroku runner (uvicorn + Next.js + migrations)
-│   ├── dev-api.ps1                # Local Windows PowerShell FastAPI dev launcher
+│   ├── heroku_start.py            # Launches FastAPI + Next.js and handles release migration
+│   ├── dev-api.ps1                # Local Windows FastAPI dev server script
 │   ├── bootstrap_verification_staff.py
 │   └── configure_demo_lawyer.py
-├── apps/web/                      # Next.js 16 frontend & BFF API handlers
-│   ├── src/app/                   # App Router pages, layouts, and /api/* routes
-│   ├── src/components/            # Shared UI, workspace shell, branding, legal artwork
+├── apps/web/                      # Next.js 16 frontend & BFF API routes
+│   ├── src/app/                   # App Router pages (public, auth, client, lawyer, admin, api)
+│   ├── src/components/            # Shared UI, workspace shell, branding, 3D legal art
 │   ├── src/features/              # Emergency, non-emergency, cases, finance modules
 │   ├── src/lib/                   # Auth helpers, API clients, catalog & verification libs
-│   ├── src/proxy.ts               # Protected route session & identity guard
-│   ├── public/                    # Brand assets, 3D legal WebP art, editorial imagery
+│   ├── src/proxy.ts               # Protected route session & identity verification guard
+│   ├── public/                    # Brand icons, 3D legal WebP art, editorial imagery
 │   └── tests/                     # Playwright E2E + Node unit tests
 ├── services/api/                  # FastAPI modular monolith backend
-│   ├── app/main.py                # FastAPI app factory, CORS, timing middleware, cleanup loop
-│   ├── app/core/                  # Auth verifier, config settings, DB pooling, problem JSON
+│   ├── app/main.py                # FastAPI factory, CORS, Server-Timing, cleanup loop
+│   ├── app/core/                  # Auth verifier, config, DB pooling, problem JSON
 │   ├── app/modules/               # identity, verification, catalog, non_emergency, emergency, cases, finance, admin
 │   ├── alembic/                   # Alembic env & 22 migrations (0001 -> 0022)
-│   ├── certs/supabase-ca.crt      # Supabase PostgreSQL root CA certificate
-│   ├── migrate_release.py         # Release-phase migration runner with pool-retry handling
-│   └── tests/                     # Pytest backend regression & performance tests
+│   ├── certs/supabase-ca.crt      # Supabase PostgreSQL CA certificate
+│   ├── migrate_release.py         # Release-phase migration runner
+│   └── tests/                     # Pytest backend tests
 └── docs/                          # Architecture, ERD, API contracts, routes, QA & performance audits
 ```
 
@@ -184,24 +181,20 @@ NowWakeel/
 
 ### Backend (`/.env` or Heroku Config Vars)
 
-| Variable | Required | Default / Example | Purpose |
-|---|---|---|---|
-| `APP_ENVIRONMENT` | Yes | `production` / `development` | Enables/disables dev-only demo features and public OSRM |
-| `DATABASE_URL` | Yes | `postgresql://postgres.<ref>:...@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres` | Supabase PostgreSQL DSN (session/direct mode) |
-| `DATABASE_CA_FILE` | Optional | `services/api/certs/supabase-ca.crt` | Root CA file for PostgreSQL `verify-full` TLS |
-| `DATABASE_CONNECT_TIMEOUT` | Optional | `5` | DB connect and pool checkout timeout (seconds) |
-| `DATABASE_STATEMENT_TIMEOUT_MS` | Optional | `3000` | Per-statement PostgreSQL timeout (ms) |
-| `SUPABASE_URL` | Yes | `https://<ref>.supabase.co` | Supabase HTTPS project origin |
-| `SUPABASE_PUBLISHABLE_KEY` | Yes | `sb_publishable_...` | Supabase publishable API key |
-| `SUPABASE_STORAGE_SECRET` | For uploads | `sb_secret_...` | Server-only key for private Storage bucket |
-| `CORS_ORIGINS` | Yes | `["https://wakeelnow.herokuapp.com"]` | Explicit trusted frontend origins |
-| `MAPTILER_GEOCODING_KEY` | Optional | — | Server-side MapTiler geocoding key |
-| `OSRM_BASE_URL` | Optional | `https://router.project-osrm.org` *(dev only)* | HTTPS OSRM road routing endpoint |
-| `WEBRTC_TURN_URLS` / `WEBRTC_TURN_SECRET` | Optional | — | Coturn relay URLs and shared HMAC secret |
-| `VERIFICATION_SCAN_EXECUTABLE` | Optional | `/path/to/clamscan` | ClamAV binary for document scanning |
-| `VERIFICATION_SCAN_DATABASE_DIR` | Optional | — | Custom ClamAV CVD database directory |
-| `PLANNED_PREPAYMENT_REQUIRED` | Optional | `false` | Require payment capture before planned case activation |
-| `DEMO_LAWYERS_ENABLED` / `DEMO_PAYMENTS_ENABLED` | Dev only | `false` | Enable hackathon demo lawyer/finance simulator |
+| Variable | Required | Purpose |
+|---|---|---|
+| `APP_ENVIRONMENT` | Yes | `production` or `development` |
+| `DATABASE_URL` | Yes | Supabase PostgreSQL URI (`port 5432` session/direct mode) |
+| `DATABASE_CA_FILE` | Optional | Path to CA PEM (`services/api/certs/supabase-ca.crt`) |
+| `SUPABASE_URL` | Yes | `https://<ref>.supabase.co` |
+| `SUPABASE_PUBLISHABLE_KEY` | Yes | `sb_publishable_...` key |
+| `SUPABASE_STORAGE_SECRET` | For uploads | `sb_secret_...` key for private verification/case bucket |
+| `CORS_ORIGINS` | Yes | JSON array of allowed origins (e.g. `["https://wakeelnow.herokuapp.com"]`) |
+| `MAPTILER_GEOCODING_KEY` | Optional | Server-side MapTiler geocoding key |
+| `OSRM_BASE_URL` | Optional | HTTPS OSRM routing service (`router.project-osrm.org` in dev) |
+| `WEBRTC_TURN_URLS` / `WEBRTC_TURN_SECRET` | Optional | Self-hosted Coturn URLs & HMAC secret |
+| `VERIFICATION_SCAN_EXECUTABLE` | Optional | Absolute path to `clamscan` |
+| `PLANNED_PREPAYMENT_REQUIRED` | Optional | `false` (default) or `true` |
 
 ### Web (`apps/web/.env.local` or Heroku Config Vars)
 
@@ -209,52 +202,32 @@ NowWakeel/
 |---|---|---|
 | `SUPABASE_URL` | Yes | Same Supabase HTTPS project origin |
 | `SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable key |
-| `WAKEELNOW_SITE_ORIGIN` | Prod | Exact public HTTPS origin (e.g., `https://wakeelnow.herokuapp.com`) |
-| `WAKEELNOW_INTERNAL_API_ORIGIN` | Optional | Loopback FastAPI origin (`http://127.0.0.1:8000` auto-set in single-dyno mode) |
-| `NEXT_PUBLIC_API_ORIGIN` | Split deploy | Public API origin when frontend and backend are hosted separately |
-| `NEXT_PUBLIC_MAPTILER_KEY` | Optional | Origin-restricted browser MapTiler key (falls back to OSM tiles if unset) |
-| `NEXT_PUBLIC_WEBRTC_STUN_URLS` | Optional | Comma-separated STUN servers (defaults to Google + Cloudflare STUN) |
-| `NODE_OPTIONS` | Recommended | e.g., `--max-old-space-size=512` on `Standard-2X` dynos |
+| `WAKEELNOW_SITE_ORIGIN` | Prod | Exact public HTTPS origin (`https://wakeelnow.herokuapp.com`) |
+| `NEXT_PUBLIC_MAPTILER_KEY` | Optional | Origin-restricted MapTiler browser key |
+| `NEXT_PUBLIC_WEBRTC_STUN_URLS` | Optional | Comma-separated STUN URLs |
+| `NODE_OPTIONS` | Recommended | `--max-old-space-size=512` on Heroku `Standard-2X` dynos |
 
 ---
 
 ## Local Setup & Verification
 
-### 1. Install Dependencies
-Requires **Node.js 24 LTS** (or `>=20.9`) and **Python 3.12+**:
-
 ```bash
+# 1. Install dependencies (Node.js 24 LTS & Python 3.12+)
 npm ci
 python -m venv .venv
-source .venv/bin/activate   # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+source .venv/bin/activate   # Windows: .\.venv\Scripts\Activate.ps1
 pip install -r services/api/requirements-dev.txt
-```
 
-### 2. Run Database Migrations
-From `services/api/`:
-
-```bash
-alembic heads
+# 2. Apply migrations (from services/api/)
+cd services/api
 alembic -x approved_target=HOST:PORT/DATABASE upgrade head
-```
 
-### 3. Run Locally (2 Terminals)
-
-```bash
-# Terminal 1 — FastAPI Backend
+# 3. Start API & Web (in separate terminals)
 cd services/api && uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000 --reload
-
-# Terminal 2 — Next.js Frontend
 npm run dev --workspace apps/web
-```
 
-### 4. Verify Checks & Production Build
-
-```bash
-# Backend tests
+# 4. Run verification checks
 cd services/api && pytest -q
-
-# Frontend checks & build
 npm --prefix apps/web run typecheck
 npm --prefix apps/web run lint
 npm --prefix apps/web run test:unit
@@ -265,15 +238,17 @@ npm --prefix apps/web run build
 
 ## Heroku Deployment
 
-The repository ships ready for **Heroku (`heroku-24` stack)** using `app.json`, `Procfile`, and `scripts/heroku_start.py`:
+Configured out of the box for **Heroku (`heroku-24`)** via `app.json`, `Procfile`, and `scripts/heroku_start.py`:
 
-1. **Buildpacks (in order):**
-   - `heroku/nodejs`
-   - `heroku/python`
-2. **Release & Web Processes (`Procfile`):**
-   - `release: python scripts/heroku_start.py migrate` *(runs Alembic migrations before dyno rollout)*
-   - `web: python scripts/heroku_start.py` *(starts FastAPI + Next.js in one dyno with health probe wait)*
-3. **Recommended Hackathon Config:**
-   - Use **`Standard-2X`** (1 GB RAM, no sleep) with `NODE_OPTIONS=--max-old-space-size=512`.
-   - Keep `DATABASE_URL` on Supabase session/direct mode (`port 5432`) unless `MIGRATION_DATABASE_URL` is separated.
-   - Ensure `WAKEELNOW_SITE_ORIGIN` and `CORS_ORIGINS` match your exact `https://<app>.herokuapp.com` origin, and add `https://<app>.herokuapp.com/auth/callback` to Supabase Auth redirect URLs.
+1. Set buildpacks in order: `heroku/nodejs` followed by `heroku/python`.
+2. `Procfile` runs `release: python scripts/heroku_start.py migrate` before starting `web: python scripts/heroku_start.py`.
+3. Add `https://<your-app>.herokuapp.com/auth/callback` to Supabase Auth Redirect URLs and set `WAKEELNOW_SITE_ORIGIN` + `CORS_ORIGINS` to your Heroku HTTPS origin.
+
+---
+
+## Team
+
+| Name | GitHub / Commit Identity | Role & Contributions |
+|---|---|---|
+| **Nouman Sajid** | `@nouman-io` (`alfa546`) | Backend architecture, FastAPI modules, PostgreSQL/Alembic schema, Auth/Storage/Realtime integrations, Emergency & Planned workflows, Heroku deployment & performance tuning |
+| **Md. Talha** | `Md. Talha` | Frontend UI/UX polish, WakeelNow branding & 3D legal artwork, portal workflows, responsive styling & visual audit |
