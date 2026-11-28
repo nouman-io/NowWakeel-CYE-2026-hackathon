@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { CaseLink } from "@/features/cases/case-link";
 import { AuthForm } from "@/components/auth-form";
-import { fee,localTime } from "@/lib/catalog/api";
+import { exactPkr, localTime } from "@/lib/catalog/format";
 import { sendRequest,updateRequest } from "./actions";
 import { categoryLabel,modeLabel,urgentRoot,type Intake,type Quote,type Summary,type UrgentRequest } from "./api";
 import { UrgentLive } from "./live";
@@ -10,6 +10,7 @@ import { CallPanel } from "./call-panel";
 import { CoordinationMap } from "./coordination-map";
 import { CancelUrgentDialog } from "./cancel-dialog";
 import { EmergencyHeading } from "./portal";
+import styles from "./request-controls.module.css";
 export { PresencePanel } from "./presence-panel";
 
 export function Safety(){
@@ -18,19 +19,19 @@ export function Safety(){
 
 export function QuoteDetails({quote}:{quote:Quote}){
   return <><h3>{quote.displayName}</h3><p>{quote.serviceName}</p><p>{quote.scope}</p>
-    <p><strong className="emergency-fee">{fee(quote.amountMinor)}</strong>Published fee · {quote.durationMinutes} minutes</p></>;
+    <p><strong className="emergency-fee">{exactPkr(quote.amountMinor)}</strong>Published fee · {quote.durationMinutes} minutes</p></>;
 }
 
 export function ConfirmUrgent({intake,quote}:{intake:Intake;quote:Quote}){
   return <AuthForm action={sendRequest} label="Send request to this lawyer">
     {Object.entries({intakeId:intake.id,version:intake.version,lawyerId:quote.lawyerId,serviceId:quote.serviceId,
       feeVersionId:quote.feeVersionId,key:randomUUID()}).map(([name,value])=><input key={name} type="hidden" name={name} value={value}/>)}
-    <p><label><input name="agreed" value="yes" type="checkbox" required/> I reviewed the fee and want to contact this lawyer.</label></p>
+    <label className={styles.consent}><input name="agreed" value="yes" type="checkbox" required/> I reviewed the fee and want to contact this lawyer.</label>
   </AuthForm>;
 }
 
 export function UrgentList({items,lawyer=false}:{items:Summary[];lawyer?:boolean}){
-  if(!items.length)return <p>{lawyer?"No urgent requests assigned to you.":"No urgent requests yet."}</p>;
+  if(!items.length)return <p className={styles.notice}>{lawyer?"No urgent requests assigned to you.":"No urgent requests yet."}</p>;
   return <ul className="emergency-roster">{items.map(item=><li className="emergency-inset" key={item.id}>
     <Link href={`${lawyer?"/lawyer/urgent":`${urgentRoot}/requests`}/${item.id}`}>{categoryLabel(item.category)}</Link>
     {" · "}{item.city}{" · "}{item.state.replaceAll("_"," ").toLowerCase()}
@@ -59,19 +60,22 @@ export function Coordination({row}:{row:UrgentRequest}){
 }
 
 const next:Record<string,string>={PREPARING:"EN_ROUTE",EN_ROUTE:"ARRIVED",ARRIVED:"IN_SESSION",IN_SESSION:"COMPLETED"};
+const terminalTitles: Record<string, string> = {
+  DECLINED: "Request declined", EXPIRED: "Response window expired", CANCELLED: "Request cancelled", COMPLETED: "Assistance completed",
+};
 
 export function RequestPanel({row}:{row:UrgentRequest}){
   const client=row.viewer==="client", pending=row.state==="PENDING_ACCEPTANCE",active=row.state==="ACTIVE";
   const step=row.mode==="ON_SITE"?next[row.progress??""]:"COMPLETED";
   const title = active ? client ? "Your request has been accepted" : "Request accepted"
-    : pending ? client ? "Waiting for lawyer’s response" : "Legal assistance requested" : "Urgent request details";
+    : pending ? client ? "Waiting for lawyer’s response" : "Legal assistance requested" : terminalTitles[row.state] ?? "Urgent request details";
   return <div className={pending ? "emergency-pending" : undefined}>
     <EmergencyHeading title={title} description={`${categoryLabel(row.category)} · ${modeLabel(row.mode)} · ${row.city}${row.district ? ` · ${row.district}` : ""}`}
       tone={active ? client ? "active" : "lawyer" : pending ? "pending" : undefined}/>
     <div className={active ? "emergency-columns" : "emergency-stack"}>
     <div className="emergency-stack">
     <section className="emergency-card">
-      <div className="emergency-status"><strong>{row.state.replaceAll("_"," ")}</strong>
+      <div className="emergency-status"><strong>{pending ? "Awaiting response" : row.state.replaceAll("_"," ").toLowerCase().replace(/^./, (character) => character.toUpperCase())}</strong>
         {pending&&<p>Response deadline: {localTime(row.expiresAt)} Pakistan time.</p>}
       </div>
     {(pending||active)&&<UrgentLive heartbeat={!client&&pending}
@@ -86,7 +90,7 @@ export function RequestPanel({row}:{row:UrgentRequest}){
     {row.mode==="ON_SITE"&&client&&row.meeting&&<Action row={row} label="Stop sharing meeting location" operation="location-consent"/>}
     {!client&&active&&step&&<Action row={row} label={step==="COMPLETED"?"Mark assistance completed":`Report ${step.replaceAll("_"," ").toLowerCase()}`} operation="progress" step={step}/>}
     {client&&["DECLINED","EXPIRED","CANCELLED"].includes(row.state)&&
-      <p><Link href={`${urgentRoot}/available-lawyers?id=${row.intakeId}`}>Choose another lawyer</Link></p>}
+      <Link className="emergency-action" href={`${urgentRoot}/available-lawyers?id=${row.intakeId}`}>Choose another lawyer</Link>}
     {client&&row.mode==="ON_SITE"&&active&&<Link className="emergency-action"
       href={`${urgentRoot}/requests/${row.id}/tracking`}>Track your lawyer live →</Link>}
     </div>
@@ -102,7 +106,11 @@ export function RequestPanel({row}:{row:UrgentRequest}){
     {client&&active&&<p><Link href={`/client/payments?kind=urgent&id=${row.id}`}>Open optional demo checkout</Link></p>}
     </section>
     <section className="emergency-card">
-    <h2>Status history</h2><ol>{row.history.map((item,index)=><li key={`${item.event}-${index}`}>{item.event.replaceAll("_"," ")} · {localTime(item.occurredAt)}</li>)}</ol>
+    <h2>Status history</h2>
+    {row.history.length ? <ol className={styles.history}>{row.history.map((item,index)=><li key={`${item.event}-${index}`}>
+      <strong>{item.event.replaceAll("_"," ").toLowerCase()}</strong>
+      <time dateTime={item.occurredAt}>{localTime(item.occurredAt)}</time>
+    </li>)}</ol> : <p>No status changes recorded.</p>}
     </section>
     </aside>
     </div>

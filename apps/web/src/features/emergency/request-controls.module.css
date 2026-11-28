@@ -1,0 +1,46 @@
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #cdd6e2;
+  background: #f8fafc;
+  color: #111827;
+  cursor: pointer;
+}
+.consent input { flex: none; width: 18px; height: 18px; accent-color: #111827; }
+.notice {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-inline-start: 3px solid #f5c518;
+  background: #f5f7fa;
+  color: #111827;
+}
+.notice p { margin: 0; }
+.notice button, .cancelTrigger, .dialogActions button { min-height: 44px; }
+.dialogActions {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 16px;
+}
+.dialogActions form { margin: 0; min-width: 0; }
+.keepRequest { background: #111827; color: #fff; }
+.history {
+  display: grid;
+  gap: 0;
+  margin-block: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.history li { display: grid; gap: 4px; padding: 8px 12px; border-inline-start: 2px solid #dce2ea; }
+.history time { color: #475569; font-size: .875rem; }
+.history strong { text-transform: capitalize; }
+@media (max-width: 430px) {
+  .dialogActions { display: grid; }
+  .dialogActions button { width: 100%; }
+}

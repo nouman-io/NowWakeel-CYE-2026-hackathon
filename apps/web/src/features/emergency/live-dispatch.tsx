@@ -1,5 +1,7 @@
 "use client";
 
+import requestStyles from "./request-controls.module.css";
+
 import { startUrgentPolling } from "./polling";
 
 import Link from "next/link";
@@ -399,8 +401,9 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
         <section className="emergency-card">
           <h2>Matching online advocates ({advocateCount})</h2>
           {view.candidates.length === 0 ? (
-            <p>
-              No online advocate matches this category and mode {centerPoint ? `within ${intake.radiusKm} km` : "in your service area"}.{" "}
+            <div className={requestStyles.notice}>
+              <strong>No matching advocates online</strong>
+              <p>No online advocate matches this category and mode {centerPoint ? `within ${intake.radiusKm} km` : "in your service area"}.</p>
               {centerPoint && radiusKm < 400 && (
                 <button
                   type="button"
@@ -415,7 +418,7 @@ export function LiveDispatchClient({ initial }: { initial: DispatchView }) {
                   Expand to {radiusKm < 50 ? 50 : radiusKm < 150 ? 150 : 400} km
                 </button>
               )}
-            </p>
+            </div>
           ) : (
             <ul className="emergency-roster">
               {view.candidates.map((quote) => (

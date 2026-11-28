@@ -145,3 +145,21 @@ Chrome used an isolated local fixture at 1440 px and 390 px. The fixture used sy
 | `/client/non-emergency/start`, `/client/non-emergency/intake`, client/lawyer case messaging and lawyer calendar | BLOCKED for a full workflow audit | Source review identified a manual intake rather than a chat-based intake; existing case chat and calendar were retained | Representative signed-in data and workflow verification remain outstanding. |
 
 After captures are in the local temp folder `wakeelnow-non-emergency-audit`. Previous search and approved-screen captures are in `wakeelnow-phase1-audit`. Homepage, login and client dashboard captures matched byte for byte at both widths. The client profile captures differed from the earlier fixture and visual parity remains unverified. Before captures for the populated service, review, request, catalog and refund states are unavailable. The production web build, TypeScript check, lint and six web unit tests passed.
+
+### Emergency module follow-up
+
+The emergency map, address providers, routing and tracking code were reviewed in source and retained. Chrome ran against a read-only local fixture at 1440, 390 and 360 px. All location fields were null, no live advocate markers were provided and the fixture rejected mutation requests.
+
+| Screen or state | Classification and result |
+| --- | --- |
+| `/client/emergency/start`, `/client/emergency/details`, `/client/emergency/location` | PASS for the rendered intake. Existing map-first layout, address input, category controls, incident fields and radius controls were preserved. Live geocoding, populated address results and GPS are BLOCKED. |
+| `/client/emergency/available-lawyers` | PARTIAL. Styled the empty candidate panel in `live-dispatch.tsx` with the existing radius expansion action. The no-results view passed at all three widths. Populated discovery, marker information and the expansion request are BLOCKED without isolated data. |
+| `/client/emergency/lawyers/[id]` | PARTIAL. Improved the fee acknowledgement control and displayed exact PKR in the selected service review. Chrome checked the rendered selection, fractional fee and checkbox interaction at all three widths. |
+| `/client/emergency/requests` | PARTIAL. Styled the empty request list in `panels.tsx`. Passed at all three widths. |
+| `/client/emergency/requests/[id]` | PARTIAL. Added plain-language terminal headings, styled history and improved the existing retry and cancel actions in `panels.tsx`, `cancel-dialog.tsx` and `request-controls.module.css`. Pending, accepted, declined, expired, cancelled and completed states rendered at all widths. Chrome verified initial dialog focus, a 44 px button target and Escape dismissal. Confirming a cancellation and creating the case require isolated accounts. This dialog has no cancellation reason field. |
+| `/client/emergency/requests/[id]/tracking` | PASS for the unavailable state. Existing route uses the map, travel milestones and shared live chat. `live-chat.tsx` now labels its composer and announces loading. Live tracking, arrival and messages are BLOCKED. |
+| `/lawyer/urgent`, `/lawyer/urgent/[id]` | Existing driver console, map, offer responses and trip UI retained after source review. The shared cancellation dialog receives the same scoped polish. Populated incoming offers, active trips, arrival confirmation and calls are BLOCKED. |
+| `/urgent-help` | Existing public safety guidance retained after source review. |
+| `/client/cases/[id]`, `/client/cases/[id]/feedback` | Existing case handoff and shared post-assistance feedback retained. There is no dedicated emergency feedback or case creation confirmation route. Populated handoff and feedback submission are BLOCKED. |
+
+The local Chrome captures are in the temp folder `wakeelnow-emergency-audit`. The production web build, TypeScript, lint, and all six web unit tests passed. No real requests, cancellations, calls, or tracking sessions were initiated.

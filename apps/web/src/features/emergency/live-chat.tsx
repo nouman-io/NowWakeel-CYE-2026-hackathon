@@ -141,7 +141,7 @@ export function UrgentLiveChat({
       </div>
       <div className="driver-chat-messages" ref={listRef}>
         {loading ? (
-          <p className="emergency-muted">Loading live messages…</p>
+          <p className="emergency-muted" role="status">Loading live messages…</p>
         ) : !caseId ? (
           <p className="emergency-muted">Chat unlocks as soon as the case channel is ready.</p>
         ) : messages.length === 0 ? (
@@ -165,6 +165,7 @@ export function UrgentLiveChat({
       <form className="driver-chat-form" onSubmit={(e) => void send(e)}>
         <input
           type="text"
+          aria-label={viewer === "lawyer" ? "Message client" : "Message lawyer"}
           maxLength={4000}
           placeholder={viewer === "lawyer" ? "Message client (e.g. Gate 2 par hoon)…" : "Message lawyer…"}
           value={draft}
@@ -172,7 +173,7 @@ export function UrgentLiveChat({
           onChange={(e) => setDraft(e.target.value)}
         />
         <button type="submit" data-no-loading disabled={!caseId || sending || !draft.trim()}>
-          {sending ? "…" : "Send"}
+          {sending ? "Sending…" : "Send"}
         </button>
       </form>
     </section>
