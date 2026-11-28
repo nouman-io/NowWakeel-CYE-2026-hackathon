@@ -1,7 +1,7 @@
-# WakeelNow V6
+# WakeelNow
 
 **Legal access, reimagined for Pakistan.**  
-WakeelNow V6 is a full-stack legal assistance marketplace connecting clients with Bar-verified advocates across Pakistan for **Planned Consultations**, **Real-Time Emergency Legal Dispatch**, and **Private Case Workspaces**.
+WakeelNow is a full-stack legal assistance marketplace connecting clients with Bar-verified advocates across Pakistan for **Planned Consultations**, **Real-Time Emergency Legal Dispatch**, and **Private Case Workspaces**.
 
 ---
 
