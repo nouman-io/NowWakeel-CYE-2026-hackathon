@@ -2,7 +2,7 @@ export default function Loading() {
   return (
     <div className="route-loading-fallback" role="status" aria-live="polite" aria-label="Loading">
       <span className="wakeel-logo-loader" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none">
+        <svg viewBox="0 0 64 64" width="72" height="72" fill="none" data-wakeel-svg="">
           <circle cx="32" cy="32" r="29" stroke="rgba(17, 24, 39, 0.16)" strokeWidth="2.5" />
           <circle className="wakeel-loader-ring" cx="32" cy="32" r="29" stroke="#F5C518" strokeWidth="3" strokeLinecap="round" strokeDasharray="68 130" />
           <circle cx="32" cy="32" r="23.5" fill="#111827" stroke="rgba(245, 197, 24, 0.45)" strokeWidth="1.2" />

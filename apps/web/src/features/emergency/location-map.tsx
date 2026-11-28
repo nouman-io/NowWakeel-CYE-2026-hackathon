@@ -71,17 +71,17 @@ function createJusticePin(responded = false, live = false): HTMLDivElement {
       ? "dispatch-advocate-pin dispatch-advocate-pin--responded"
       : "dispatch-advocate-pin";
   if (live) {
-    el.innerHTML = `<svg class="tracking-lawyer-pulse" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#F5C518" fill-opacity="0.22" stroke="#F5C518" stroke-width="1.5"/></svg><span class="tracking-lawyer-badge"><span class="tracking-lawyer-logo"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#F5C518" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg></span><span class="tracking-lawyer-wordmark">WakeelNow</span></span><span class="tracking-lawyer-tip" aria-hidden="true"></span>`;
+    el.innerHTML = `<svg class="tracking-lawyer-pulse" data-wakeel-svg="" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#F5C518" fill-opacity="0.22" stroke="#F5C518" stroke-width="1.5"/></svg><span class="tracking-lawyer-badge"><span class="tracking-lawyer-logo"><svg data-wakeel-svg="" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#F5C518" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg></span><span class="tracking-lawyer-wordmark">WakeelNow</span></span><span class="tracking-lawyer-tip" aria-hidden="true"></span>`;
     return el;
   }
-  el.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2.5 6h5L5 7z"/><path d="M19 7l-2.5 6h5L19 7z"/><path d="M8 21h8"/></svg>`;
+  el.innerHTML = `<svg data-wakeel-svg="" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2.5 6h5L5 7z"/><path d="M19 7l-2.5 6h5L19 7z"/><path d="M8 21h8"/></svg>`;
   return el;
 }
 
 function createMeetingPin(): HTMLDivElement {
   const el = document.createElement("div");
   el.className = "tracking-meeting-pin";
-  el.innerHTML = `<svg viewBox="0 0 32 42" width="32" height="42" aria-hidden="true"><path d="M16 1C7.716 1 1 7.716 1 16c0 10.5 15 25 15 25s15-14.5 15-25C31 7.716 24.284 1 16 1Z" fill="#059669" stroke="#ffffff" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#ffffff"/></svg>`;
+  el.innerHTML = `<svg data-wakeel-svg="" viewBox="0 0 32 42" width="32" height="42" aria-hidden="true"><path d="M16 1C7.716 1 1 7.716 1 16c0 10.5 15 25 15 25s15-14.5 15-25C31 7.716 24.284 1 16 1Z" fill="#059669" stroke="#ffffff" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#ffffff"/></svg>`;
   return el;
 }
 

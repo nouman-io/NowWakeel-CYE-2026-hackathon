@@ -84,7 +84,7 @@
   color: #f5c518;
 }
 
-.dashboard svg:not(.brand svg) {
+.dashboard svg:not(.brand svg, [data-wakeel-svg]) {
   width: 19px;
   height: 19px;
   stroke-width: 1.7;
@@ -620,7 +620,7 @@
 .drawer::backdrop { background: #11182780; }
 .drawer .sidebar { position: relative; min-height: 100%; width: 100%; border: 0; }
 .closeMenu { position: absolute; z-index: 6; top: 28px; right: 12px; }
-.drawer .brand { --brand-logo-width: 160px; }
+.drawer .brand { --brand-logo-width: 166px; }
 
 .sidebar[data-workspace-role="admin"] {
   padding: 20px 16px 16px;
