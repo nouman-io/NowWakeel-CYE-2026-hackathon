@@ -1,6 +1,6 @@
 "use client";
 
-import Link, { useLinkStatus } from "next/link";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { AccountPicture } from "@/components/profile/picture";
@@ -17,17 +17,10 @@ const accounts = {
   admin: { title: "Admin", description: "Platform administration", href: "/admin/profile", label: "Profile" },
 };
 
-function NavigationPending() {
-  const { pending } = useLinkStatus();
-  return pending ? <span className={styles.navPending} role="status" aria-label="Opening page">
-    <span className="loading-spinner" aria-hidden="true" />
-  </span> : null;
-}
-
 function WorkspaceNavLink({ item, current }: { item: Destination; current?: "page" | "location" }) {
   return <Link href={item.href} className={current ? styles.active : undefined} aria-current={current}
     prefetch={false}>
-    <WorkspaceIcon name={item.icon} />{item.label}<NavigationPending />
+    <WorkspaceIcon name={item.icon} />{item.label}
   </Link>;
 }
 

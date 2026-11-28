@@ -18,6 +18,8 @@ const configuredIceServers: RTCIceServer[] = (process.env.NEXT_PUBLIC_WEBRTC_STU
 const defaultStunServers: RTCIceServer[] = [
   { urls: "stun:stun.l.google.com:19302" },
   { urls: "stun:stun1.l.google.com:19302" },
+  { urls: "stun:stun2.l.google.com:19302" },
+  { urls: "stun:stun.cloudflare.com:3478" },
 ];
 
 const iceServers: RTCIceServer[] = configuredIceServers.length ? configuredIceServers : defaultStunServers;
@@ -227,7 +229,10 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
 
   useEffect(() => {
     if (!sessionId || !local) return;
-    const peer = new RTCPeerConnection({ iceServers: [...iceServers, ...relay] });
+    const peer = new RTCPeerConnection({
+      iceServers: [...iceServers, ...relay],
+      iceCandidatePoolSize: 4,
+    });
     connection.current = peer;
     let alive = true,
       cursor = 0,
@@ -270,16 +275,17 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
       received.addTrack(track);
       setRemote(new MediaStream(received.getTracks()));
     };
-    peer.onconnectionstatechange = () => {
+    const syncPeerHealth = () => {
       if (!alive || connection.current !== peer) return;
-      const state = peer.connectionState;
-      if (state === "connected") {
+      const conn = peer.connectionState;
+      const ice = peer.iceConnectionState;
+      if (conn === "connected" || ice === "connected" || ice === "completed") {
         window.clearTimeout(recovery);
         recovery = undefined;
         restarted = false;
         setLink("connected");
         report("connected");
-      } else if (state === "disconnected" || state === "failed") {
+      } else if (conn === "disconnected" || conn === "failed" || ice === "disconnected" || ice === "failed") {
         setLink("reconnecting");
         report("reconnecting");
         if (!incoming && !restarted && peer.signalingState === "stable") {
@@ -287,10 +293,16 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
           void offer(true).catch(fail);
         }
         if (recovery === undefined) {
-          recovery = window.setTimeout(() => fail(Error("The peer connection could not recover.")), 35000);
+          const msg =
+            relay.length === 0
+              ? "Audio/video peer connection was blocked by network/NAT (no TURN relay server configured)."
+              : "The peer connection could not recover.";
+          recovery = window.setTimeout(() => fail(Error(msg)), 15000);
         }
       }
     };
+    peer.onconnectionstatechange = syncPeerHealth;
+    peer.oniceconnectionstatechange = syncPeerHealth;
     local.getTracks().forEach((track) => peer.addTrack(track, local));
     const refresh = async () => {
       if (!alive || pending) return;
@@ -357,6 +369,8 @@ export function CallPanel({ requestId, mode }: { requestId: string; mode: Mode }
       }
     }
     if (audioView.current) {
+      audioView.current.muted = false;
+      audioView.current.volume = 1;
       audioView.current.srcObject = remote;
       if (remote) {
         void audioView.current

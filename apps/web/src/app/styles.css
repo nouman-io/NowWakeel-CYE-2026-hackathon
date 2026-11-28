@@ -235,29 +235,21 @@ caption { font-weight: 650; }
 @media (max-width: 47rem) { .public-profile { grid-template-columns: minmax(0, 1fr); } }
 
 /* Global & interactive loading animations */
-@keyframes wakeel-spin {
-  to { transform: rotate(360deg); }
-}
-
 @keyframes wakeel-progress-sweep {
   0% { transform: translateX(-100%); }
   50% { transform: translateX(0%); }
   100% { transform: translateX(100%); }
 }
 
-@keyframes wakeel-pill-in {
-  from { opacity: 0; transform: translateY(.45rem) scale(.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
 @keyframes wakeel-logo-pulse {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 197, 24, .36); }
-  50% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(245, 197, 24, 0); }
+  0%, 100% { transform: scale(1); opacity: 0.94; }
+  50% { transform: scale(1.06); opacity: 1; }
 }
 
-@keyframes wakeel-scales-breathe {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-1.5px); }
+@keyframes wakeel-ring-expand {
+  0% { transform: scale(0.92); opacity: 0.55; }
+  70% { transform: scale(1.28); opacity: 0; }
+  100% { transform: scale(1.28); opacity: 0; }
 }
 
 .global-progress-bar {
@@ -270,8 +262,8 @@ caption { font-weight: 650; }
   pointer-events: none;
   overflow: hidden;
   opacity: 0;
-  background: rgba(17, 24, 39, .14);
-  transition: opacity .18s ease;
+  background: rgba(17, 24, 39, .1);
+  transition: opacity .15s ease;
 }
 
 .global-progress-bar[data-active="true"] {
@@ -281,11 +273,10 @@ caption { font-weight: 650; }
 .global-progress-bar::after {
   content: "";
   display: block;
-  width: 55%;
+  width: 50%;
   height: 100%;
   background: linear-gradient(90deg, transparent, var(--brand-gold), #fde047, var(--brand-gold), transparent);
-  box-shadow: 0 0 10px rgba(245, 197, 24, .75);
-  animation: wakeel-progress-sweep 1.05s ease-in-out infinite;
+  animation: wakeel-progress-sweep 1s ease-in-out infinite;
 }
 
 .global-loading-overlay {
@@ -294,96 +285,48 @@ caption { font-weight: 650; }
   z-index: 9998;
   display: grid;
   place-items: center;
-  background: rgba(15, 23, 42, .22);
-  backdrop-filter: blur(4px);
   pointer-events: none;
 }
 
-.global-loading-pill {
-  pointer-events: none;
-  display: inline-flex;
-  align-items: center;
-  gap: .95rem;
-  padding: 1rem 1.5rem;
-  background: #111827;
-  color: #fff;
-  border: 1.5px solid rgba(245, 197, 24, .72);
-  box-shadow: 0 22px 54px rgba(17, 24, 39, .42);
-  font-family: Inter, system-ui, sans-serif;
-  animation: wakeel-pill-in .18s ease-out;
-}
-
-.wakeel-loader-badge {
+.wakeel-logo-loader {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  background: #1f2937;
-  border: 1px solid rgba(245, 197, 24, .45);
-  animation: wakeel-logo-pulse 1.5s ease-in-out infinite;
+  width: 52px;
+  height: 52px;
+  background: #111827;
+  border: 1.5px solid #f5c518;
+  will-change: transform, opacity;
+  animation: wakeel-logo-pulse 1.3s ease-in-out infinite;
 }
 
-.wakeel-loader-badge svg {
-  animation: wakeel-scales-breathe 1.5s ease-in-out infinite;
-}
-
-.wakeel-loader-copy {
-  display: grid;
-  gap: .15rem;
-}
-
-.wakeel-loader-brand {
-  font-family: Manrope, Inter, sans-serif;
-  font-size: .98rem;
-  font-weight: 800;
-  letter-spacing: -.02em;
-  color: var(--brand-gold);
-}
-
-.wakeel-loader-text {
-  font-size: .82rem;
-  font-weight: 500;
-  color: #cbd5e1;
+.wakeel-logo-loader::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1.5px solid rgba(245, 197, 24, 0.55);
+  will-change: transform, opacity;
+  animation: wakeel-ring-expand 1.3s ease-out infinite;
 }
 
 .loading-state {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  font-weight: 500;
-}
-
-.loading-spinner {
-  display: inline-block;
-  width: .9em;
-  height: .9em;
-  flex-shrink: 0;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: wakeel-spin .65s linear infinite;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
 }
 
 .route-loading-fallback {
   display: grid;
-  gap: .75rem;
-  padding: clamp(1rem, 3vw, 2rem);
-  color: var(--brand-navy);
-  font-size: .875rem;
+  place-items: center;
+  min-height: 45vh;
+  padding: 2rem;
 }
-
-.route-loading-placeholder { display: grid; gap: 10px; padding: 16px; border: 1px solid #e5e7eb; }
-.route-loading-placeholder span { width: 36%; height: 12px; background: #e8ecf2; }
-.route-loading-placeholder span:nth-child(2) { width: 72%; }
-.route-loading-placeholder span:nth-child(3) { width: 55%; }
 
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
-  .loading-spinner,
   .global-progress-bar::after,
-  .global-loading-pill,
-  .wakeel-loader-badge,
-  .wakeel-loader-badge svg {
+  .wakeel-logo-loader,
+  .wakeel-logo-loader::after {
     animation: none;
   }
   .global-progress-bar::after {

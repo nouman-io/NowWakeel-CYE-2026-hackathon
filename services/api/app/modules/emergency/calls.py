@@ -42,7 +42,7 @@ class LinkState(Session):
 class Signal(Session):
     messageId: UUID
     kind: Literal["offer", "answer", "ice"]
-    payload: str = Field(min_length=1, max_length=8192)
+    payload: str = Field(min_length=1, max_length=32768)
 
     @model_validator(mode="after")
     def validate_payload(self):
@@ -55,7 +55,7 @@ class Signal(Session):
                     raise ValueError
             except ValueError:
                 raise ValueError("Invalid ICE candidate") from None
-        elif not self.payload.startswith("v=0\r\n"):
+        elif not self.payload.startswith("v=0"):
             raise ValueError("Invalid session description")
         return self
 
