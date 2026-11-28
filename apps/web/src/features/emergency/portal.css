@@ -128,25 +128,70 @@
 .emergency-offer-badge--accept { background: #dcfce7; color: #166534; }
 .emergency-offer-badge--counter { background: #fff1bc; color: #141b2b; }
 
-.dispatch-location-map, .emergency-map-wrap { position: relative; }
-.dispatch-location-map { background: #e6e9e3; }
-.dispatch-location-map .maplibregl-map { border-radius: 0; background: #e6e9e3; }
+.dispatch-location-map, .emergency-map-wrap { position: relative; background: #121418; }
+.dispatch-location-map { background: #121418; }
+.dispatch-location-map .maplibregl-map, .emergency-map-wrap .maplibregl-map { border-radius: 0; background: #121418; }
+.dispatch-location-map .maplibregl-ctrl-group,
+.emergency-map-wrap .maplibregl-ctrl-group {
+  background: rgba(20, 23, 29, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.dispatch-location-map .maplibregl-ctrl-group button + button,
+.emergency-map-wrap .maplibregl-ctrl-group button + button {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.dispatch-location-map .maplibregl-ctrl-group .maplibregl-ctrl-icon,
+.emergency-map-wrap .maplibregl-ctrl-group .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+.dispatch-location-map .maplibregl-ctrl-attrib,
+.emergency-map-wrap .maplibregl-ctrl-attrib {
+  background: rgba(14, 16, 20, 0.72);
+  color: #94a3b8;
+  font-size: 10px;
+}
+.dispatch-location-map .maplibregl-ctrl-attrib a,
+.emergency-map-wrap .maplibregl-ctrl-attrib a {
+  color: #cbd5e1;
+}
+.dispatch-location-map .maplibregl-popup-content,
+.emergency-map-wrap .maplibregl-popup-content {
+  background: #141820;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+.dispatch-location-map .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.emergency-map-wrap .maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: #141820;
+}
+.dispatch-location-map .maplibregl-popup-close-button,
+.emergency-map-wrap .maplibregl-popup-close-button {
+  color: #94a3b8;
+}
 .dispatch-recenter-btn {
   position: absolute;
   left: 12px;
   bottom: 12px;
   z-index: 2;
-  padding: .38rem .72rem;
-  border: 1px solid #ced4df;
-  border-radius: .35rem;
-  background: #ffffffeb;
-  color: #141b2b;
+  padding: .42rem .85rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+  background: rgba(20, 23, 29, 0.92);
+  color: #f8fafc;
   font-size: .78rem;
   font-weight: 750;
   cursor: pointer;
-  box-shadow: 0 2px 8px #0b182b22;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
-.dispatch-recenter-btn:hover { background: #fff; border-color: #141b2b; }
+.dispatch-recenter-btn:hover { background: #1e2430; border-color: #ffb20e; }
 .dispatch-map-status {
   position: absolute;
   z-index: 1;
@@ -154,19 +199,76 @@
   left: 50%;
   width: min(235px, 75%);
   translate: -50% -50%;
-  border-radius: 10px;
-  background: #fffffff0;
+  border-radius: 12px;
+  background: rgba(18, 22, 29, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
   padding: 10px;
   text-align: center;
   font-size: 12px;
 }
 .dispatch-selected-pin {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border: 3px solid white;
   border-radius: 50%;
-  background: #ffbf00;
-  box-shadow: 0 0 0 8px #ffc51566, 0 2px 5px #6c4b0044;
+  background: #3b82f6;
+  box-shadow: 0 0 0 8px rgba(59, 130, 246, 0.32), 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.indrive-pickup-pin {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  cursor: grab;
+}
+.indrive-pickup-tag {
+  display: grid;
+  gap: 1px;
+  margin-bottom: 6px;
+  padding: 6px 11px;
+  border-radius: 11px;
+  background: rgba(20, 23, 29, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  text-align: left;
+}
+.indrive-pickup-tag span {
+  font-size: 10px;
+  font-weight: 600;
+  color: #94a3b8;
+  line-height: 1.2;
+}
+.indrive-pickup-tag strong {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+}
+.indrive-pickup-card {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #111827;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+}
+.indrive-pickup-stem {
+  width: 2.5px;
+  height: 11px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.indrive-pickup-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #3b82f6;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 0 8px rgba(59, 130, 246, 0.28), 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 .dispatch-advocate-pin {
   display: grid;
@@ -211,7 +313,7 @@
   background: #0b182b;
   color: #ffffff;
   border: 2px solid #ffb20e;
-  box-shadow: 0 6px 16px rgba(17, 24, 39, 0.42);
+  box-shadow: 0 0 18px rgba(255, 178, 14, 0.36), 0 6px 16px rgba(0, 0, 0, 0.55);
   white-space: nowrap;
 }
 .tracking-lawyer-logo {
@@ -238,7 +340,7 @@
 }
 .tracking-meeting-pin {
   display: block;
-  filter: drop-shadow(0 3px 8px rgba(17, 24, 39, 0.35));
+  filter: drop-shadow(0 4px 12px rgba(34, 197, 94, 0.45));
   cursor: pointer;
 }
 .tracking-distance-pill {

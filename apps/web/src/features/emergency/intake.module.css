@@ -22,31 +22,36 @@
   align-items: center;
   gap: 8px;
   max-width: min(280px, 40%);
-  padding: 10px 12px;
-  border: 1px solid #e1e6ed;
-  border-radius: 9px;
-  background: #fff;
-  box-shadow: 0 4px 16px #17253712;
+  padding: 10px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(20, 23, 29, 0.92);
+  color: #f8fafc;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
   font-size: 12px;
 }
 .mapHeader { top: 20px; left: min(410px, 52%); font-weight: 800; }
-.mapHeader svg { flex-shrink: 0; }
+.mapHeader svg { flex-shrink: 0; color: #ffb20e; }
 .mapLegend { right: 16px; bottom: 28px; }
-.mapLegend span { width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #ffbf00; box-shadow: 0 0 0 4px #ffca1660; }
+.mapLegend span { width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #3b82f6; box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.32); }
 .recenter {
   position: absolute;
-  right: 22px;
+  right: 18px;
   top: 145px;
   z-index: 2;
-  width: 33px;
-  height: 33px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
   min-height: 0;
   padding: 0;
-  border: 1px solid #e1e6ed;
-  border-radius: 8px;
-  background: #fff;
-  color: #0b182b;
-  box-shadow: 0 4px 16px #17253718;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+  background: rgba(20, 23, 29, 0.92);
+  color: #f8fafc;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
 }
 
 .intake > form {

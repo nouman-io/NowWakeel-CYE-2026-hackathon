@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Map as LibreMap, Marker, GeoJSONSource, StyleSpecification } from "maplibre-gl";
 import type { Coordinates, RoadRoute } from "./locations";
 
-const tileKey = process.env.NEXT_PUBLIC_MAPTILER_KEY;
+const darkVectorStyleUrl = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
 
 export type NearbyLawyerPin = {
   id: string;
@@ -27,19 +27,23 @@ export type ClientRequestPin = {
   responded?: boolean;
 };
 
-const osmStyle: StyleSpecification = {
+const darkRasterStyle: StyleSpecification = {
   version: 8,
   sources: {
-    osm: {
+    dark: {
       type: "raster",
-      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tiles: [
+        "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+        "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+        "https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+      ],
       tileSize: 256,
-      attribution: "© OpenStreetMap contributors",
+      attribution: "© OpenStreetMap contributors © CARTO",
     },
   },
   layers: [
-    { id: "canvas", type: "background", paint: { "background-color": "#e6e9e3" } },
-    { id: "osm", type: "raster", source: "osm" },
+    { id: "canvas", type: "background", paint: { "background-color": "#121418" } },
+    { id: "dark", type: "raster", source: "dark" },
   ],
 };
 
@@ -81,7 +85,14 @@ function createJusticePin(responded = false, live = false): HTMLDivElement {
 function createMeetingPin(): HTMLDivElement {
   const el = document.createElement("div");
   el.className = "tracking-meeting-pin";
-  el.innerHTML = `<svg data-wakeel-svg="" viewBox="0 0 32 42" width="32" height="42" aria-hidden="true"><path d="M16 1C7.716 1 1 7.716 1 16c0 10.5 15 25 15 25s15-14.5 15-25C31 7.716 24.284 1 16 1Z" fill="#059669" stroke="#ffffff" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#ffffff"/></svg>`;
+  el.innerHTML = `<svg data-wakeel-svg="" viewBox="0 0 32 42" width="32" height="42" aria-hidden="true"><path d="M16 1C7.716 1 1 7.716 1 16c0 10.5 15 25 15 25s15-14.5 15-25C31 7.716 24.284 1 16 1Z" fill="#22c55e" stroke="#ffffff" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="#ffffff"/></svg>`;
+  return el;
+}
+
+function createPickupPin(showLabel = false): HTMLDivElement {
+  const el = document.createElement("div");
+  el.className = "indrive-pickup-pin";
+  el.innerHTML = `${showLabel ? `<span class="indrive-pickup-tag"><span>Pickup point</span><strong>Your location</strong></span>` : ""}<span class="indrive-pickup-card" aria-hidden="true"><svg data-wakeel-svg="" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2.2" fill="currentColor" stroke="none"/><path d="M8.5 19v-5.5L6.5 11a2 2 0 0 1 0-2.8l1.2-1.2"/><path d="M12 10.5v8.5"/><path d="M15.5 19v-5l2-4.5"/></svg></span><span class="indrive-pickup-stem" aria-hidden="true"></span><span class="indrive-pickup-dot" aria-hidden="true"></span>`;
   return el;
 }
 
@@ -139,7 +150,7 @@ export function LocationMap({
 
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [useOsm, setUseOsm] = useState(!tileKey);
+  const [useRasterFallback, setUseRasterFallback] = useState(false);
   const [attempt, retry] = useState(0);
   const [mapLayout, updateMapLayout] = useState(0);
 
@@ -158,9 +169,7 @@ export function LocationMap({
       if (!active) return;
       setWorkerUrl(`/api/map-worker?v=${encodeURIComponent(getVersion())}`);
       const point = initialPoint.current;
-      const style: string | StyleSpecification = (!useOsm && tileKey)
-        ? `https://api.maptiler.com/maps/${dispatch ? "streets-v4-light" : "streets-v4"}/style.json?key=${encodeURIComponent(tileKey)}`
-        : osmStyle;
+      const style: string | StyleSpecification = !useRasterFallback ? darkVectorStyleUrl : darkRasterStyle;
       const instance = new Map({
         container: target,
         style,
@@ -184,9 +193,9 @@ export function LocationMap({
       instance.on("load", () => { if (active) setReady(true); });
       instance.on("error", () => {
         if (!active) return;
-        if (!useOsm && tileKey) {
+        if (!useRasterFallback && !instance.loaded()) {
           setReady(false);
-          setUseOsm(true);
+          setUseRasterFallback(true);
         } else if (!instance.loaded()) {
           setFailed(true);
         }
@@ -218,7 +227,7 @@ export function LocationMap({
       map.current?.remove();
       map.current = null;
     };
-  }, [attempt, useOsm, dispatch, overlayPanel]);
+  }, [attempt, useRasterFallback, dispatch, overlayPanel]);
 
   const editable = !!onPick;
   const meetingDraggable = editable && !tracking;
@@ -287,20 +296,17 @@ export function LocationMap({
           const element = tracking
             ? createMeetingPin()
             : dispatch
-              ? (() => {
-                  const div = document.createElement("div");
-                  div.className = "dispatch-selected-pin";
-                  return div;
-                })()
-              : undefined;
+              ? createPickupPin(overlayPanel)
+              : createMeetingPin();
           const marker = new Marker({
             element,
-            ...(tracking && !dispatch ? { anchor: "bottom" as const } : {}),
-            color: tracking ? "#059669" : "#141b2b",
+            anchor: "bottom",
+            ...(dispatch && !tracking ? { offset: [0, 8] as [number, number] } : {}),
+            color: "#22c55e",
             draggable: meetingDraggable,
           })
             .setLngLat([meeting.longitude, meeting.latitude])
-            .setPopup(new Popup({ offset: 18 }).setText(tracking ? "Client meeting point" : "Your location"))
+            .setPopup(new Popup({ offset: 24 }).setText(tracking ? "Client meeting point" : "Your location"))
             .addTo(instance);
           marker.getElement().setAttribute("aria-label", tracking ? "Client meeting point" : "Your location pin");
           marker.on("dragend", () => {
@@ -446,13 +452,13 @@ export function LocationMap({
           id: "urgent-radius-fill",
           type: "fill",
           source: "urgent-radius",
-          paint: { "fill-color": dispatch ? "#ffca16" : "#225baa", "fill-opacity": dispatch ? 0.2 : 0.08 },
+          paint: { "fill-color": "#3b82f6", "fill-opacity": dispatch ? 0.14 : 0.1 },
         });
         instance.addLayer({
           id: "urgent-radius-line",
           type: "line",
           source: "urgent-radius",
-          paint: { "line-color": dispatch ? "#b88700" : "#225baa", "line-width": 2, "line-dasharray": [3, 2] },
+          paint: { "line-color": "#60a5fa", "line-width": 1.8, "line-dasharray": [3, 2], "line-opacity": 0.75 },
         });
       }
 
@@ -476,14 +482,14 @@ export function LocationMap({
           type: "line",
           source: "urgent-road",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#ffffff", "line-width": 10, "line-opacity": 0.95 },
+          paint: { "line-color": "#052e16", "line-width": 10.5, "line-opacity": 0.94 },
         });
         instance.addLayer({
           id: "urgent-road",
           type: "line",
           source: "urgent-road",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#0b182b", "line-width": 5.5 },
+          paint: { "line-color": "#22c55e", "line-width": 5.5 },
         });
       }
       const approxSource = instance.getSource<GeoJSONSource>("urgent-road-approx");
@@ -496,7 +502,7 @@ export function LocationMap({
           type: "line",
           source: "urgent-road-approx",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#0b182b", "line-width": 4.5, "line-dasharray": [2, 1.5] },
+          paint: { "line-color": "#ffb20e", "line-width": 4.5, "line-dasharray": [2, 1.5] },
         });
       }
 
@@ -516,7 +522,7 @@ export function LocationMap({
     }).catch(() => { if (active) setFailed(true); });
 
     return () => { active = false; };
-  }, [ready, meeting, lawyer, nearbyLawyers, clientRequests, selectedClientRequestId, radiusKm, radiusCenter, route, meetingDraggable, tracking, dispatch, mapLayout, fitCurrentBounds]);
+  }, [ready, meeting, lawyer, nearbyLawyers, clientRequests, selectedClientRequestId, radiusKm, radiusCenter, route, meetingDraggable, tracking, dispatch, overlayPanel, mapLayout, fitCurrentBounds]);
 
   useEffect(() => {
     if (!ready || !map.current || !selectedClientRequestId || route || lawyer) return;
