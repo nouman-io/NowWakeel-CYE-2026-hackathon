@@ -129,3 +129,19 @@ Phase 2 before/after captures are in the local temporary folder `wakeelnow-phase
 | `/practice-areas` | BLOCKED — desktop rendered; mobile capture was still loading |
 | `/urgent-help` | PASS for the rendered state — desktop and mobile browser captures reviewed; no scoped change identified |
 | `/verification` | PASS for the rendered state — desktop and mobile browser captures reviewed; no scoped change identified |
+
+### Non-emergency follow-up
+
+Chrome used an isolated local fixture at 1440 px and 390 px. The fixture used synthetic records and browser-intercepted demo refund requests.
+
+| Route | Classification and original issue | Components and source files | Browser, responsive and regression results |
+| --- | --- | --- | --- |
+| `/client/non-emergency/lawyers` | PARTIAL — missing in-flow filter reset and weak profile affordance | `catalog/results.tsx`, `planned-search.module.css`, `interactive-directory.tsx` | Submitted search, dependent location and fee filters. Reset retained the intake and cleared the search and dependent district. No horizontal overflow at either width. |
+| `/client/non-emergency/lawyers/[id]` | PARTIAL — service bullet list, basic link, rounded price display | Route `page.tsx`, `planned-search.module.css`, `catalog/results.tsx`, `lib/catalog/format.ts` | Opened a populated result, verified service selection retained the intake, and checked layout at both widths. |
+| `/client/non-emergency/review`, `/client/non-emergency/requests/[id]` | PARTIAL — bare summary, consent and history, rounded quote | `features/non-emergency/booking-ui.tsx` and its CSS module | Checked draft consent, exact PKR quote, responsive layout and rendered history. Live submission and state transitions are BLOCKED pending isolated authenticated access. |
+| `/client/non-emergency/appointment` | PASS for fixture empty state | Existing date and slot controls | Date search retained the selected intake. The empty-state screenshots matched the earlier fixture at both widths. Live populated availability is BLOCKED. |
+| `/practice-areas`, `/lawyers?area=…` | PARTIAL — cramped catalog actions on narrow devices | `(public)/directory.module.css` | All 38 canonical area cards rendered at both widths, each with a unique link. All 38 filtered URLs opened in the mobile fixture. Populated area-specific directory results remain unverified. |
+| `/client/payments/[id]` and demo checkout fee summary | PARTIAL — unstyled refund fields and fee breakdown | `features/finance/demo.tsx`, `client-records.module.css` | Checked refund controls at both widths. The intercepted request converted PKR 12.34 to 1,234 paisa. Live checkout and refunds are BLOCKED. |
+| `/client/non-emergency/start`, `/client/non-emergency/intake`, client/lawyer case messaging and lawyer calendar | BLOCKED for a full workflow audit | Source review identified a manual intake rather than a chat-based intake; existing case chat and calendar were retained | Representative signed-in data and workflow verification remain outstanding. |
+
+After captures are in the local temp folder `wakeelnow-non-emergency-audit`. Previous search and approved-screen captures are in `wakeelnow-phase1-audit`. Homepage, login and client dashboard captures matched byte for byte at both widths. The client profile captures differed from the earlier fixture and visual parity remains unverified. Before captures for the populated service, review, request, catalog and refund states are unavailable. The production web build, TypeScript check, lint and six web unit tests passed.

@@ -3,9 +3,10 @@ import Link from "next/link";
 import { CaseLink } from "@/features/cases/case-link";
 import { AuthForm } from "@/components/auth-form";
 import { SelectField, TextField } from "@/components/form-fields";
-import { fee, localTime } from "@/lib/catalog/api";
+import { exactPkr, localTime } from "@/lib/catalog/format";
 import { bookingAction, draftBooking } from "./booking-actions";
 import type { Booking, Slot } from "./booking";
+import styles from "./booking-ui.module.css";
 
 function SlotOptions({ slots }: { slots: Slot[] }) {
   return <SelectField name="slot" label="Available appointment (Pakistan time)" required options={slots.map(slot=>({
@@ -39,16 +40,16 @@ function Action({ row, operation, label, children }: {
 }
 
 export function BookingSummary({ row }: { row:Booking }) {
-  return <dl>
-    <dt>Status</dt><dd>{row.state.replaceAll("_"," ").toLowerCase()}</dd>
-    <dt>Appointment (Pakistan time)</dt><dd>{localTime(row.startsAt)} to {localTime(row.endsAt)} · {row.mode.replaceAll("_"," ")}</dd>
-    <dt>Service</dt><dd>{row.quote.serviceName}</dd>
-    <dt>Scope</dt><dd>{row.quote.scope}</dd>
-    <dt>Quoted fee</dt><dd>{fee(row.quote.amountMinor)}</dd>
-    <dt>Confirmed brief</dt><dd>{row.brief}</dd>
-    <dt>Payment</dt><dd>{row.paymentStatus.replaceAll("_"," ").toLowerCase()}</dd>
-    {row.expiresAt && <><dt>Hold expires (Pakistan time)</dt><dd>{localTime(row.expiresAt)}</dd></>}
-    {row.cancellationReason && <><dt>Cancellation reason</dt><dd>{row.cancellationReason}</dd></>}
+  return <dl className={styles.summary}>
+    <div><dt>Status</dt><dd><span className={styles.badge}>{row.state.replaceAll("_"," ").toLowerCase()}</span></dd></div>
+    <div><dt>Appointment (Pakistan time)</dt><dd>{localTime(row.startsAt)} to {localTime(row.endsAt)} · {row.mode.replaceAll("_"," ")}</dd></div>
+    <div><dt>Service</dt><dd>{row.quote.serviceName}</dd></div>
+    <div><dt>Quoted fee</dt><dd>{exactPkr(row.quote.amountMinor)}</dd></div>
+    <div><dt>Payment</dt><dd>{row.paymentStatus.replaceAll("_"," ").toLowerCase()}</dd></div>
+    {row.expiresAt && <div><dt>Hold expires (Pakistan time)</dt><dd>{localTime(row.expiresAt)}</dd></div>}
+    <div className={styles.full}><dt>Scope</dt><dd>{row.quote.scope}</dd></div>
+    <div className={styles.full}><dt>Confirmed brief</dt><dd>{row.brief}</dd></div>
+    {row.cancellationReason && <div className={styles.full}><dt>Cancellation reason</dt><dd>{row.cancellationReason}</dd></div>}
   </dl>;
 }
 
@@ -58,7 +59,7 @@ export function BookingReview({ row }: { row:Booking }) {
     <Action row={row} operation="submit" label="Submit booking request">
       <input type="hidden" name="feeVersionId" value={row.quote.feeVersionId} />
       <p>The request holds the slot for up to 30 minutes while the selected lawyer responds. You can cancel before the appointment starts.</p>
-      <p><label><input type="checkbox" name="agreed" value="yes" required /> I accept the displayed scope, fee and development appointment terms.</label></p>
+      <label className={styles.agreement}><input type="checkbox" name="agreed" value="yes" required /> I accept the displayed scope, fee and development appointment terms.</label>
     </Action>
     <CancelAction row={row} />
   </>;
@@ -98,7 +99,10 @@ export function BookingDetail({ row, slots }: { row:Booking; slots?:Slot[] }) {
     {!lawyer && ["PAYMENT_REQUIRED","ACTIVE"].includes(row.state) &&
       <p><Link href={`/client/payments?kind=planned&id=${row.id}`}>Open demo checkout</Link></p>}
     <h2>Status history</h2>
-    <ol>{row.history.map(item=><li key={item.version}>{item.state.replaceAll("_"," ")} · {localTime(item.occurredAt)}</li>)}</ol>
+    {row.history.length ? <ol className={styles.history}>{row.history.map(item=><li key={item.version}>
+      <strong>{item.state.replaceAll("_"," ").toLowerCase()}</strong>
+      <time dateTime={item.occurredAt}>{localTime(item.occurredAt)}</time>
+    </li>)}</ol> : <p>No status changes recorded.</p>}
   </>;
 }
 

@@ -5,6 +5,7 @@ import {useRouter} from "next/navigation";
 import {useCallback,useEffect,useRef,useState,type FormEvent,type ReactNode} from "react";
 import styles from "./restrictions.module.css";
 import clientStyles from "@/app/client/client-records.module.css";
+import { InputField, TextField } from "@/components/form-fields";
 
 export const DEMO="DEMO — NO REAL MONEY";
 const pkr=(amount:number|string)=>`PKR ${(Number(amount)/100).toLocaleString("en-PK",{minimumFractionDigits:2,maximumFractionDigits:2})}`;
@@ -66,8 +67,11 @@ function Status({error,loading,retry,loadingLabel="Loading…"}:{error:string;lo
 }
 function Disclosure(){return <p><strong>{DEMO}</strong></p>}
 function Breakdown({amount,share}:{amount:number;share:number}){
-  return <dl><dt>Published fee</dt><dd>{pkr(amount)}</dd><dt>Platform share</dt><dd>{pkr(share)}</dd>
-    <dt>Lawyer simulated earnings</dt><dd>{pkr(amount-share)}</dd></dl>;
+  return <dl className={clientStyles.feeBreakdown}>
+    <div><dt>Published fee</dt><dd>{pkr(amount)}</dd></div>
+    <div><dt>Platform share</dt><dd>{pkr(share)}</dd></div>
+    <div><dt>Lawyer simulated earnings</dt><dd>{pkr(amount-share)}</dd></div>
+  </dl>;
 }
 function PaymentLink({row}:{row:Payment}){
   return <Link href={`/client/payments/${row.id}`}>{row.service_name} · {pkr(row.amount_minor)} · {row.state.toLowerCase()}</Link>;
@@ -147,9 +151,9 @@ export function PaymentDetail({id}:{id:string}){
         <h2>Demo refunds</h2><p>No bank or wallet transfer occurs.</p>
         <ul>{row.refunds?.map(item=><li key={item.id}>{pkr(item.amount_minor)} · {item.state.toLowerCase()} · {item.reason}
           {item.decision_reason&&` · ${item.decision_reason}`}</li>)}</ul>
-        {row.enabled&&<form onSubmit={refund}>
-          <label>Refund amount in PKR <input required name="amount" inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?"/></label>
-          <label>Reason <textarea required name="reason" maxLength={500}/></label>
+        {row.enabled&&<form className={clientStyles.refundForm} onSubmit={refund}>
+          <InputField label="Refund amount (PKR)" required name="amount" inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" />
+          <TextField label="Reason" required name="reason" maxLength={500} />
           <button type="submit" disabled={state.busy}>Request demo refund</button>
         </form>}
       </>}

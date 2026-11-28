@@ -227,6 +227,21 @@
 .areaList > ul > li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .areaList > ul > li a { flex-shrink: 0; display: inline-block; padding: .55rem .8rem; background: #141b2b; color: white; border-radius: .4rem; text-decoration: none; font-size: .85rem; }
 .areaList > ul > li a:hover { background: #0b543c; }
+.plannedProfileLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--brand-navy);
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+}
+.plannedProfileLink:hover { background: #263247; }
+
+@media (max-width: 420px) {
+  .areaList > ul > li { flex-wrap: wrap; gap: .5rem 1rem; }
+}
 .directoryCallout { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: #eef1fc; border: 1px solid #dce3f3; border-radius: .85rem; padding: clamp(1.25rem, 4vw, 2.75rem); margin-bottom: 2rem; }
 .directoryCallout h2, .directoryCallout p { margin: 0 0 .35rem; }
 .directoryCallout a { color: #141b2b; background: #fdcc22; border-radius: .4rem; padding: .7rem 1rem; font-weight: 750; text-decoration: none; }

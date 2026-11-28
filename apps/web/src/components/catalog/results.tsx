@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PakistanLocationFields } from "../pakistan-location-fields";
 import { InteractiveLawyerList } from "./interactive-directory";
 import { fee, modes, type Area, type Lawyer, type Offering } from "@/lib/catalog/api";
+import { exactPkr } from "@/lib/catalog/format";
 import styles from "./planned-search.module.css";
 
 export function SearchFilters({ areas, query, action, intake }: {
@@ -9,9 +10,9 @@ export function SearchFilters({ areas, query, action, intake }: {
 }) {
   const maxFee = query.get("maxFeeMinor");
   return (
-    <form action={action} aria-label="Search filters" className={intake ? styles.filters : undefined}>
+    <form key={intake ? query.toString() : undefined} action={action} aria-label="Search filters" className={intake ? styles.filters : undefined}>
       {intake && <input type="hidden" name="intakeId" value={intake} />}
-      <p><label>Search <input name="q" defaultValue={query.get("q") ?? ""} maxLength={120} /></label></p>
+      <p><label>Search <input name="q" type={intake ? "search" : undefined} placeholder={intake ? "Search by name or keyword" : undefined} defaultValue={query.get("q") ?? ""} maxLength={120} /></label></p>
       {!intake && <p><label>Practice area <select name="area" defaultValue={query.get("area") ?? ""}>
         <option value="">All practice areas</option>{areas.map((area) => <option key={area.id} value={area.slug}>{area.name}</option>)}
       </select></label></p>}
@@ -23,14 +24,17 @@ export function SearchFilters({ areas, query, action, intake }: {
       <p><label>Maximum fee (PKR) <input name="maxFeePkr" type="number" inputMode="decimal" min={0} max={1000000} step={0.01}
         defaultValue={maxFee === null ? "" : Number(maxFee) / 100} /></label></p>
       <p><label><input name="available" type="checkbox" value="true" defaultChecked={query.get("available") === "true"} /> With upcoming planned availability</label></p>
-      <button type="submit">Search</button>
+      {intake ? <div className={styles.filterActions}>
+        <button type="submit">Search</button>
+        {query.size > 1 && <Link href={`${action}?${new URLSearchParams({ intakeId: intake })}`}>Reset filters</Link>}
+      </div> : <button type="submit">Search</button>}
     </form>
   );
 }
 
-export function ServiceSummary({ service }: { service: Offering }) {
+export function ServiceSummary({ service, planned }: { service: Offering; planned?: boolean }) {
   return <>
-    <strong>{service.name}</strong> · {fee(service.amountMinor)} · {service.durationMinutes} minutes
+    <strong>{service.name}</strong> · {(planned ? exactPkr : fee)(service.amountMinor)} · {service.durationMinutes} minutes
     <br />{service.areaName} · {service.coverage.join(", ")} · {service.modes.map((mode) => modes.find((item) => item.value === mode)?.label ?? mode).join(", ")}
     <br />{service.scope}
   </>;

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Lawyer } from "@/lib/catalog/api";
+import { exactPkr as fee } from "@/lib/catalog/format";
 import styles from "@/app/(public)/directory.module.css";
 
 const MODES = [
@@ -10,10 +11,6 @@ const MODES = [
   { value: "VIDEO", label: "Video" },
   { value: "ON_SITE", label: "On site" },
 ] as const;
-
-function fee(amountMinor: number) {
-  return `PKR ${(amountMinor / 100).toLocaleString("en-PK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
 
 type SortMode = "default" | "experience" | "rating" | "fee";
 
@@ -79,7 +76,7 @@ export function InteractiveLawyerList({ lawyers, planned }: { lawyers: Lawyer[];
     return (
       <div className={styles.emptyBox}>
         <p>No eligible published lawyers match these filters.</p>
-        <Link href="/lawyers" className={styles.emptyReset}>Reset all filters</Link>
+        {!planned && <Link href="/lawyers" className={styles.emptyReset}>Reset all filters</Link>}
       </div>
     );
   }
@@ -181,11 +178,9 @@ export function InteractiveLawyerList({ lawyers, planned }: { lawyers: Lawyer[];
                     {isExpanded ? "Show fewer services" : `Show all ${lawyer.services.length} services`}
                   </button>
                 )}
-                {!planned && (
-                  <Link className="directory-profile-link" href={profile}>
-                    View profile and services →
-                  </Link>
-                )}
+                <Link className={planned ? styles.plannedProfileLink : "directory-profile-link"} href={profile}>
+                  View profile and services →
+                </Link>
               </div>
             </li>
           );

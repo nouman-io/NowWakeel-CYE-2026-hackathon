@@ -48,7 +48,28 @@
   min-height: 40px;
 }
 .filters input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--brand-navy); }
-.filters > button { justify-self: start; min-height: 44px; padding-inline: 20px; }
+.filterActions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.filterActions :is(button, a) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 20px;
+}
+.filterActions a {
+  border: 1px solid #cdd6e2;
+  background: #fff;
+  color: var(--brand-navy);
+  font-weight: 700;
+  text-decoration: none;
+}
+.filterActions a:hover { background: #f5f7fa; }
 
 .appointment {
   display: flex;
@@ -61,12 +82,55 @@
 .appointment input, .appointment button { min-height: 44px; }
 .appointmentEmpty { padding: 16px; border: 1px dashed #cdd6e2; background: #f8fafc; }
 
+.lawyerOverview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  margin-bottom: 20px;
+  color: #475569;
+}
+.lawyerOverview strong {
+  padding: 5px 10px;
+  background: #fff7d5;
+  color: var(--brand-navy);
+}
+.plannedServices {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.plannedServices > li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 16px;
+  border: 1px solid #e1e6ed;
+  overflow-wrap: anywhere;
+}
+.plannedServices > li > div { flex: 1 1 18rem; }
+.chooseService {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--brand-navy);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.chooseService:hover { background: #263247; }
+
 @media (max-width: 1100px) {
   .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 560px) {
   .filters { grid-template-columns: minmax(0, 1fr); }
-  .filters > button { justify-self: stretch; }
+  .filterActions > * { flex: 1 1 auto; }
   .appointment { display: grid; }
 }
