@@ -1,7 +1,3 @@
-@media (hover: hover) and (pointer: fine) {
-  :is(.banner, .formCard, .sideCard, .avatar, .pictureControls):hover { box-shadow: var(--surface-hover-shadow); }
-}
-
 .profile {
   --profile-line: #e5e7eb;
   --profile-muted: #596171;
@@ -88,9 +84,19 @@
 .avatar img.loaded { visibility: visible; }
 .pictureControls { display: grid; gap: 12px; }
 .pictureForm { display: grid; gap: 8px; font-size: 12px; }
-.pictureForm label { font-weight: 800; }
-.pictureForm input { width: 100%; min-width: 0; font: inherit; }
-.pictureForm input::file-selector-button { border: 1px solid #dce0e6; border-radius: 7px; padding: 8px; background: #f7f8fa; color: #0b182b; cursor: pointer; }
+.picturePicker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.profile .picturePicker button {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--profile-line);
+  border-radius: 7px;
+  background: #f7f8fa;
+  color: var(--brand-navy);
+  font: inherit;
+  font-weight: 700;
+}
+.picturePicker span { flex: 1 1 90px; min-width: 0; overflow-wrap: anywhere; }
+.pictureForm > p { margin: 0; }
 
 @media (max-width: 1050px) { .grid { grid-template-columns: 1fr; } .side { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); } }
 @media (max-width: 580px) { .fields { grid-template-columns: 1fr; } .formSection, .formActions, .banner { padding: 18px; } }

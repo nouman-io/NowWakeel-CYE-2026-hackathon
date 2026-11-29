@@ -89,8 +89,8 @@ export function ProfilePicture() {
   return (
     <div className={styles.pictureControls}>
       <form onSubmit={upload} className={styles.pictureForm} aria-label="Change profile picture">
-        <label htmlFor="profile-picture-file">Profile picture</label>
-        <input ref={input} id="profile-picture-file" type="file" accept="image/jpeg,image/png,image/webp" disabled={!ready || busy}
+        <strong>Profile picture</strong>
+        <input ref={input} hidden type="file" accept="image/jpeg,image/png,image/webp" disabled={!ready || busy}
           onChange={event => {
             const selected = event.target.files?.[0] ?? null;
             const invalid = selected && (!formats.has(selected.type) || selected.size === 0 || selected.size > 5 * 1024 * 1024);
@@ -99,6 +99,11 @@ export function ProfilePicture() {
             setMessage(invalid ? "Choose a JPEG, PNG, or WebP image up to 5 MB." : "");
             if (invalid) event.target.value = "";
           }} />
+        <div className={styles.picturePicker}>
+          <button type="button" data-no-loading disabled={!ready || busy}
+            aria-label="Choose a profile picture" onClick={() => input.current?.click()}>Choose image</button>
+          <span aria-live="polite">{file?.name ?? "No image selected"}</span>
+        </div>
         <div className={styles.pictureActions}>
           <button data-no-loading type="submit" disabled={busy || !file}>Upload picture</button>
           {hasPicture && <button data-no-loading type="button" disabled={busy} onClick={() => void change("DELETE")}>Remove picture</button>}

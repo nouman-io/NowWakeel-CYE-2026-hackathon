@@ -18,7 +18,7 @@
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .page :is(.button,.outline) { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 15px; border: 1px solid var(--gold); background: var(--gold); color: var(--ink); font-size: .875rem; font-weight: 750; text-decoration: none; transition: box-shadow .18s ease, background-color .18s ease; }
 .page .outline { border-color: #aeb9c9; background: transparent; color: inherit; }
-.page :is(.button,.outline):hover { box-shadow: 0 5px 18px #0b182b38; }
+.page :is(.button,.outline):hover { filter: brightness(.94); }
 .page .button:hover { background: #ffd744; }
 .page .outline:hover { background: #ffffff16; }
 .page :is(a,button):focus-visible { outline: 2px solid #b58a00; outline-offset: 4px; }
@@ -89,11 +89,6 @@
 .brandConnection a { --brand-logo-width: 144px; }
 .brandLine { font-size: .875rem; margin: 24px 0 0; }
 
-@media (hover: hover) and (pointer: fine) {
-  :is(.window,.walkthrough,.phone,.service,.oldWay,.newWay,.feature,.values article,.record):hover {
-    box-shadow: var(--surface-hover-shadow);
-  }
-}
 
 @keyframes appear { from { opacity: 0; transform: translateY(13px); } to { opacity: 1; transform: none; } }
 @keyframes slideIn { from { opacity: 0; transform: translateX(13px); } to { opacity: 1; transform: none; } }

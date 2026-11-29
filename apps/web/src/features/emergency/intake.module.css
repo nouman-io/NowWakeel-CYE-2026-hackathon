@@ -1,7 +1,3 @@
-@media (hover: hover) and (pointer: fine) {
-  :is(.controlPanel, .mapCard, .mapHeader, .mapLegend, .secondary):hover { box-shadow: var(--surface-hover-shadow); }
-}
-
 .intake {
   position: relative;
   min-height: calc(100svh - 58px);
@@ -105,6 +101,11 @@
 }
 .addressSearch button:disabled::before { content: none; }
 .step .gps { margin-block: 4px; }
+.step .gps:not(:disabled):hover {
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .locationSummary { padding: 9px 11px; background: #f5f7fa; }
 .locationSummary span { min-width: 0; }
 .locationSummary strong, .locationSummary small { display: block; overflow-wrap: anywhere; }
@@ -249,3 +250,77 @@
   .locationSummary { padding: 12px; }
   .locationSummary .mobileLocation { display: none; }
 }
+.step h2 { letter-spacing: -.025em; }
+.step .locationReview {
+  padding: 14px;
+  border: 1px solid #dce4ed;
+  border-radius: 12px !important;
+  background: #f8fafc;
+}
+.step .locationRegion { margin: 0 0 4px; }
+.step :is(.addressSearch, .locationSummary) { border-radius: 10px !important; }
+.step .locationSummary > svg { flex: none; color: #6d5210; }
+.step :global(.field) :is(select, textarea, input:not([type="checkbox"])) {
+  border: 1px solid #ced8e4;
+  border-radius: 8px !important;
+  background-color: #fff;
+}
+.step :global(.field) :is(select, input:not([type="checkbox"])) { min-height: 42px; }
+.step :is(.addressSearch:focus-within, :global(.field) :is(input, select, textarea):focus-visible) {
+  outline: 2px solid #a47708;
+  outline-offset: 1px;
+}
+.step .categories span {
+  box-sizing: border-box;
+  border-radius: 10px !important;
+}
+.categories svg { color: #655018; }
+.step .categories input:checked + span { border-color: #b68b24; }
+.step details {
+  padding-inline: 12px;
+  border: 1px solid #e0e6ed;
+  border-radius: 8px !important;
+  margin-bottom: 14px;
+}
+.step .extraCategories { padding-block: 4px 12px; }
+.step details > summary { padding-inline: 8px; }
+.step .extraCategories label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 1px solid #dce4ed;
+  border-radius: 7px !important;
+  background: #fff;
+  cursor: pointer;
+}
+.step .extraCategories label:has(input:checked) {
+  border-color: #b68b24;
+  background: #fff6d2;
+}
+.step .extraCategories input { accent-color: #8d6700; flex: none; margin: 0; }
+.modeHint { display: block; margin: -4px 0 12px; color: #536177; font-size: .75rem; }
+.radiusControl { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.radiusControl input { flex: 1; min-width: 0; accent-color: #9e7100; cursor: pointer; }
+.radiusControl strong {
+  min-width: 64px;
+  padding: 4px 8px;
+  background: #fff3cc;
+  color: #644800;
+  text-align: center;
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+  border-radius: 6px !important;
+}
+.radiusPresets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.step .radiusPresets button {
+  justify-content: center;
+  padding-inline: 4px;
+  font-size: .8125rem;
+  border-radius: 7px !important;
+}
+.step :is(.radiusPresets button, .secondary, .addressSearch button, .placeResults button):hover {
+  box-shadow: none;
+}
+.step .secondary { border-radius: 7px !important; }

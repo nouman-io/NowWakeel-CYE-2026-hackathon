@@ -307,7 +307,7 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
             <div className={styles.assistance}>
               <SelectField name="mode" label="Assistance mode" value={mode} required onChange={e => setMode(e.target.value)}
                 options={urgentModes.map(([value, label]) => ({ value, label }))} />
-              <small style={{ display: "block", marginTop: "-0.35rem", marginBottom: "0.55rem", color: "#536177", fontSize: "11.5px" }}>
+              <small className={styles.modeHint}>
                 Select <strong>On site</strong> to share your pin and see the advocate&apos;s live road route after acceptance.
               </small>
               {mode === "ON_SITE" && <>
@@ -331,7 +331,7 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
             <h2 id="urgent-radius">Search radius ({radiusKm} km)</h2>
             <p className={styles.sectionHint}>Choose how far from your pin to search (10 km – 400 km).</p>
             <input type="hidden" name="radiusKm" value={radiusKm} />
-            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.65rem" }}>
+            <div className={styles.radiusControl}>
               <input
                 type="range"
                 aria-labelledby="urgent-radius"
@@ -340,16 +340,16 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
                 step={5}
                 value={radiusKm}
                 onChange={(e) => setRadiusKm(Number(e.target.value))}
-                style={{ flex: 1 }}
               />
-              <strong style={{ minWidth: "4.5rem", textAlign: "right" }}>{radiusKm} km</strong>
+              <strong aria-hidden="true">{radiusKm} km</strong>
             </div>
-            <div className="emergency-radius-group" role="group" aria-label="Quick radius presets">
+            <div className={styles.radiusPresets} role="group" aria-label="Quick radius presets">
               {([10, 25, 50, 100, 200, 400] as const).map(radius => (
                 <button
                   key={radius}
                   type="button"
                   data-no-loading
+                  aria-pressed={radiusKm === radius}
                   className={radiusKm === radius ? "emergency-pill emergency-pill--active" : "emergency-pill"}
                   onClick={() => setRadiusKm(radius)}
                 >

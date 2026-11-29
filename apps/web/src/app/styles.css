@@ -13,28 +13,44 @@
 :root {
   --brand-navy: #0b182b;
   --brand-gold: #ffb20e;
-  --surface-hover-shadow: 0 2px 5px #0b182b12, 0 7px 16px #0b182b14;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  :is(
-    button:not(:disabled),
-    [role="button"]:not([aria-disabled="true"]),
-    .site-account a:last-child, .site-signup-cta, .editorial-callout a, .public-profile-action,
-    .panel, .editorial-card, .client-details, .table-scroll, .dossier-card,
-    .emergency-card, .emergency-inset, .emergency-action, .emergency-map-controls,
-    .dispatch-location-map, .dossier-evidence > article, .dossier-choices > article,
-    .workspace-records a, figure, img:not([data-legal-art]), video
-  ):hover {
-    box-shadow: var(--surface-hover-shadow);
-  }
-}
 body {
   margin: 0;
   background: #fafaf9;
   color: var(--brand-navy);
   font: 1rem/1.5 system-ui, sans-serif;
 }
+
+details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding-inline: 12px;
+  color: var(--brand-navy);
+  font-weight: 750;
+  cursor: pointer;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  margin-inline: 3px;
+  transform: rotate(45deg);
+}
+details[open] > summary::after { transform: rotate(225deg); }
+details > summary:hover { background: #0b182b08; }
+details > summary:focus-visible { outline: 2px solid #a47708; outline-offset: -2px; }
 
 .site-header, .site-footer {
   display: flex;

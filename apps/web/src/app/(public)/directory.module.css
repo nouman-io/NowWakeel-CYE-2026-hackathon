@@ -1,7 +1,3 @@
-@media (hover: hover) and (pointer: fine) {
-  :is(.art, .filter, .lawyerCard, .results > ul > li):hover { box-shadow: var(--surface-hover-shadow); }
-}
-
 .directory {
   font-family: Inter, system-ui, sans-serif;
   color: var(--brand-navy);
@@ -36,7 +32,7 @@
 .results { padding-block: 2.5rem 4rem; }
 .results > ul { padding: 0; margin: 1rem 0; list-style: none; display: grid; gap: .85rem; }
 .results > ul > li { min-width: 0; border: 1px solid #dce3f3; border-radius: .75rem; padding: 1.15rem; background: white; transition: border-color .15s ease, box-shadow .15s ease; }
-.results > ul > li:hover { border-color: var(--brand-navy); box-shadow: 0 8px 22px rgba(17, 24, 39, 0.06); }
+.results > ul > li:hover { border-color: var(--brand-navy); }
 .results a { color: var(--brand-navy); font-weight: 750; text-underline-offset: .2em; }
 .results nav { display: flex; gap: 1rem; margin-block: 1.25rem; }
 .results nav a {

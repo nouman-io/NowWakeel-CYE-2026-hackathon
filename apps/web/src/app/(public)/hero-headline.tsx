@@ -8,7 +8,6 @@ const phrases = [
   "Your Relatives.",
   "Random Referrals.",
   "Unanswered Calls.",
-  "Someone's Connections.",
 ];
 
 export function HeroHeadline() {
