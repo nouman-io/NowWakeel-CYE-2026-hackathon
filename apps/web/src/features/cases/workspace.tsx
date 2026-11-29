@@ -223,7 +223,7 @@ export function CaseWorkspace({role,view,id}:{role:"client"|"lawyer";view:View;i
         {view==="notifications"&&entry.case_id?<Link href={`${base}/${entry.case_id}`}>{label(entry.kind)}</Link>
           :entry.body?<>{entry.mine?"You":"Other participant"}: {entry.body}</>:label(entry.kind)}
         {" · "}{timestamp(entry.created_at)}
-        {view!=="overview"&&(!entry.read_at?" · Unread":" · Read")}
+        {!entry.read_at?" · Unread":" · Read"}
         </>}
       </li>)}</ol>}
       {!!(before??history.nextBefore)&&<button disabled={busy} type="button" onClick={()=>void more()}>Load older entries</button>}
