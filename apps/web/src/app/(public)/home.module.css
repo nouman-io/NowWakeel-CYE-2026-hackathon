@@ -385,6 +385,13 @@
 .areas {
   background: #f8f9fa;
 }
+.areas .sectionHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+}
+.areas h2 { text-wrap: balance; }
 
 .areaGrid {
   display: grid;
@@ -476,16 +483,28 @@
 .practiceAction {
   display: grid;
   justify-items: center;
-  flex: none;
+  min-width: 0;
   gap: 12px;
 }
-.practiceAction img,
+.practiceAction img {
+  width: min(100%, 410px);
+  height: auto;
+  aspect-ratio: 3 / 2;
+  margin-block-start: -12px;
+}
 .path .consultationScene {
   width: min(100%, clamp(230px, 29vw, 365px));
   height: auto;
   aspect-ratio: 3 / 2;
 }
 .path .consultationScene { align-self: center; margin-block: 4px 16px; }
+.path .urgentScene {
+  align-self: center;
+  width: min(100%, 390px);
+  height: auto;
+  aspect-ratio: 3 / 2;
+  margin-block: auto 16px;
+}
 .practiceAction .btn { padding-inline: clamp(10px, 2vw, 22px); }
 
 @media (max-width:900px) {
@@ -531,6 +550,8 @@
   .sectionHead,.end {
     display: block;
   }
+  .areas .sectionHead { grid-template-columns: minmax(0, 1fr); }
+  .practiceAction img { margin-block-start: 0; }
 
   .sectionHead > .btn { margin-top: 16px; }
 
@@ -542,8 +563,7 @@
     padding: 28px;
   }
 
-  .end .ctas,
-  .practiceAction {
+  .end .ctas {
     margin-top: 20px;
   }
 

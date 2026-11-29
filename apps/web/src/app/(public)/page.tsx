@@ -94,7 +94,7 @@ export default function HomePage() {
           </div>
           <div className={styles.paths}>
             <article className={`${styles.path} ${styles.urgent}`} id="urgent">
-              <div className={styles.pathHeading}><div className={styles.eyebrow}>On-demand legal assistance</div><LegalArt motif="urgent-assistance" size={112} /></div>
+              <div className={styles.pathHeading}><div className={styles.eyebrow}>On-demand legal assistance</div></div>
               <h3>A Legal Emergency. Not the Time to Ask Around.</h3>
               <p>When every minute matters, you shouldn’t be calling relatives to find a lawyer.</p>
               <ul className={styles.urgentFeatures}>
@@ -103,6 +103,7 @@ export default function HomePage() {
                   <div><strong>{title}</strong><span>{text}</span></div>
                 </li>)}
               </ul>
+              <LegalArt className={styles.urgentScene} motif="urgent-assistance" size={480} />
               <Link className={`${styles.btn} ${styles.gold}`} href="/urgent-help">Get Urgent Legal Help ↗</Link>
             </article>
             <article className={styles.path} id="planned">
