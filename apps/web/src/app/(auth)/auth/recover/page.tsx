@@ -13,7 +13,7 @@ export default async function Page() {
       label="Password recovery"
       title={recovering ? "Set a new password" : "Recover your account"}
       description={
-        recovering ? "Choose a new password for your account." : "Request a password reset link using your email address."
+        recovering ? "Choose a new password for your account." : "Use your account email to reset your WakeelNow password or set one if you signed up with Google."
       }
     >
       {recovering ? (

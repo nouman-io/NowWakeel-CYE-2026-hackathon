@@ -92,7 +92,7 @@ svg rect {
 @media (min-width: 900px) {
   [data-workspace-dashboard] [data-workspace-heading]:has(> [data-workspace-heading-art]) {
     --heading-art-inset: clamp(12px, 2vw, 28px);
-    --heading-art-width: min(26%, 220px);
+    --heading-art-width: min(28%, 240px);
     padding-inline-end: max(172px, calc(var(--heading-art-width) + var(--heading-art-inset) + 16px));
     overflow: visible;
   }

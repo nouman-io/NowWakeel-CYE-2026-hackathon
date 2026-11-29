@@ -1,44 +1,24 @@
-﻿button.button {
-  appearance: none;
+.art[data-interactive-legal-art] {
   position: relative;
   display: inline-grid;
   place-items: center;
   flex: none;
   width: clamp(54px, 9vw, 108px);
   aspect-ratio: 1;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  cursor: pointer;
 }
-button.button[data-interactive-legal-art]:hover { background: transparent; box-shadow: none; }
-button.button:focus { outline: none; }
-.button img { width: 100%; height: 100%; object-fit: contain; }
-.headingArt img {
-  filter: brightness(1.16) drop-shadow(0 2px 3px #17233645) drop-shadow(0 10px 9px #080f1b60);
-}
-button.button:focus-visible img {
-  filter: brightness(1.18) drop-shadow(0 0 2px var(--brand-gold)) drop-shadow(0 0 5px var(--brand-gold));
-}
-button.headingArt {
+.art img { width: 100%; height: 100%; object-fit: contain; }
+.headingArt[data-workspace-heading-art] {
+  --legal-art-brightness: 1.16;
   position: absolute;
   inset-inline-end: clamp(12px, 3vw, 38px);
   top: 50%;
   transform: translateY(-50%);
 }
 @media (min-width: 900px) {
-  button.headingArt {
+  .headingArt[data-workspace-heading-art] {
     width: var(--heading-art-width, 108px);
-    height: min(140%, 220px);
+    height: min(150%, calc(100% + 48px), 240px);
     inset-inline-end: var(--heading-art-inset, 12px);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .button img { animation: drift 3.6s ease-in-out infinite; }
-  @keyframes drift {
-    0%, 100% { translate: 0 1px; rotate: 1deg; }
-    50% { translate: 0 -5px; rotate: -3deg; }
+    top: calc(50% + 6px);
   }
 }

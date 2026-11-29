@@ -11,7 +11,7 @@ export function AuthForm({ action, label, next, children }: {
   action: (state: AuthState, data: FormData) => Promise<AuthState>;
   label: string;
   next?: string | null;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const [state, submit, pending] = useActionState(action, {});
   return (

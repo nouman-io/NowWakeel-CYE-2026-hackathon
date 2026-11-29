@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { AccountPicture, ProfilePicture } from "./picture";
 import { WorkspaceIcon, type WorkspaceIconName } from "../workspace/icons";
 import { WorkspaceHeadingArt } from "../workspace/workspace-heading-art";
+import { AuthForm } from "../auth-form";
+import { requestProfilePasswordSetup } from "@/lib/auth/actions";
 import styles from "./profile.module.css";
 
 export function ProfileSection({ title, description, icon, children }: {
@@ -42,6 +44,12 @@ export function AccountProfile({ role, name, children }: {
         <div className={styles.formCard}>{children}</div>
         <aside aria-label="Profile resources" className={styles.side}>
           {role !== "admin" && <section className={styles.sideCard}><ProfilePicture /></section>}
+          {role !== "admin" && <section className={styles.sideCard}>
+            <span className={styles.icon}><WorkspaceIcon name="shield" /></span>
+            <h2>Set up a sign-in password</h2>
+            <p>We’ll send a link to your account email. Once you set a WakeelNow password, you can sign in with it or continue with Google.</p>
+            <AuthForm action={requestProfilePasswordSetup} label="Send password setup link" />
+          </section>}
           <section className={styles.sideCard}>
             <span className={styles.icon}><WorkspaceIcon name="shield" /></span>
             <h2>Your information matters</h2>

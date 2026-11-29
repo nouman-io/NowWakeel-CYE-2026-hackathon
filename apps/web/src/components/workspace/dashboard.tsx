@@ -18,7 +18,7 @@ export function WorkspaceDashboard({ role, title, description, children }: {
           <p>{description}</p>
         </div>
         <div className={styles.secure}><WorkspaceIcon name="shield" />Private workspace</div>
-        <WorkspaceHeadingArt />
+        {role !== "lawyer" && <WorkspaceHeadingArt />}
       </div>
       {children}
     </>

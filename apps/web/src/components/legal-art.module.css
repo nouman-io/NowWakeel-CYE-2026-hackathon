@@ -1,20 +1,17 @@
-.object { display: block; flex: none; object-fit: contain; }
+.object {
+  display: block;
+  flex: none;
+  object-fit: contain;
+  filter: brightness(var(--legal-art-brightness, 1)) drop-shadow(0 2px 2px #17233638) drop-shadow(4px 9px 7px #080f1b52);
+}
 [data-interactive-legal-art] > .object { pointer-events: none; }
 .appointmentEmpty { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .appointmentEmpty p { margin: 0; }
 .appointmentEmpty img { width: clamp(76px, 22vw, 128px); height: auto; }
-@keyframes legalArtFloat {
-  0%, 100% { translate: 0 0; rotate: 0deg; }
-  50% { translate: 0 -8px; rotate: -3deg; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .object { animation: legalArtFloat 3.2s ease-in-out 3; }
-}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .object { transition: transform 280ms ease-out; }
   .object:hover,
-  [data-interactive-legal-art]:is(:hover, :focus-visible) > .object,
-  article:is(:hover, :focus-within) > [data-interactive-legal-art] > .object {
-    transform: perspective(500px) translateY(-7px) rotateY(8deg) scale(1.04);
+  [data-interactive-legal-art]:hover > .object {
+    transform: perspective(500px) translateX(4px) rotateY(-12deg) rotateZ(3deg);
   }
 }

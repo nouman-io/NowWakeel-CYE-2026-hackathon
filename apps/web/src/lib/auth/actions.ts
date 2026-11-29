@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { siteOrigin, sessionOptions } from "./config";
 import { authClient } from "./server";
+import { emailChangeAccess } from "./email-change-access";
 import { homeFor, identityRequest, type Identity } from "./identity";
 import { returnPath } from "./return-path";
 import { parseApiOrigin } from "@/lib/config";
@@ -83,6 +84,12 @@ export async function signIn(_previous: AuthState, data: FormData): Promise<Auth
   const result = await auth.auth.signInWithPassword({ email, password });
   if (result.error || !result.data.session) {
     if (result.error?.code === "email_not_confirmed") return { error: "Verify your email before signing in." };
+    if (result.error?.code === "invalid_credentials") {
+      return { error: "Sign-in failed. Check your email and WakeelNow password. If you signed up with Google or forgot your password, use Forgot password to set a WakeelNow password for this email." };
+    }
+    if (result.error?.code === "email_provider_disabled" || (result.error?.status ?? 0) >= 500) {
+      return { error: "Email and password sign-in is temporarily unavailable. Try again later or contact support." };
+    }
     return rateLimited(result.error?.status) ?? { error: "Sign-in failed. Check your email and password and try again." };
   }
   const identity = await identityRequest<Identity>("/me", result.data.session.access_token);
@@ -116,12 +123,22 @@ export async function resendVerification(_previous: AuthState, data: FormData): 
 export async function requestRecovery(_previous: AuthState, data: FormData): Promise<AuthState> {
   const email = emailField(data);
   if (!email) return { error: "Enter a valid email." };
+  return sendPasswordSetupLink(email);
+}
+
+export async function requestProfilePasswordSetup(): Promise<AuthState> {
+  const access = await emailChangeAccess();
+  if (!access) return { error: "Password setup is unavailable for this account." };
+  return sendPasswordSetupLink(access.email);
+}
+
+async function sendPasswordSetupLink(email: string): Promise<AuthState> {
   const auth = await authClient(true);
   if (!auth) return { error: "Authentication is unavailable." };
   const result = await auth.auth.resetPasswordForEmail(email, { redirectTo: callbackUrl(null, true) });
   if (result.error) return rateLimited(result.error.status) ?? { error: "Password recovery is unavailable. Try again later." };
   (await cookies()).set("wakeelnow-recovery-pending", "1", { ...sessionOptions(), maxAge: 900 });
-  return { message: "If the account exists, check its inbox for a password reset link." };
+  return { message: "If the account exists, check its inbox for a password reset link. Open the link in this same browser to continue." };
 }
 
 export async function updatePassword(_previous: AuthState, data: FormData): Promise<AuthState> {
