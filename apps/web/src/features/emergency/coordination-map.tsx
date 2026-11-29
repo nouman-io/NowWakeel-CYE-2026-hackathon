@@ -38,7 +38,7 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false, 
   const query = useMemo(() => new URLSearchParams({ requestId }), [requestId]);
   const [position, setPosition] = useState<PositionView | null>(null);
   const [route, setRoute] = useState<RoadRoute | null>(null);
-  const routed = useRef<{ point: Coordinates; at: number; refresh: number } | null>(null);
+  const routed = useRef<{ point: Coordinates; target: Coordinates; at: number; refresh: number } | null>(null);
   const stopWatch = useRef<(() => void) | null>(null);
   const stopKeepalive = useRef<(() => void) | null>(null);
   const activeSharingId = useRef<string | null>(null);
@@ -91,6 +91,7 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false, 
             ? old
             : result
         );
+        if (!result.lawyer) setRoute(null);
         setPositionError("");
         setNeedsConsent(false);
       } catch (error) {
@@ -135,31 +136,56 @@ export function CoordinationMap({ requestId, viewer, meeting, tracking = false, 
     return () => window.clearTimeout(timer);
   }, [expiry]);
 
-  const canRoute = !!(meeting && position?.routingAllowed);
+  const meetingLat = meeting?.latitude ?? null;
+  const meetingLon = meeting?.longitude ?? null;
+  const lawyerLat = position?.lawyer?.latitude ?? null;
+  const lawyerLon = position?.lawyer?.longitude ?? null;
+  const canRoute = meetingLat !== null && meetingLon !== null && Boolean(position?.routingAllowed);
   const routeEnabled = showRoute && (tracking || requested);
   useEffect(() => {
-    const point=position?.lawyer;
-    if (!routeEnabled || !canRoute || !point || !meeting || offline) {routed.current=null;return}
-    const previous=routed.current;
-    if(route && !route.approximate && previous?.refresh===refresh && Date.now()-previous.at<15_000 && movement(previous.point,point)<40)return;
+    if (!routeEnabled || !canRoute || lawyerLat === null || lawyerLon === null || meetingLat === null || meetingLon === null || offline) {
+      routed.current = null;
+      return;
+    }
+    const point: Coordinates = { latitude: lawyerLat, longitude: lawyerLon };
+    const target: Coordinates = { latitude: meetingLat, longitude: meetingLon };
+    const previous = routed.current;
+    if (
+      previous &&
+      previous.refresh === refresh &&
+      previous.target.latitude === target.latitude &&
+      previous.target.longitude === target.longitude &&
+      Date.now() - previous.at < 15_000 &&
+      movement(previous.point, point) < 40
+    ) {
+      return;
+    }
     const controller = new AbortController();
     locationRequest<RoadRoute>("route", query, { signal: controller.signal }).then((result) => {
-      if (!controller.signal.aborted) { routed.current={point,at:Date.now(),refresh};setRoute(result); setRouteStatus("") }
+      if (!controller.signal.aborted) {
+        routed.current = { point, target, at: Date.now(), refresh };
+        setRoute(result);
+        setRouteStatus("");
+      }
     }).catch(async () => {
       if (controller.signal.aborted) return;
       try {
-        const fallback = await osrmBrowserFallback(point, meeting, controller.signal);
-        if (!controller.signal.aborted) { routed.current={point,at:Date.now(),refresh};setRoute(fallback); setRouteStatus("") }
+        const fallback = await osrmBrowserFallback(point, target, controller.signal);
+        if (!controller.signal.aborted) {
+          routed.current = { point, target, at: Date.now(), refresh };
+          setRoute(fallback);
+          setRouteStatus("");
+        }
       } catch {
         if (!controller.signal.aborted) {
-          routed.current={point,at:Date.now(),refresh};
-          setRoute(directRouteFallback(point, meeting));
+          routed.current = { point, target, at: Date.now(), refresh };
+          setRoute(directRouteFallback(point, target));
           setRouteStatus("Showing direct distance while live road routing reconnects.");
         }
       }
     });
     return () => controller.abort();
-  }, [routeEnabled, canRoute, meeting, position, offline, query, refresh, route]);
+  }, [routeEnabled, canRoute, meetingLat, meetingLon, lawyerLat, lawyerLon, offline, query, refresh]);
 
   const publishPin = useCallback(async (point: Coordinates) => {
     if (offline || needsConsent) return;

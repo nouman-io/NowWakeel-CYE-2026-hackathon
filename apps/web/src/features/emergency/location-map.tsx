@@ -492,14 +492,14 @@ export function LocationMap({
           type: "line",
           source: "urgent-road",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#052e16", "line-width": 10.5, "line-opacity": 0.94 },
+          paint: { "line-color": "#1d4ed8", "line-width": 10.5, "line-opacity": 0.95 },
         });
         instance.addLayer({
           id: "urgent-road",
           type: "line",
           source: "urgent-road",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#22c55e", "line-width": 5.5 },
+          paint: { "line-color": "#4d90fe", "line-width": 5.5 },
         });
       }
       const approxSource = instance.getSource<GeoJSONSource>("urgent-road-approx");
@@ -512,7 +512,7 @@ export function LocationMap({
           type: "line",
           source: "urgent-road-approx",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#ffb20e", "line-width": 4.5, "line-dasharray": [2, 1.5] },
+          paint: { "line-color": "#60a5fa", "line-width": 4.5, "line-dasharray": [2, 1.5], "line-opacity": 0.85 },
         });
       }
 
