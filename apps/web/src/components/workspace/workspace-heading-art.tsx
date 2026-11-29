@@ -11,7 +11,7 @@ export function InteractiveLegalArt({ motif, className, heading = false }: {
   motif: LegalMotif; className?: string; heading?: boolean;
 }) {
   const motion = useRef<Animation | null>(null);
-  return <button type="button" data-no-loading
+  return <button type="button" data-no-loading data-interactive-legal-art
     data-workspace-heading-art={heading || undefined}
     className={[styles.button, heading && styles.headingArt, className].filter(Boolean).join(" ")}
     aria-label="Animate the page illustration" onClick={(event) => {

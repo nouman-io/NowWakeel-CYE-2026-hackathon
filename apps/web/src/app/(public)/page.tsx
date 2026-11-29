@@ -62,16 +62,12 @@ export default function HomePage() {
             <div className={styles.visual}>
               <Image src="/figma/p01/2a2b8.png" alt="" fill sizes="100vw" preload />
             </div>
-            <aside className={styles.heroGlass} aria-label="Explore legal help">
-              <LegalArt motif="law-book" size={88} />
-              <div><strong>Explore by practice area</strong>
-                <div className={styles.heroTopics}>
-                  <Link href="/practice-areas?q=Family%20Law">Family law</Link>
-                  <Link href="/practice-areas?q=Property">Property</Link>
-                </div>
-              </div>
-            </aside>
           </section>
+          <Link className={styles.guideLink} href="/urgent-help/walkthrough" prefetch={false}>
+            <LegalArt motif="location" size={42} />
+            <span><strong>3D Guide</strong><small>Urgent help walkthrough</small></span>
+            <span className={styles.guideArrow} aria-hidden="true">↗</span>
+          </Link>
           <section className={styles.trust} aria-labelledby="home-trust">
             <header>
               <h2 id="home-trust">Know who you’re choosing.</h2>

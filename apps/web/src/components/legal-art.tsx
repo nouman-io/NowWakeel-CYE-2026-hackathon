@@ -2,8 +2,8 @@ import Image from "next/image";
 import styles from "./legal-art.module.css";
 import type { LegalMotif } from "./legal-motifs";
 
-export function LegalArt({ motif, size = 72, className, animated = false }: {
-  motif: LegalMotif; size?: number; className?: string; animated?: boolean;
+export function LegalArt({ motif, size = 72, className }: {
+  motif: LegalMotif; size?: number; className?: string;
 }) {
   return <Image
     alt=""
@@ -12,7 +12,7 @@ export function LegalArt({ motif, size = 72, className, animated = false }: {
     src={`/workspace/legal-art/${motif}.webp`}
     width={size}
     height={size}
-    className={[styles.object, animated && styles.animated, className].filter(Boolean).join(" ")}
+    className={[styles.object, className].filter(Boolean).join(" ")}
   />;
 }
 
