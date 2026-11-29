@@ -60,7 +60,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className={styles.visual}>
-              <Image src="/figma/p01/2a2b8.png" alt="" fill sizes="100vw" preload />
+              <Image src="/figma/public-heroes/homepage-judge.jpg" alt="" fill sizes="100vw" preload />
             </div>
           </section>
           <Link className={styles.guideLink} href="/urgent-help/walkthrough" prefetch={false}>

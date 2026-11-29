@@ -24,7 +24,11 @@
 .dark .description { color: #ced5e4; }
 .dark .hero nav li:not(:first-child) a { color: #fff; border-color: #8793a7; }
 .dark .hero nav li:not(:first-child) a:hover { background: #ffffff12; border-color: var(--brand-gold); }
-.dark .art { aspect-ratio: 1; }
+.dark .art {
+  aspect-ratio: 1;
+  border: 0;
+  mask-image: linear-gradient(to right, transparent, black 24%);
+}
 .centered .hero { text-align: center; }
 .centered .hero h1, .centered .description { margin-inline: auto; }
 .centered .hero nav ul { justify-content: center; }

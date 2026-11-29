@@ -14,10 +14,15 @@
   top: 50%;
   transform: translateY(-50%);
 }
+.headingArt > img {
+  position: absolute;
+  inset: 0;
+  object-position: center;
+}
 @media (min-width: 900px) {
   .headingArt[data-workspace-heading-art] {
     width: var(--heading-art-width, 108px);
-    height: min(150%, calc(100% + 48px), 240px);
+    height: min(150%, calc(100% + 64px), 240px);
     inset-inline-end: var(--heading-art-inset, 12px);
     top: calc(50% + 6px);
   }
