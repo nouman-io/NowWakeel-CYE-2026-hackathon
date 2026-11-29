@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { LegalMotif } from "@/components/legal-motifs";
 import { WorkspaceIcon } from "./icons";
 import { InteractiveLegalArt, WorkspaceHeadingArt } from "./workspace-heading-art";
 import type { Destination, WorkspaceRole } from "./navigation";
@@ -11,7 +12,7 @@ export function WorkspaceDashboard({ role, title, description, children }: {
   const eyebrow = { client: "Your legal workspace", lawyer: "Your professional workspace", admin: "Platform administration" }[role];
   return (
     <>
-      <div className={styles.welcome} data-workspace-heading>
+      <div className={styles.welcome} data-workspace-heading data-dashboard-role={role}>
         <div>
           <div className={styles.eyebrow}>{eyebrow}</div>
           <h1>{title}</h1>
@@ -25,7 +26,7 @@ export function WorkspaceDashboard({ role, title, description, children }: {
   );
 }
 
-export function ServiceCards({ items }: { items: (Destination & { tag: string; title: ReactNode; description: string; artwork: "planned" | "urgent" | "court" | "brief" })[] }) {
+export function ServiceCards({ items }: { items: (Destination & { tag: string; title: ReactNode; description: string; artwork: "planned" | "urgent" | "court" | "brief"; motif?: LegalMotif })[] }) {
   return <div className={styles.services}>{items.map(item => {
     const urgent = item.artwork === "urgent";
     return (
@@ -35,8 +36,8 @@ export function ServiceCards({ items }: { items: (Destination & { tag: string; t
         <p>{item.description}</p>
         <Link className={`${styles.btn}${urgent ? ` ${styles.gold}` : ""}`} href={item.href}>{item.label}<WorkspaceIcon name="external" /></Link>
         <InteractiveLegalArt className={`${styles.art} ${styles.legalArt}`}
-          motif={item.icon === "shield" || item.icon === "user" ? "credentials" :
-            urgent ? "location" : item.artwork === "brief" ? "briefcase" : item.artwork === "court" ? "courthouse" : "case-file"} />
+          motif={item.motif ?? (item.icon === "shield" || item.icon === "user" ? "credentials" :
+            urgent ? "location" : item.artwork === "brief" ? "briefcase" : item.artwork === "court" ? "courthouse" : "case-file")} />
       </article>
     );
   })}</div>;

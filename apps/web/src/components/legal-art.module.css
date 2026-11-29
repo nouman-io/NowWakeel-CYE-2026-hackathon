@@ -2,7 +2,7 @@
   display: block;
   flex: none;
   object-fit: contain;
-  scale: 1.03;
+  scale: var(--legal-art-scale, 1.03);
   filter: brightness(var(--legal-art-brightness, 1)) drop-shadow(0 2px 2px #17233638) drop-shadow(4px 9px 7px #080f1b52);
 }
 [data-interactive-legal-art] > .object { pointer-events: none; }

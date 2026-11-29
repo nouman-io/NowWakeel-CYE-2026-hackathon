@@ -12,7 +12,7 @@ export default async function Page() {
     <WorkspaceDashboard role="admin" title="Administration overview." description="Review verification queues and manage platform operations.">
       <ServiceCards items={[
         { tag: "Professional verification", title: "Review advocate applications.", description: "Open the queue to review submitted credentials and verification evidence.", href: "/admin/verifications", label: "Review applications", icon: "shield", artwork: "planned" },
-        { tag: "Client verification", title: "Review client access.", description: "Check identity submissions and review requests for client access.", href: "/admin/client-verifications", label: "Review client queue", icon: "user", artwork: "urgent" },
+        { tag: "Client verification", title: "Review client access.", description: "Check identity submissions and review requests for client access.", href: "/admin/client-verifications", label: "Review client queue", icon: "user", artwork: "urgent", motif: "profile" },
       ]} />
       {isAdmin && <DashboardLower actions={[
         { href: "/admin/users", label: "Account controls", description: "Review users and professional accounts", icon: "user" },
