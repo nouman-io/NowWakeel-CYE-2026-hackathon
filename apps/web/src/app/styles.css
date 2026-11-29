@@ -408,13 +408,18 @@ html[data-scrolled="true"] .site-header {
   transition: width .08s linear;
 }
 
+:root {
+  --wakeel-back-top-bottom: 4rem;
+  --wakeel-back-top-size: 2.5rem;
+}
+
 .wakeel-back-top {
   position: fixed;
   right: 1.25rem;
-  bottom: 4rem;
+  bottom: calc(var(--wakeel-back-top-bottom) + env(safe-area-inset-bottom));
   z-index: 950;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--wakeel-back-top-size);
+  height: var(--wakeel-back-top-size);
   padding: 0;
   border-radius: 999px;
   background: var(--brand-navy);
@@ -752,9 +757,9 @@ html, body {
     border: 1px solid #e0e4ee;
     border-radius: .6rem;
   }
+  :root { --wakeel-back-top-bottom: 1rem; }
   .wakeel-back-top {
     right: .85rem;
-    bottom: 1rem;
   }
 }
 

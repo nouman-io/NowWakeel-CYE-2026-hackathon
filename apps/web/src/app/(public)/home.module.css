@@ -190,11 +190,11 @@
   position: fixed;
   z-index: 951;
   inset-inline-end: max(1.25rem, env(safe-area-inset-right));
-  bottom: calc(1rem + env(safe-area-inset-bottom));
+  bottom: calc(var(--wakeel-back-top-bottom) + var(--wakeel-back-top-size) + .75rem + env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 12px;
+  padding: 12px 15px;
   background: linear-gradient(125deg, #26374deb, #0b182bf2 72%);
   border: 1px solid var(--brand-gold);
   border-radius: 14px !important;
@@ -206,17 +206,18 @@
 .guideLink:hover { background: #23354d; color: #fff8eb; }
 .guideLink:focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 3px; }
 .guideLink strong, .guideLink small { display: block; }
-.guideLink strong { font-size: 1.0625rem; }
-.guideLink small { color: #e2e7ed; font-size: .75rem; }
+.guideLink strong { color: #fff; font-size: 1.25rem; font-weight: 800; }
+.guideLink small { color: #e2e7ed; font-size: .8125rem; }
 .guideArrow {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 2.375rem;
+  height: 2.375rem;
   background: var(--brand-gold);
   color: var(--brand-navy);
   font-size: 1.2rem;
 }
+
 
 .trust {
   display: grid;
