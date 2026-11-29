@@ -10,6 +10,7 @@ import { saveIntake } from "./actions";
 import type { Intake, OnlineLawyerPin } from "./api";
 import { categories, urgentModes } from "./constants";
 import { WorkspaceIcon, type WorkspaceIconName } from "@/components/workspace/icons";
+import { WorkspaceHeadingArt } from "@/components/workspace/workspace-heading-art";
 import styles from "./intake.module.css";
 import { startSearchPolling } from "./search-polling";
 import { LocationMap, type NearbyLawyerPin } from "./location-map";
@@ -210,10 +211,11 @@ export function UrgentWizard({ initial, profile }: { initial?: Intake; profile?:
           </>}
         </>}
         <div className={styles.controlPanel}>
-          <header className={styles.hero}>
+          <header className={styles.hero} data-workspace-heading>
             <span>Emergency assistance</span>
             <h1>Find legal help near you</h1>
             <p>Tell us where you are and what kind of help you need.</p>
+            <WorkspaceHeadingArt />
           </header>
 
           <section className={`${styles.step} ${styles.locationStep}`} aria-labelledby="urgent-location">

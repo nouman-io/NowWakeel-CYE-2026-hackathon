@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ErrorState } from "@/components/shell";
 import { WorkspaceIcon } from "@/components/workspace/icons";
-import { AdminHeadingArt } from "@/components/workspace/admin-heading-art";
+import { WorkspaceHeadingArt } from "@/components/workspace/workspace-heading-art";
 import { ClaimForm, DecisionForm } from "@/components/verification/forms";
 import { History, ProfessionalDetails, VerificationStatus } from "@/components/verification/detail";
 import { getVerification } from "@/lib/verification/api";
@@ -18,7 +18,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <Link className={styles.back} href={"data" in result && result.data.state === "APPROVED" ? "/admin/verifications#approved-applications" : "/admin/verifications"}>
         <WorkspaceIcon name="arrow" /> Back to verification queue
       </Link>
-      <header className={styles.heading} data-admin-heading>
+      <header className={styles.heading} data-workspace-heading>
         <div>
           <h1 id="verification-title">Verification application</h1>
           <p>Compare the applicant’s details with the uploaded evidence.</p>
@@ -27,7 +27,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <WorkspaceIcon name="shield" />
           <VerificationStatus state={result.data.state} />
         </div>}
-        <AdminHeadingArt />
+        <WorkspaceHeadingArt />
       </header>
       {"error" in result ? <ErrorState>This application is unavailable or outside your assigned reviews.</ErrorState>
         : <Review app={result.data} />}

@@ -1,0 +1,40 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(210px, .48fr);
+  align-items: center;
+  gap: clamp(18px, 5vw, 70px);
+  padding: clamp(20px, 5vw, 68px);
+  background: #fbf7ed;
+  border: 1px solid #e8dec9;
+}
+.hero h1 { margin: 10px 0; font: 800 clamp(36px, 5vw, 64px)/1.05 Manrope, sans-serif; letter-spacing: -.055em; }
+.search { display: grid; gap: 7px; margin-top: 14px; }
+.search label { font-size: .875rem; font-weight: 750; }
+.search > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.search input { width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px; border: 1px solid #b6c0ce; background: white; font: inherit; }
+.search button { min-height: 48px; background: var(--brand-gold); color: var(--brand-navy); font-weight: 750; }
+.search > a { justify-self: start; min-height: 32px; display: inline-flex; align-items: center; font-size: .875rem; }
+.scene { display: grid; place-items: center; min-height: 230px; position: relative; perspective: 680px; background: radial-gradient(ellipse, #ffe0a0, #f6ecd8 52%, transparent 74%); }
+.book { position: relative; width: 122px; height: 155px; transform-style: preserve-3d; transform: rotateX(12deg) rotateY(-24deg) rotateZ(-10deg); }
+.book > div { position: absolute; backface-visibility: hidden; }
+.cover, .back { inset: 0; background: #14243b; border: 2px solid #bd851d; }
+.cover { transform: translateZ(15px); display: grid; place-items: center; color: #ffba31; background: linear-gradient(135deg, #273d59, #0b182b 70%); }
+.cover::before { content: ""; position: absolute; inset: 9px; border: 1px solid #b98b3e; }
+.cover svg { width: 45px; height: 45px; }
+.back { transform: rotateY(180deg) translateZ(15px); }
+.spine, .pages { inset-block: 3px; width: 30px; }
+.spine { left: 0; background: #101c2e; transform: translateX(-50%) rotateY(-90deg); }
+.pages { right: 0; background: repeating-linear-gradient(90deg, #f4e4bd 0 2px, #cbb985 2px 3px); transform: translateX(50%) rotateY(90deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .book { animation: book-turn 5s ease-in-out 2; }
+  @keyframes book-turn {
+    50% { transform: translateY(-9px) rotateX(8deg) rotateY(32deg) rotateZ(-5deg); }
+  }
+}
+.results { margin-top: clamp(20px, 4vw, 44px); }
+.empty { padding: 18px; border: 1px dashed #b6c0ce; background: #f6f8fb; }
+@media (max-width: 680px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .scene { min-height: 158px; }
+  .book { scale: .7; }
+}

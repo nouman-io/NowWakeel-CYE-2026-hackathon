@@ -1,6 +1,6 @@
 ﻿import Link from "next/link";
 import { AuthIcon } from "@/components/auth-icon";
-import { LegalArt } from "@/components/legal-art";
+import { InteractiveLegalArt } from "@/components/workspace/workspace-heading-art";
 import { ErrorState } from "@/components/shell";
 import { ActivationForm, ApplicationForm, DocumentLinks, DraftStart, EvidenceForms, SubmitForm } from "@/components/verification/forms";
 import { History, ProfessionalDetails } from "@/components/verification/detail";
@@ -50,7 +50,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       : !result.data ? <div className="dossier-intro">
         <section className="dossier-card">
           <p className="dossier-caption">Advocate onboarding</p>
-          <h1>Your expertise. A greater reach.</h1>
+          <div className="dossier-step-heading"><h1>Your expertise. A greater reach.</h1><InteractiveLegalArt motif="advocate" /></div>
           <p>Build your professional presence and connect with clients who need your expertise.</p>
           <DraftStart />
         </section>
@@ -71,7 +71,7 @@ async function ApplicationContent({ app, step }: { app: Application; step?: stri
       : app.state === "UNDER_REVIEW" ? "Your application is under review" : "Your application is queued for review";
     return <section className="dossier-card dossier-status">
       <p className="dossier-caption">Advocate verification</p>
-      <h1>{title}</h1>
+      <div className="dossier-step-heading"><h1>{title}</h1><InteractiveLegalArt motif="credentials" /></div>
       <p>Application reference <strong>{app.id}</strong></p>
       {app.submittedAt && <p>Submitted <time dateTime={app.submittedAt}>{app.submittedAt.slice(0, 10)}</time></p>}
       {app.state === "APPROVED" && !app.profile.servicesActive && <ActivationForm />}
@@ -113,7 +113,7 @@ async function ApplicationContent({ app, step }: { app: Application; step?: stri
         <div className="dossier-step-heading">
           <div><p className="dossier-caption">Step {index + 1} of {stages.length}</p>
             <h1>{title}</h1><p>{description}</p></div>
-          <LegalArt motif={(({ profile: "profile", credentials: "credentials", documents: "case-file", practice: "law-book", review: "agreement" }) as const)[key]} size={102} />
+          <InteractiveLegalArt motif={(({ profile: "profile", credentials: "credentials", documents: "case-file", practice: "law-book", review: "agreement" }) as const)[key]} />
         </div>
         {key === "documents" ? <EvidenceForms app={app} /> : key === "review" ? <>
           <ul className="dossier-review">{stages.slice(0, 4).map(([id, label]) => {

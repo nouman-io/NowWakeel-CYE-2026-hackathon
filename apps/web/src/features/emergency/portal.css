@@ -788,3 +788,5 @@
   display: grid;
   gap: 0.65rem;
 }
+.emergency-art-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.emergency-art-title button { width: clamp(48px, 9vw, 65px); }

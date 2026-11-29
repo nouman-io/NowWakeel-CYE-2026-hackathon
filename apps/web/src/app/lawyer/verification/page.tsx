@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InteractiveLegalArt } from "@/components/workspace/workspace-heading-art";
 import { ErrorState } from "@/components/shell";
 import { History, VerificationStatus } from "@/components/verification/detail";
 import { getVerification } from "@/lib/verification/api";
@@ -20,7 +21,7 @@ export default async function Page() {
   );
   return <OnboardingFrame status><section className="dossier-card dossier-status">
     <p className="dossier-caption">Advocate verification</p>
-    <h1>Verification status</h1>
+    <div className="dossier-step-heading"><h1>Verification status</h1><InteractiveLegalArt motif="credentials" /></div>
     {"error" in result ? <ErrorState>Verification status could not be loaded. Reload to try again.</ErrorState>
       : !result.data ? <p>Start your professional application to begin verification.</p>
       : <><VerificationStatus state={result.data.state} /><p>{descriptions[result.data.state]}</p><History app={result.data} /></>}

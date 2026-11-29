@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
+import { InteractiveLegalArt } from "@/components/workspace/workspace-heading-art";
 import { CaseLink } from "@/features/cases/case-link";
 import { fee } from "@/lib/catalog/format";
 import { updateRequest } from "./actions";
@@ -69,9 +70,9 @@ export function LawyerTripView({ row, initialLawyer = null }: { row: UrgentReque
               <span className="emergency-tag">Active on-site trip</span>
               <strong className="emergency-fee" style={{ fontSize: "1.1rem" }}>{fee(row.quote.amountMinor)}</strong>
             </div>
-            <h1 style={{ margin: 0, fontSize: "1.25rem" }}>
+            <div className="emergency-art-title"><h1 style={{ margin: 0, fontSize: "1.25rem" }}>
               {categoryLabel(row.category)} · {row.city}
-            </h1>
+            </h1><InteractiveLegalArt motif="location" /></div>
             {row.situation && <p className="emergency-inset" style={{ margin: 0 }}>{row.situation}</p>}
 
             <div>
@@ -143,7 +144,7 @@ export function LawyerTripView({ row, initialLawyer = null }: { row: UrgentReque
               </span>
               <strong className="emergency-fee">{fee(row.quote.amountMinor)}</strong>
             </div>
-            <h1 style={{ margin: "0.5rem 0 0.35rem" }}>Live {modeLabel(row.mode).toLowerCase()} session</h1>
+            <div className="emergency-art-title"><h1 style={{ margin: "0.5rem 0 0.35rem" }}>Live {modeLabel(row.mode).toLowerCase()} session</h1><InteractiveLegalArt motif="messages" /></div>
             {row.situation && <p className="emergency-inset">{row.situation}</p>}
             <div className="emergency-actions">
               <StepAction row={row} label="Mark assistance completed" operation="progress" step="COMPLETED" />

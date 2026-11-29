@@ -1,6 +1,6 @@
 import { ErrorState } from "@/components/shell";
 import { WorkspaceIcon } from "@/components/workspace/icons";
-import { AdminHeadingArt } from "@/components/workspace/admin-heading-art";
+import { WorkspaceHeadingArt } from "@/components/workspace/workspace-heading-art";
 import { identityRequest } from "@/lib/auth/identity";
 import { accessToken } from "@/lib/auth/server";
 import { localTime } from "@/lib/catalog/api";
@@ -46,10 +46,10 @@ export default async function Page() {
   const result = token ? await identityRequest<Operations>("/admin/operations", token) : null;
   const data = result?.data;
   return <div className={styles.page}>
-    <header className={styles.heading} data-admin-heading>
+    <header className={styles.heading} data-workspace-heading>
       <h1>Booking operations</h1>
       <p>View up to 50 recent records per workflow.</p>
-      <AdminHeadingArt />
+      <WorkspaceHeadingArt />
     </header>
     {!data ? <div className={styles.error}><ErrorState>Booking operations are unavailable. Refresh to try again.</ErrorState></div> : <>
       <nav className={styles.jump} aria-label="Operations navigation">

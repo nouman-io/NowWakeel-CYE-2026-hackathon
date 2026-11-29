@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { WorkspaceHeadingArt } from "@/components/workspace/workspace-heading-art";
 import "./portal.css";
 
 export function EmergencyPortal({ children, navigation }: { children: ReactNode; navigation?: ReactNode }) {
@@ -6,8 +7,9 @@ export function EmergencyPortal({ children, navigation }: { children: ReactNode;
 }
 
 export function EmergencyHeading({ title, description, tone }: { title: string; description: string; tone?: string }) {
-  return <header className={`emergency-heading ${tone ? `emergency-heading--${tone}` : ""}`}>
+  return <header className={`emergency-heading ${tone ? `emergency-heading--${tone}` : ""}`} data-workspace-heading>
     <h1>{title}</h1>
     <p>{description}</p>
+    <WorkspaceHeadingArt />
   </header>;
 }

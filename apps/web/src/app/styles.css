@@ -76,14 +76,14 @@ svg rect {
   ry: 0;
 }
 
-[data-workspace-dashboard] [data-admin-heading]:has(> [data-admin-heading-art]) {
+[data-workspace-dashboard] [data-workspace-heading]:has(> [data-workspace-heading-art]) {
   position: relative;
   min-height: 124px;
   padding-inline-end: calc(clamp(20px, 3vw, 32px) + 140px);
 }
 
 @media (max-width: 600px) {
-  [data-workspace-dashboard] [data-admin-heading]:has(> [data-admin-heading-art]) {
+  [data-workspace-dashboard] [data-workspace-heading]:has(> [data-workspace-heading-art]) {
     min-height: 96px;
     padding-inline-end: calc(clamp(16px, 3vw, 24px) + 66px);
   }

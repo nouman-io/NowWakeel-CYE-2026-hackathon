@@ -664,7 +664,7 @@ if (window.THREE && window.gsap) {
   // Smooth, steady render loop — NO shaking/tremor ("ye character kanpy na")
   const st = {v: 1, shake: 0};
   let lx = law.position.x, lz = law.position.z;
-  let running = true;
+
   function frame(ms) {
     const t = ms / 1000;
 
@@ -700,20 +700,20 @@ if (window.THREE && window.gsap) {
 
     cam.lookAt(look);
     R.render(S, cam);
-    if (running) requestAnimationFrame(frame);
+    requestAnimationFrame(frame);
   }
   const rs = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
     R.setSize(w, h, false);
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
-    if (!running) R.render(S, cam);
+
   };
   addEventListener('resize', rs);
   rs();
   requestAnimationFrame(frame);
 
-  // The homepage mounts this isolated document only when the visitor presses play.
+  // The dedicated walkthrough page sends normalized scroll progress.
   const K = innerWidth < innerHeight ? 1.4 : 1;
   cam.position.set(-2.5, 3, 10.5 * K);
   gsap.set('.nt', {scale: .6, opacity: 0, y: 20});
@@ -722,7 +722,7 @@ if (window.THREE && window.gsap) {
   gsap.set('.mp', {scale: .2, opacity: 0});
   gsap.set('.brand-end', {opacity: 0, y: -24, scale: 0.9});
 
-  const tl = gsap.timeline({defaults: {ease: "power2.out"}, onComplete: () => { running = false; }});
+  const tl = gsap.timeline({paused: true, defaults: {ease: "power2.out"}});
   tl.to('.nt', {scale: 1, opacity: 1, y: 0, stagger: .3, duration: .4, ease: 'back.out(2)'}, .2)
     .to(cam.position, {x: 2.5, duration: 2.2, ease: 'none'}, 0)
     .to('.nt', {opacity: 0, y: -20, stagger: .05, duration: .5}, 2.3)
@@ -794,6 +794,12 @@ if (window.THREE && window.gsap) {
     // WakeelNow logo smoothly reveals at the end above the handshake
     .to('.brand-end', {opacity: 1, y: 0, scale: 1, duration: 0.85, ease: 'back.out(1.5)'}, 19.5)
     .to({}, {duration: 1.4});
+  tl.progress(0);
+  addEventListener("message", event => {
+    if (event.source !== parent || event.data?.type !== "wakeelnow:walkthrough-scroll" ||
+        !Number.isFinite(event.data.progress)) return;
+    tl.progress(Math.max(0, Math.min(1, event.data.progress)));
+  });
   fallback.hidden = true;
 }
 } catch {

@@ -1,8 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LegalArt } from "@/components/legal-art";
 import { WorkspaceIcon } from "./icons";
-import { AdminHeadingArt } from "./admin-heading-art";
+import { InteractiveLegalArt, WorkspaceHeadingArt } from "./workspace-heading-art";
 import type { Destination, WorkspaceRole } from "./navigation";
 import styles from "./workspace.module.css";
 
@@ -12,14 +11,14 @@ export function WorkspaceDashboard({ role, title, description, children }: {
   const eyebrow = { client: "Your legal workspace", lawyer: "Your professional workspace", admin: "Platform administration" }[role];
   return (
     <>
-      <div className={styles.welcome} data-admin-heading={role === "admin" || undefined}>
+      <div className={styles.welcome} data-workspace-heading>
         <div>
           <div className={styles.eyebrow}>{eyebrow}</div>
           <h1>{title}</h1>
           <p>{description}</p>
         </div>
         <div className={styles.secure}><WorkspaceIcon name="shield" />Private workspace</div>
-        {role === "admin" && <AdminHeadingArt />}
+        <WorkspaceHeadingArt />
       </div>
       {children}
     </>
@@ -35,7 +34,7 @@ export function ServiceCards({ items }: { items: (Destination & { tag: string; t
         <h2>{item.title}</h2>
         <p>{item.description}</p>
         <Link className={`${styles.btn}${urgent ? ` ${styles.gold}` : ""}`} href={item.href}>{item.label}<WorkspaceIcon name="external" /></Link>
-        <LegalArt className={`${styles.art} ${styles.legalArt}`} size={220} animated
+        <InteractiveLegalArt className={`${styles.art} ${styles.legalArt}`}
           motif={item.icon === "shield" || item.icon === "user" ? "credentials" :
             urgent ? "location" : item.artwork === "brief" ? "briefcase" : item.artwork === "court" ? "courthouse" : "case-file"} />
       </article>

@@ -1,5 +1,6 @@
 ﻿import Link from "next/link";
 import { ErrorState } from "@/components/shell";
+import { InteractiveLegalArt } from "@/components/workspace/workspace-heading-art";
 import { requireUuid } from "@/lib/route-params";
 import { requestLookup, urgentRoot } from "@/features/emergency/api";
 import { CoordinationMap } from "@/features/emergency/coordination-map";
@@ -19,7 +20,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const back = `${urgentRoot}/requests/${id}`;
   if (row?.viewer !== "client" || row.mode !== "ON_SITE" || row.state !== "ACTIVE") {
     return <section className="emergency-card">
-      <h1>Live on-site tracking</h1><ErrorState>There is no active on-site request to track.</ErrorState>
+      <div className="emergency-art-title"><h1>Live on-site tracking</h1><InteractiveLegalArt motif="location" /></div>
+      <ErrorState>There is no active on-site request to track.</ErrorState>
       <Link href={back}>Back to request</Link>
     </section>;
   }
@@ -33,7 +35,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <aside className="emergency-card emergency-trip-sidebar">
         <Link href={back}>← Back to request</Link>
         <p className="emergency-tag">Live on-site tracking</p>
-        <h1>{milestones[current]?.title ?? "Your on-site request was accepted"}</h1>
+        <div className="emergency-art-title"><h1>{milestones[current]?.title ?? "Your on-site request was accepted"}</h1><InteractiveLegalArt motif="location" /></div>
         <div className="emergency-inset">
           <strong>{row.quote.displayName}</strong>
           <p>{row.quote.serviceName}</p>
