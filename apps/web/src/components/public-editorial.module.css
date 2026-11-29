@@ -35,5 +35,5 @@
 .body > ul > li, .body > section { border: 1px solid #dce3f3; border-radius: .55rem; padding: 1rem; background: #f7f9ff; }
 @media (max-width: 45rem) {
   .split { grid-template-columns: minmax(0, 1fr); }
-  .art { max-height: 24rem; }
+  .page:not(.dark) .art { max-height: 24rem; }
 }

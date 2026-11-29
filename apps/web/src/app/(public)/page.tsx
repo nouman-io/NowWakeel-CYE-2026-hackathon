@@ -95,6 +95,11 @@ export default function HomePage() {
               <div className={styles.pathHeading}><div className={styles.eyebrow}>Urgent assistance</div><LegalArt motif="location" size={96} /></div>
               <h3>Legal emergencies don’t wait for referrals.</h3>
               <p>When time is short, discover eligible advocates who are available nearby, review their profiles and send an urgent request to the lawyer you choose.</p>
+              <div className={styles.preview}>
+                <div>01 &nbsp; Share your location and legal issue <span aria-hidden="true">→</span></div>
+                <div>02 &nbsp; Review available advocates <span aria-hidden="true">→</span></div>
+                <div>03 &nbsp; Send an urgent request <span aria-hidden="true">✓</span></div>
+              </div>
               <Link className={`${styles.btn} ${styles.gold}`} href="/urgent-help">Request Urgent Help ↗</Link>
             </article>
             <article className={styles.path} id="planned">

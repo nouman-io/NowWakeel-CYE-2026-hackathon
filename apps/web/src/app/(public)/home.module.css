@@ -195,19 +195,19 @@
   align-items: center;
   gap: 12px;
   padding: 12px 15px;
-  background: linear-gradient(125deg, #26374deb, #0b182bf2 72%);
+  background: linear-gradient(125deg, #354a65b8, #0b182bc4 78%);
   border: 1px solid var(--brand-gold);
   border-radius: 14px !important;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(22px) saturate(150%);
   color: #fff8eb;
   text-decoration: none;
-  box-shadow: 0 8px 28px #0b182b66, 0 0 18px #ffb0002e;
+  box-shadow: inset 0 1px 0 #ffffff3d, 0 8px 28px #0b182b55, 0 0 18px #ffb0002e;
 }
-.guideLink:hover { background: #23354d; color: #fff8eb; }
+.guideLink:hover { background: linear-gradient(125deg, #415b7cc7, #13243ccc 78%); color: #fff8eb; }
 .guideLink:focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 3px; }
 .guideLink strong, .guideLink small { display: block; }
 .guideLink strong { color: #fff; font-size: 1.25rem; font-weight: 800; }
-.guideLink small { color: #e2e7ed; font-size: .8125rem; }
+.guideLink small { color: #f0f4f9; font-size: .8125rem; }
 .guideArrow {
   display: grid;
   place-items: center;
@@ -309,13 +309,9 @@
 }
 
 .preview {
-  min-height: 210px;
-  border-radius: 12px;
-  background: #f5f6f7;
-  margin: 24px 0;
-  padding: 20px;
+  margin: 16px 0 20px;
   display: grid;
-  gap: 10px;
+  gap: 6px;
 }
 
 .preview div {
@@ -329,6 +325,14 @@
   font-size: 13px;
   font-weight: 600;
 }
+
+.preview span { margin-inline-start: 12px; }
+.urgent .preview div {
+  background: #ffffff0d;
+  border-color: #ffffff29;
+  color: #fff;
+}
+.urgent .preview span { color: var(--brand-gold); }
 
 .areas {
   background: #f8f9fa;

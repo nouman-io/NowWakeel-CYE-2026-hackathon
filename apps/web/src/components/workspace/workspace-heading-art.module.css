@@ -14,13 +14,26 @@
   cursor: pointer;
 }
 button.button[data-interactive-legal-art]:hover { background: transparent; box-shadow: none; }
-.button:focus-visible { outline: 2px solid var(--brand-gold, #ffb20e); outline-offset: 3px; }
+button.button:focus { outline: none; }
 .button img { width: 100%; height: 100%; object-fit: contain; }
+.headingArt img {
+  filter: brightness(1.16) drop-shadow(0 2px 3px #17233645) drop-shadow(0 10px 9px #080f1b60);
+}
+button.button:focus-visible img {
+  filter: brightness(1.18) drop-shadow(0 0 2px var(--brand-gold)) drop-shadow(0 0 5px var(--brand-gold));
+}
 button.headingArt {
   position: absolute;
   inset-inline-end: clamp(12px, 3vw, 38px);
   top: 50%;
   transform: translateY(-50%);
+}
+@media (min-width: 900px) {
+  button.headingArt {
+    width: var(--heading-art-width, 108px);
+    height: min(140%, 220px);
+    inset-inline-end: var(--heading-art-inset, 12px);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .button img { animation: drift 3.6s ease-in-out infinite; }

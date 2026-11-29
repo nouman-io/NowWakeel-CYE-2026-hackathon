@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { WorkspaceHeadingArt } from "./workspace/workspace-heading-art";
 
@@ -7,8 +8,8 @@ type SettingsGroup = {
   items: readonly { title: string; description: string; href: string }[];
 };
 
-export function PortalSettings({ title, description, groups }: {
-  title: string; description: string; groups: readonly SettingsGroup[];
+export function PortalSettings({ title, description, groups, children }: {
+  title: string; description: string; groups: readonly SettingsGroup[]; children?: ReactNode;
 }) {
   return (
     <section className="portal-settings">
@@ -17,6 +18,7 @@ export function PortalSettings({ title, description, groups }: {
         <p>{description}</p>
         <WorkspaceHeadingArt />
       </header>
+      {children}
       {groups.map((group) => (
         <section className="panel settings-group" key={group.title}>
           <h2>{group.title}</h2>

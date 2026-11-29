@@ -6,7 +6,7 @@ export default function Page() {
     title="Urgent legal help"
     description="If you are in immediate danger, contact local emergency services. WakeelNow connects clients with legal professionals."
     treatment="dark"
-    image="bc7d9.png"
+    image="urgent-legal-notifications.png"
     links={[
       { href: "/client/emergency/start", label: "Start urgent intake" },
       { href: "/urgent-help/walkthrough", label: "Watch the 3D walkthrough" },

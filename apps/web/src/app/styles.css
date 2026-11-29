@@ -24,7 +24,7 @@
     .panel, .editorial-card, .client-details, .table-scroll, .dossier-card,
     .emergency-card, .emergency-inset, .emergency-action, .emergency-map-controls,
     .dispatch-location-map, .dossier-evidence > article, .dossier-choices > article,
-    .workspace-records a, figure, img, video
+    .workspace-records a, figure, img:not([data-legal-art]), video
   ):hover {
     box-shadow: var(--surface-hover-shadow);
   }
@@ -86,6 +86,15 @@ svg rect {
   [data-workspace-dashboard] [data-workspace-heading]:has(> [data-workspace-heading-art]) {
     min-height: 96px;
     padding-inline-end: calc(clamp(16px, 3vw, 24px) + 66px);
+  }
+}
+
+@media (min-width: 900px) {
+  [data-workspace-dashboard] [data-workspace-heading]:has(> [data-workspace-heading-art]) {
+    --heading-art-inset: clamp(12px, 2vw, 28px);
+    --heading-art-width: min(26%, 220px);
+    padding-inline-end: max(172px, calc(var(--heading-art-width) + var(--heading-art-inset) + 16px));
+    overflow: visible;
   }
 }
 

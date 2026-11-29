@@ -8,6 +8,7 @@ export function LegalArt({ motif, size = 72, className }: {
   return <Image
     alt=""
     aria-hidden="true"
+    data-legal-art
     unoptimized
     src={`/workspace/legal-art/${motif}.webp`}
     width={size}

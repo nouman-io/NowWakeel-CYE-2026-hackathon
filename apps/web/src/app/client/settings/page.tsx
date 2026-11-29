@@ -1,5 +1,7 @@
 ﻿import { PortalSettings } from "@/components/portal-settings";
 
+import { EmailChangeSettings } from "@/components/email-change-settings";
+
 export default function Page() {
   return <PortalSettings title="Client settings" description="Manage your profile, account access and support." groups={[
     { title: "Account", items: [
@@ -10,5 +12,5 @@ export default function Page() {
       { title: "Notifications", description: "View updates for your client account.", href: "/client/notifications" },
       { title: "Support", description: "Find help with your account or use the support desk.", href: "/client/support" },
     ] },
-  ]} />;
+  ]}><EmailChangeSettings /></PortalSettings>;
 }
