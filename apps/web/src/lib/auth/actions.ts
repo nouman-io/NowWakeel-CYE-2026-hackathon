@@ -133,7 +133,7 @@ export async function requestProfilePasswordSetup(): Promise<AuthState> {
 }
 
 async function sendPasswordSetupLink(email: string): Promise<AuthState> {
-  const auth = await authClient(true);
+  const auth = await authClient(true, 8000);
   if (!auth) return { error: "Authentication is unavailable." };
   const result = await auth.auth.resetPasswordForEmail(email, { redirectTo: callbackUrl(null, true) });
   if (result.error) return rateLimited(result.error.status) ?? { error: "Password recovery is unavailable. Try again later." };
@@ -146,7 +146,7 @@ export async function updatePassword(_previous: AuthState, data: FormData): Prom
   const password = field(data, "password");
   if (!validPassword(password)) return { error: "Choose a password of 8 to 72 bytes." };
   if (!jar.get(recoveryCookie)) return { error: "The recovery session expired. Request another link." };
-  const auth = await authClient(true);
+  const auth = await authClient(true, 8000);
   if (!auth) return { error: "Authentication is unavailable." };
   const { data: { session } } = await auth.auth.getSession();
   if (!session || jar.get(recoveryCookie)?.value !== session.user.id) {

@@ -23,7 +23,8 @@ export function PublicEditorial({ title, description, label, image, media, treat
           {links && <Navigation label="Related pages" links={links} />}
         </div>
         {media ?? (image && <div className={styles.art}>
-          <Image src={`/figma/public-heroes/${image}`} alt="" fill loading="eager" sizes="(max-width: 720px) 92vw, 45vw" />
+          <Image src={`/figma/public-heroes/${image}`} alt="" fill loading="eager"
+            sizes={treatment === "dark" ? "(min-width: 896px) 62vw, (max-width: 720px) 92vw, 45vw" : "(max-width: 720px) 92vw, 45vw"} />
         </div>)}
       </header>
       {children && <div className={styles.body}>{children}</div>}

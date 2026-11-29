@@ -15,7 +15,7 @@ export function AuthForm({ action, label, next, children }: {
 }) {
   const [state, submit, pending] = useActionState(action, {});
   return (
-    <form className={styles.authForm} aria-label={label} action={submit}>
+    <form className={styles.authForm} aria-label={label} aria-busy={pending} data-no-loading action={submit}>
       {next !== undefined && <input type="hidden" name="next" value={next ?? ""} />}
       {children}
       <Button type="submit" className={styles.submitBtn} disabled={pending}>

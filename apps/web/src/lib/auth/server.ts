@@ -4,12 +4,20 @@ import { cache } from "react";
 import { authConfig, SESSION_MAX_AGE_SECONDS, sessionOptions } from "./config";
 import { homeFor, identityRequest, type Identity } from "./identity";
 
-export async function authClient(writable = false) {
+export async function authClient(writable = false, requestTimeoutMs?: number) {
   const config = authConfig();
   if (!config) return null;
   const jar = await cookies();
   const baseOptions = sessionOptions();
   return createServerClient(config.url, config.key, {
+    ...(requestTimeoutMs && {
+      global: {
+        fetch: (input, init) => {
+          const timeout = AbortSignal.timeout(requestTimeoutMs);
+          return fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout });
+        },
+      },
+    }),
     cookieOptions: baseOptions,
     cookies: {
       getAll: () => jar.getAll(),

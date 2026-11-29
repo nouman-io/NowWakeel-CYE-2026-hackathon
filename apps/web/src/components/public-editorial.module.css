@@ -29,6 +29,31 @@
   border: 0;
   mask-image: linear-gradient(to right, transparent, black 24%);
 }
+@media (min-width: 56rem) {
+  .dark .wrap { max-width: none; padding-inline: 0; }
+  .dark .body {
+    max-width: 73.5rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 3.25rem);
+  }
+  .dark .split {
+    position: relative;
+    isolation: isolate;
+    min-height: clamp(29rem, 43vw, 40rem);
+    padding-inline: max(clamp(1rem, 4vw, 3.25rem), (100% - 73.5rem) / 2);
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .dark .split > :first-child { z-index: 1; }
+  .dark .art {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 62%;
+    aspect-ratio: auto;
+    mask-image: linear-gradient(to right, transparent, black 48%);
+  }
+  .dark .art img { object-position: center 34%; }
+}
 .centered .hero { text-align: center; }
 .centered .hero h1, .centered .description { margin-inline: auto; }
 .centered .hero nav ul { justify-content: center; }
