@@ -7,6 +7,7 @@ import { startUrgentPolling } from "@/features/emergency/polling";
 import { UrgentLive } from "@/features/emergency/live";
 import { caseEvent,urgentConnectedEvent } from "@/features/emergency/events";
 import { CaseDisputes } from "@/features/finance/demo";
+import { LegalArt } from "@/components/legal-art";
 import clientStyles from "@/app/client/client-records.module.css";
 import "@/features/emergency/portal.css";
 
@@ -173,7 +174,7 @@ export function CaseWorkspace({role,view,id}:{role:"client"|"lawyer";view:View;i
         { href: `${base}/${id}/documents`, label: "Documents" },
       ]} />
       <p className={data.case.urgent_id ? "emergency-inset" : undefined}>{data.case.urgent_id && <><span className="emergency-tag">Emergency case</span>{" "}</>}Case status: {label(data.case.status)}</p>
-      {view==="overview"&&<>
+      {view==="overview"&&<section className={clientStyles.caseSection}>
         <h2>Legal issue summary</h2><p className={data.case.urgent_id ? "emergency-inset" : undefined}>{data.case.summary}</p>
         <p>{role==="client"?"Assigned lawyer":"Client"}: {role==="client"?data.case.lawyer_name??"Selected lawyer":data.case.client_name??"Requesting client"}</p>
         {data.case.starts_at&&data.case.ends_at&&<>
@@ -183,11 +184,8 @@ export function CaseWorkspace({role,view,id}:{role:"client"|"lawyer";view:View;i
         </>}
         {active&&role==="lawyer"&&<button disabled={busy} type="button"
           onClick={()=>void mutate(path+"/complete",json("POST"))}>Complete case</button>}
-        <h2>Activity timeline</h2>
-        {role==="client"&&<p><Link href={`${base}/${id}/feedback`}>Case feedback</Link></p>}
-        <CaseDisputes id={id}/>
-      </>}
-      {view==="messages"&&active&&<form onSubmit={send}>
+      </section>}
+      {view==="messages"&&active&&<form className={clientStyles.messageComposer} onSubmit={send}>
         <label>Message <textarea required maxLength={4000} value={message} onChange={event=>setMessage(event.target.value)}/></label>
         <button disabled={busy} type="submit">Send message</button>
       </form>}
@@ -203,12 +201,19 @@ export function CaseWorkspace({role,view,id}:{role:"client"|"lawyer";view:View;i
         </li>)}</ul>
       </>}
     </>}
-    {history&&<>
-      {!entries.length&&<p>{view==="messages"?"No messages yet.":view==="notifications"?"No notifications yet.":"No activity yet."}</p>}
+    {history&&<div className={view==="overview" ? clientStyles.caseTimeline : view==="messages" ? clientStyles.conversation : undefined}>
+      {view==="overview"&&<h2>Activity timeline</h2>}
+      {!entries.length&&(view==="messages" ? <div className={clientStyles.conversationEmpty}>
+        <LegalArt motif="messages" size={76} />
+        <div>
+          <h2>No messages yet</h2>
+          <p>{active ? "Use the message field to start the conversation." : "Messages can only be sent while a case is active."}</p>
+        </div>
+      </div> : <p>{view==="notifications"?"No notifications yet.":"No activity yet."}</p>)}
       {view==="notifications"&&notices?.items.some(entry=>!entry.read_at)&&<button type="button" disabled={busy}
         onClick={()=>void mutate("/notifications/read",json("PUT",{through:notices.items[0].id}))}>Mark notifications read</button>}
-      <ol>{entries.map(entry=><li key={entry.id} data-own-message={entry.mine}>
-        {polished ? <div className={clientStyles.event}>
+      {!!entries.length&&<ol>{entries.map(entry=><li key={entry.id} data-own-message={entry.mine}>
+        {polished || view==="overview" || view==="messages" ? <div className={clientStyles.event}>
           <strong>{view === "notifications" && entry.case_id ? <Link href={`${base}/${entry.case_id}`}>{label(entry.kind)}</Link>
             : entry.body ? entry.mine ? "You" : "Other participant" : label(entry.kind)}</strong>
           <time dateTime={entry.created_at}>{timestamp(entry.created_at)}</time>
@@ -220,8 +225,12 @@ export function CaseWorkspace({role,view,id}:{role:"client"|"lawyer";view:View;i
         {" · "}{timestamp(entry.created_at)}
         {view!=="overview"&&(!entry.read_at?" · Unread":" · Read")}
         </>}
-      </li>)}</ol>
+      </li>)}</ol>}
       {!!(before??history.nextBefore)&&<button disabled={busy} type="button" onClick={()=>void more()}>Load older entries</button>}
-    </>}
+    </div>}
+    {data&&id&&view==="overview"&&<div className={clientStyles.caseSection}>
+      {role==="client"&&<Link className={clientStyles.caseFeedback} href={`${base}/${id}/feedback`}>Case feedback →</Link>}
+      <CaseDisputes id={id}/>
+    </div>}
   </div>;
 }

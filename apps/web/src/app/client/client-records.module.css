@@ -58,3 +58,67 @@
 .event time { color: #596477; font-size: .8125rem; }
 .readState { padding: 2px 7px; background: #edf1f6; color: #39475a; font-size: .75rem; }
 .readState[data-unread="true"] { background: #fff2c5; color: #684700; font-weight: 700; }
+
+.caseSection, .caseTimeline {
+  margin-block: 16px;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid #e1e6ed;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.caseSection h2, .caseTimeline h2 { margin-block: 0 12px; }
+.caseSection h2:not(:first-child) { margin-block-start: 18px; }
+.caseTimeline ol { list-style: none; margin: 0 0 12px; padding: 0; }
+.caseTimeline li { padding: 10px 12px; border-inline-start: 2px solid #e9b344; background: #f8fafc; }
+.caseTimeline li + li { margin-top: 6px; }
+.caseFeedback { display: inline-block; margin-bottom: 16px; font-weight: 700; }
+.caseSection form { display: grid; gap: 12px; justify-items: start; }
+.caseSection form label { display: grid; gap: 6px; width: 100%; font-weight: 650; }
+.caseSection form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: 1px solid #cdd6e2;
+  background: #fff;
+  font: inherit;
+  resize: vertical;
+}
+
+.conversation { margin-block: 16px; }
+.conversationEmpty {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 24px);
+  padding: clamp(14px, 3vw, 28px);
+  border: 1px dashed #cdd6e2;
+  background: #f8fafc;
+}
+.conversationEmpty img { width: clamp(48px, 12vw, 76px); height: auto; }
+.conversationEmpty h2 { margin: 0 0 4px; }
+.conversationEmpty p { margin: 0; color: #596477; }
+.conversation ol { display: grid; gap: 10px; list-style: none; margin: 0 0 12px; padding: 0; }
+.conversation ol > li {
+  justify-self: start;
+  width: fit-content;
+  max-width: min(90%, 44rem);
+  padding: 12px 16px;
+  border: 1px solid #e1e6ed;
+  border-radius: .55rem;
+  background: #f8fafc;
+  overflow-wrap: anywhere;
+}
+.conversation ol > li[data-own-message="true"] {
+  justify-self: end;
+  background: var(--brand-navy, #0d192b);
+  color: #fff;
+}
+.conversation li[data-own-message="true"] time { color: #d1dbea; }
+.messageComposer {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-block: 16px;
+}
+.messageComposer label { display: grid; gap: 6px; width: 100%; font-weight: 650; }
+.messageComposer textarea { box-sizing: border-box; width: 100%; resize: vertical; }

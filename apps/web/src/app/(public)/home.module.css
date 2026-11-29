@@ -16,6 +16,14 @@
   box-sizing: border-box;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.home) { scroll-behavior: smooth; }
+}
+
+.home :is([id="services"], [id="how"], [id="advocates"]) {
+  scroll-margin-block-start: 24px;
+}
+
 .home a {
   color: inherit;
   text-decoration: none;
@@ -34,7 +42,7 @@
 }
 
 .header {
-  background: radial-gradient(ellipse at 90% 100%, #6c4929 -25%, #0b182b 57%);
+  background: var(--navy);
   color: #fff8eb;
 }
 
@@ -55,8 +63,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  background: #0b182b7d;
-  backdrop-filter: blur(12px);
 }
 .nav a:not(.btn):hover { text-decoration: underline; text-underline-offset: 4px; }
 .nav .btn, .hero .btn { border-radius: 999px !important; }
@@ -140,10 +146,29 @@
   font-weight: 780;
 }
 
-.hero h1 em {
-  display: block;
+.hero h1 .heroPhrase {
+  display: grid;
   font-style: normal;
-  color: #f5d881;
+  color: #f5c518;
+  font-size: .79em;
+}
+.heroPhrase > span { grid-area: 1 / 1; }
+.phraseMeasure { visibility: hidden; }
+.heroPhrase i {
+  display: inline-block;
+  width: 2px;
+  height: .76em;
+  margin-inline-start: .08em;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .heroCursor { animation: heroCursorBlink 1s step-end infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroCursor { visibility: hidden; }
+}
+@keyframes heroCursorBlink {
+  50% { opacity: 0; }
 }
 
 .home p {
@@ -221,28 +246,31 @@
 
 .trust {
   display: grid;
-  grid-template-columns: repeat(3,1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border-block: 1px solid var(--line);
-  padding: clamp(26px, 5vw, 62px) clamp(16px, 5vw, 60px);
-  gap: 18px;
+  padding-block: clamp(24px, 3.5vw, 46px);
+  padding-inline: max(clamp(20px, 5vw, 48px), calc((100% - 1184px) / 2));
+  gap: 14px;
   background: #f6efdd;
 }
 
 .trust header { grid-column: 1 / -1; text-align: center; }
 .trust h2 { margin: 0 0 6px; font-size: clamp(25px, 3vw, 40px); letter-spacing: -.04em; }
-.trust header p { max-width: 65ch; margin: 0 auto 9px; }
+.trust header p { max-width: 56ch; margin: 0 auto 8px; }
 
 .trust div {
-  display: flex;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
   align-items: center;
-  justify-content: center;
   font-weight: 650;
-  font-size: 14px;
-  padding: 12px;
+  line-height: 1.35;
+  padding: 8px clamp(12px, 2vw, 24px);
   border: 1px solid #e1d6be;
+  border-radius: 12px;
   background: #fffaf0;
 }
+.trust div img { width: clamp(76px, 7.5vw, 112px); height: auto; }
 
 .section {
   padding-block: 86px;
@@ -268,9 +296,29 @@
   max-width: 400px;
 }
 
-.sectionCopy { flex: 0 1 400px; }
-.sectionCopy p + p { margin-top: 12px; }
+.section.services { padding-block-start: clamp(36px, 4vw, 60px); }
+
 .steps + .sectionHead { margin-top: 34px; }
+
+.urgentFeatures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 14px;
+  align-self: stretch;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+}
+.urgentFeatures li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-block: 10px;
+  border-top: 1px solid #ffffff26;
+  font-size: .875rem;
+}
+.urgentFeatures svg { flex: none; width: 19px; height: 19px; color: #f5c518; margin-top: 2px; }
+.urgentFeatures span { display: block; color: #c5cfdf; line-height: 1.4; }
 
 .paths {
   display: grid;
@@ -417,8 +465,28 @@
   margin: 12px 0 0;
 }
 
-.end .ctas { flex: 0 1 340px; }
+.end .ctas {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 12px;
+}
+.end .ctas .btn { width: 100%; margin: 0; }
 .end .outline { background: transparent; color: white; }
+
+.practiceAction {
+  display: grid;
+  justify-items: center;
+  flex: none;
+  gap: 12px;
+}
+.practiceAction img,
+.path .consultationScene {
+  width: min(100%, clamp(230px, 29vw, 365px));
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+.path .consultationScene { align-self: center; margin-block: 4px 16px; }
+.practiceAction .btn { padding-inline: clamp(10px, 2vw, 22px); }
 
 @media (max-width:900px) {
   .wrap {
@@ -456,11 +524,6 @@
     gap: 14px;
   }
 
-  .trust div {
-    justify-content: start;
-  }
-  .trust div img { width: 88px; height: 88px; }
-
   .section {
     padding-block: 54px;
   }
@@ -479,7 +542,8 @@
     padding: 28px;
   }
 
-  .end .btn {
+  .end .ctas,
+  .practiceAction {
     margin-top: 20px;
   }
 

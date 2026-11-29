@@ -5,7 +5,7 @@ export default function Page() {
     label="Professional verification"
     title="Your Trust Deserves More Than a Profile Picture."
     description="See how WakeelNow reviews professional credentials before a lawyer can publish services."
-    image="6a276.png"
+    image="credentials-review.webp"
     links={[{ href: "/lawyers", label: "Explore professionals" }, { href: "/auth/signup/lawyer", label: "Join as an advocate" }]}
   >
     <EditorialCards title="How verification works" items={[
