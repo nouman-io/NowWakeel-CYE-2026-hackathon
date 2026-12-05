@@ -1,4 +1,4 @@
-# WakeelNow
+# WakeelNow_CYE_hackathon_2026
 
 **Legal access, reimagined for Pakistan.**  
 WakeelNow is a full-stack legal assistance marketplace connecting clients with Bar-verified advocates across Pakistan for **Planned Consultations**, **Real-Time Emergency Legal Dispatch**, and **Private Case Workspaces**.
