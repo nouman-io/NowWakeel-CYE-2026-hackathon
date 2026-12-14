@@ -8,7 +8,6 @@ from sqlalchemy.exc import ArgumentError
 from app.core.database import postgres_url
 
 ROOT = Path(__file__).resolve().parents[4]
-DEMO_PROJECT = "pbvqgevojdidkrwtzxec"
 
 
 class Settings(BaseSettings):
@@ -33,17 +32,19 @@ class Settings(BaseSettings):
     app_environment: str = "production"
     demo_payments_enabled: bool = False
     demo_lawyers_enabled: bool = False
+    demo_project: str | None = None
     demo_commission_bps: int = Field(default=500, ge=0, le=10000)
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
 
     @property
     def allow_demo_lawyers(self) -> bool:
         if (self.app_environment != "development" or not self.demo_lawyers_enabled
-                or self.supabase_url != f"https://{DEMO_PROJECT}.supabase.co" or not self.database_url):
+                or not self.demo_project
+                or self.supabase_url != f"https://{self.demo_project}.supabase.co" or not self.database_url):
             return False
         target = postgres_url(self.database_url.get_secret_value())
         return (target.host, target.port or 5432, target.database, target.username) == (
-            "aws-1-ap-southeast-1.pooler.supabase.com", 5432, "postgres", f"postgres.{DEMO_PROJECT}",
+            "aws-1-ap-southeast-1.pooler.supabase.com", 5432, "postgres", f"postgres.{self.demo_project}",
         )
 
     @property

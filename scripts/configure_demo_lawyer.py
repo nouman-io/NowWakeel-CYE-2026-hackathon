@@ -1,6 +1,7 @@
 """Enable or revoke the designated WakeelNow development demo lawyer."""
 
 import argparse
+import os
 from pathlib import Path
 import sys
 
@@ -14,7 +15,6 @@ from app.modules.catalog.service import approved_owner, save_offering
 from app.modules.identity.service import bootstrap_profile, read_identity
 from sqlalchemy.orm import Session
 
-EMAIL = "ali7talha7@gmail.com"
 LABEL = "DEMO / TEST ACCOUNT"
 
 
@@ -83,9 +83,13 @@ def configure(db, user_id, action, operator, reason):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["enable", "revoke"])
+    parser.add_argument("--email", default=os.environ.get("DEMO_LAWYER_EMAIL", ""))
     parser.add_argument("--operator", required=True)
     parser.add_argument("--reason", required=True)
     args = parser.parse_args()
+    email = args.email.strip().lower()
+    if not email:
+        parser.error("Supply --email or set DEMO_LAWYER_EMAIL.")
     if any(not 1 <= len(value.strip()) <= 400 for value in (args.operator, args.reason)):
         parser.error("Operator and reason must contain 1–400 characters.")
     settings = Settings()
@@ -102,7 +106,7 @@ def main():
                 SELECT id FROM auth.users WHERE lower(email)=:email AND email_confirmed_at IS NOT NULL
                     AND deleted_at IS NULL AND (banned_until IS NULL OR banned_until<=now())
                 FOR UPDATE
-            """), {"email": EMAIL})
+            """), {"email": email})
             if user_id is None:
                 raise SystemExit("The designated, confirmed Auth account is unavailable.")
             bootstrap_profile(db, user_id)

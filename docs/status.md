@@ -21,10 +21,10 @@
 
 ### Chunk 10 development demo lawyer
 
-- The existing confirmed Supabase account `ali7talha7@gmail.com` has the effective development-only `lawyer` role and `lawyer:demo` capability. It is labeled **DEMO / TEST ACCOUNT** in the lawyer dashboard, catalog, Emergency results and service name. The account had no professional application or lawyer role before setup and remains professionally unverified. No credentials or verification evidence were created.
+- The existing confirmed Supabase demo account (`DEMO_LAWYER_EMAIL`) has the effective development-only `lawyer` role and `lawyer:demo` capability. It is labeled **DEMO / TEST ACCOUNT** in the lawyer dashboard, catalog, Emergency results and service name. The account had no professional application or lawyer role before setup and remains professionally unverified. No credentials or verification evidence were created.
 - The published Lahore Family Law demo consultation costs PKR 5,000 and lasts 30 minutes. The initial 30-day calendar has separate daily two-hour windows for phone, video and on-site appointments in Asia/Karachi. Emergency accepts the Family Safety & Protection category for these modes and still needs a fresh heartbeat from the signed-in lawyer inbox. No presence was seeded. Clients explicitly select the account and all normal capacity, consent, ownership and state checks apply.
 - The planned workflow can use the demo account for booking, acceptance, simulated payment and case creation. The Emergency workflow can use it for targeted requests, acceptance or decline, case creation and optional demo payment. The existing admin retains the admin role. The designated client's Auth account exists and had no application client role at setup. Normal client profile and terms completion is still required before hosted booking.
-- Applied `0015_demo_lawyer` to development project `pbvqgevojdidkrwtzxec` and verified readiness, live-backed directory visibility and price, 90 starting calendar windows, the grant audit record, and private grants on both new tables. Production configuration hid the demo account even with the flag set. The server requires development mode, `DEMO_LAWYERS_ENABLED=true`, and matching Supabase and database targets for the approved project.
+- Applied `0015_demo_lawyer` to the development Supabase project and verified readiness, live-backed directory visibility and price, 90 starting calendar windows, the grant audit record, and private grants on both new tables. Production configuration hid the demo account even with the flag set. The server requires development mode, `DEMO_LAWYERS_ENABLED=true`, and matching Supabase and database targets for the approved project.
 - The disposable PostgreSQL suite passed 117 tests with 7 skipped. The demo flow exercised discovery, planned payment and case creation, targeted Emergency decline and acceptance, optional payment, role isolation and revocation. Playwright with Chrome passed 32 with 2 live-catalog tests skipped. TypeScript, ESLint and the production build passed. Hosted signed-in walkthroughs remain deferred.
 - The reviewed operator tool `scripts/configure_demo_lawyer.py` enables or revokes the grant with `--operator` and `--reason`. Revocation removes demo visibility and the effective role and clears Emergency presence while preserving audit and engagement history. The local server setting can also disable demo access.
 
@@ -34,7 +34,7 @@
 - Planned checkout happens after lawyer acceptance. Success verifies the internal demo prerequisite, checks the existing reservation and activates the paid booking transactionally. An eligible case opens only after activation. Emergency checkout is optional after the selected lawyer accepts. Payments never change Emergency acceptance, location or call permissions.
 - The default 500 basis points are rounded half up to one PKR minor unit. PKR 5,000 yields PKR 250 platform share and PKR 4,750 simulated lawyer earnings. An append-only ledger records credits and cumulative-rounding refund reversals. Cancelled engagements may request a full remaining demo refund. Completed engagements may request partial refunds up to less than the full charge. Admins approve simulated adjustments with reasons.
 - Completed engagements can receive one client review. Visible reviews contribute to profile and directory ratings. Admin operations cover transactions, the ledger, lawyer earnings, refunds, review moderation and reports, case disputes, restrictions and audit. No payout, escrow or bank/wallet operation is executed.
-- Development Supabase project `pbvqgevojdidkrwtzxec` now runs `0014_demo_finance`. All seven new tables have RLS enabled and deny direct browser access. FastAPI readiness and the public lawyer directory returned HTTP 200. Unauthenticated payment history returned HTTP 401. Development has zero approved lawyers, demo payments and engagement reviews.
+- The development Supabase project now runs `0014_demo_finance`. All seven new tables have RLS enabled and deny direct browser access. FastAPI readiness and the public lawyer directory returned HTTP 200. Unauthenticated payment history returned HTTP 401. Development has zero approved lawyers, demo payments and engagement reviews.
 - The disposable PostgreSQL suite passed 115 tests with 7 skipped. Playwright passed 32 with 2 live-catalog tests skipped. TypeScript, ESLint and the production build passed. Manual signed-in finance, reviews and admin walkthroughs remain deferred.
 
 ### Chunk 8 case workspace
@@ -158,7 +158,7 @@ Chunk 2 added frontend routes and components. It uses the existing FastAPI healt
 
 ## Chunk 1 completion
 
-Baseline `0001_baseline` was applied to the approved Supabase development project `pbvqgevojdidkrwtzxec` on 25 November 2026. Live PostgreSQL readiness passed with verified TLS after migration.
+Baseline `0001_baseline` was applied to the approved Supabase development project on 25 November 2026. Live PostgreSQL readiness passed with verified TLS after migration.
 
 ## Chunk 1 verification
 

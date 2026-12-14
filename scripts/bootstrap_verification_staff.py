@@ -13,7 +13,7 @@ from app.core.database import database_engine, postgres_url
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", required=True, choices=["pbvqgevojdidkrwtzxec"])
+    parser.add_argument("--project", required=True)
     parser.add_argument("--email", required=True)
     parser.add_argument("--role", required=True, choices=["admin", "reviewer"])
     parser.add_argument("--operator", required=True)
